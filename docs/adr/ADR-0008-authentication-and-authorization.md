@@ -1,6 +1,6 @@
 # ADR-0008: Authentication and authorization baseline
 
-- Status: Proposed pending CI and security review
+- Status: Proposed pending independent security review
 - Date: 2026-12-20
 - Decision owners: Project maintainers
 - Scope: OIDC JWT authentication and workspace/project authorization
