@@ -23,3 +23,9 @@ ADRs record decisions that affect system structure, technology, contracts, or op
 ## Required ADR sections
 
 Each ADR must include context, decision, alternatives, consequences, status, and evidence. A decision that depends on an unrun benchmark, integration test, security review, or operational exercise must remain Proposed until that evidence is recorded.
+
+## ADR template and required structure
+
+Create new decisions from [ADR-TEMPLATE.md](ADR-TEMPLATE.md). Keep one decision per ADR and record the current status, date, owners, scope, context, decision, alternatives considered, consequences, and evidence or validation.
+
+CI checks these required sections and validates internal Markdown links. Update the index whenever an ADR is added, superseded, or deprecated.
