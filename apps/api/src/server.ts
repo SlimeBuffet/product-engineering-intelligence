@@ -65,7 +65,9 @@ export async function startServer(): Promise<void> {
     app = buildApp({
       environment: config.environment,
       metricsEnabled: config.metricsEnabled,
-      fastifyOtelPlugin: observability.fastifyPlugin,
+      ...(observability.fastifyPlugin
+        ? { fastifyOtelPlugin: observability.fastifyPlugin }
+        : {}),
       workspaceProjectService,
       readinessChecks: [
         {
