@@ -106,3 +106,29 @@ The first migration creates only the pei schema and platform_metadata table. Wor
 - Repository links store credential-free HTTPS GitHub URL metadata only; OAuth tokens and installation secrets belong in the auth/integration secret store, not this table.
 - Composite database constraints prevent a repository link from pairing a project ID with a different workspace ID.
 - API identity routes are registered behind an injected actor resolver. Until BASE-009 integrates authentication, the default resolver denies all identity API requests with 401.
+
+ 
+## Authentication and authorization
+
+The API uses a replaceable resource-server adapter in `@pei/auth`. Its initial implementation verifies OIDC JWT access tokens using a configured remote JWKS endpoint. It does not implement an identity-provider login page or issue tokens itself.
+
+Configure these values in `apps/api/.env` or the deployment secret/configuration system:
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `AUTH_ISSUER` | Together with audience and JWKS URL | — | Exact JWT issuer |
+| `AUTH_AUDIENCE` | Together with issuer and JWKS URL | — | This API's audience |
+| `AUTH_JWKS_URL` | Together with issuer and audience | — | Trusted signing-key set URL |
+| `AUTH_ALLOWED_ALGORITHMS` | No | `RS256,ES256` | Asymmetric signing algorithms |
+| `AUTH_MAX_TOKEN_AGE_SECONDS` | No | `3600` | Maximum token age, 60–86400 seconds |
+| `AUTH_CLOCK_TOLERANCE_SECONDS` | No | `5` | Clock skew allowance, 0–60 seconds |
+| `AUTH_JWKS_TIMEOUT_MS` | No | `5000` | Remote signing-key fetch timeout |
+
+- Configure issuer, audience, and JWKS URL together. A partial configuration prevents startup.
+- Production startup fails if authentication is not configured. Development/test may omit it, but protected workspace routes still return 401.
+- Remote identity/JWKS URLs must use HTTPS. HTTP is accepted only for loopback development/test endpoints.
+- Only compact JWT Bearer tokens are accepted. Tokens in cookies, query strings, request bodies, and custom actor headers are not accepted.
+- Actor IDs are derived from a SHA-256 digest of issuer plus subject. Membership and workspace roles remain authoritative in PostgreSQL; token scopes do not grant workspace membership.
+- A JWKS/network outage fails closed with a generic 503 response. Invalid, expired, wrong-issuer, wrong-audience, or incorrectly signed tokens return 401.
+- Do not place bearer tokens or identity-provider secrets in source control, screenshots, task prompts, or logs.
+- The initial baseline does not create browser sessions. Before adding cookie sessions, define HttpOnly/Secure/SameSite, token rotation, logout/revocation, CSRF, and origin protections.
