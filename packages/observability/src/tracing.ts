@@ -7,7 +7,7 @@ import {
 } from "@opentelemetry/api";
 import { HttpInstrumentation } from "@opentelemetry/instrumentation-http";
 import { NodeSDK } from "@opentelemetry/sdk-node";
-import type { SpanExporter, SpanContext } from "@opentelemetry/sdk-trace";
+import type { SpanExporter } from "@opentelemetry/sdk-trace";
 
 import type { ObservabilityConfig } from "./config.js";
 
@@ -49,7 +49,7 @@ export function createServerRequestTrace(
     parentContext,
   );
 
-  const spanContext: SpanContext = span.spanContext();
+  const spanContext = span.spanContext();
   if (spanContext.traceId === INVALID_TRACE_ID) {
     span.end();
     return undefined;
