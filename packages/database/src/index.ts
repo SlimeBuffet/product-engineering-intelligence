@@ -76,6 +76,9 @@ export { loadDatabaseConfig } from "./config.js";
 export {
   peiSchema,
   platformMetadata,
+  projectEvents,
+  outboxMessages,
+  processedMessages,
   projectRepositories,
   projects,
   schema,
