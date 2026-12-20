@@ -1,6 +1,6 @@
 # ADR-0004: Persistence and Migrations
 
-- Status: PostgreSQL accepted; ORM and driver remain Proposed pending spike
+- Status: PostgreSQL and Drizzle ORM accepted for the initial platform baseline
 - Date: 2026-12-20
 - Decision owners: Project maintainers
 - Scope: Canonical transactional persistence for projects, conversations, CPM records, events, tasks, and audit data
@@ -12,48 +12,56 @@ The platform requires relational integrity, transactions, uniqueness constraints
 ## Decision
 
 - Use **PostgreSQL** as the canonical transactional database.
-- Keep database access behind a persistence package and repository/service interfaces.
+- Use **Drizzle ORM 0.45.4** with the **node-postgres** adapter and **pg 8.23.1** for the initial Node.js runtime.
+- Use **Drizzle Kit 0.31.11** for versioned SQL migration generation and journal checks.
+- Keep database access behind `packages/database` and repository/service interfaces.
 - Use database constraints and transactions to enforce invariants that must survive concurrent requests.
-- Implement tenant scoping in every workspace-owned query. Evaluate row-level security as defense in depth; do not treat it as a replacement for application authorization.
-- Keep migrations versioned in the repository and run them in CI against an empty database.
+- Implement tenant scoping in every workspace-owned query. Evaluate row-level security as defense in depth; it does not replace application authorization.
+- Keep migrations versioned in the repository and run them in CI against an empty, disposable database.
 - Use an append-only project event log and transactional outbox for changes that must be processed asynchronously.
 - Do not add Redis as a source of truth or introduce a second database before a measured use case requires it.
 
-## ORM status
+## Version rationale
 
-**Drizzle ORM remains Proposed.** It is a candidate because its schema-first TypeScript model and SQL-oriented query style align with this project. The current official PostgreSQL quick-start documents both its newer built-in PostgreSQL driver and the node-postgres/postgres.js adapters. The installation examples currently use release-candidate tags (`@rc`), so we will not silently adopt a release-candidate dependency as the production baseline.
+Drizzle ORM 0.45.4 is the stable npm release; the 1.0 line is still marked release candidate in the official release notes. Drizzle Kit 0.31.11 is the stable `latest` tag; its 1.0.0-rc.6 line is a separate release candidate. We deliberately select the stable line for the first production-oriented persistence baseline.
 
-Candidate adapters for the spike:
+The official Drizzle PostgreSQL guide supports both its newer built-in driver and node-postgres. This project uses node-postgres so pool lifecycle, dedicated admin connections for isolated tests, and native PostgreSQL client operations remain explicit.
 
-1. Stable Drizzle ORM with node-postgres (`pg`).
-2. Stable Drizzle ORM with postgres.js.
-3. Drizzle's newer built-in PostgreSQL driver if and when its release status is suitable for production.
-
-Official documentation: https://orm.drizzle.team/docs/get-started-postgresql and https://orm.drizzle.team/docs/migrations
+Sources:
+- https://orm.drizzle.team/docs/latest-releases
+- https://orm.drizzle.team/docs/get-started-postgresql
+- https://orm.drizzle.team/docs/drizzle-kit-migrate
+- https://www.npmjs.com/package/drizzle-orm
+- https://www.npmjs.com/package/drizzle-kit
+- https://www.npmjs.com/package/pg
 
 ## Alternatives considered
 
-- **MySQL:** a capable relational database, but PostgreSQL offers a strong fit for relational constraints, JSONB, and future row-level security.
-- **SQLite:** excellent for tests and embedded/local tools, but not selected as the canonical multi-user server database.
+- **Drizzle's new built-in PostgreSQL driver:** documented for new projects, but the 1.0 release line is currently pre-release; evaluate after stable status.
+- **postgres.js:** viable Node.js PostgreSQL client; node-postgres is selected here for explicit Pool and Client APIs needed by lifecycle and test isolation.
+- **Prisma:** mature schema and migration tooling, but Drizzle is selected for SQL transparency and explicit query construction.
+- **Direct SQL with pg only:** fallback if the ORM introduces migration, type-safety, transaction, or runtime problems.
+- **SQLite:** excellent for tests and embedded tools, but not selected as canonical multi-user server persistence.
 - **MongoDB:** not selected because core invariants and joins across workspace, project, requirements, artifacts, and task relations are relational.
-- **Prisma:** mature schema and migration tooling, but Drizzle is the preferred candidate for SQL transparency and explicit query construction.
-- **Direct SQL with pg only:** viable and will be the fallback if the Drizzle spike reveals migration, type-safety, transaction, or runtime problems.
 
-## Required validation spike
+## Implemented baseline
 
-Before accepting the ORM/driver choice, BASE-007 must demonstrate:
+- `packages/database` provides pooled connections, typed Drizzle access, a transaction helper, and a simple database health probe.
+- Migrations use the Drizzle journal and `drizzle.__drizzle_migrations` metadata table.
+- `npm run db:status` reports applied, pending, drifted and unknown migrations; SQL hash changes to an already-applied migration are treated as drift.
+- `npm run db:migrate` applies pending SQL migrations through Drizzle's PostgreSQL migrator.
+- Integration tests create uniquely named disposable databases and remove them after use. They never drop the configured primary database.
+- CI starts PostgreSQL 18.7, migrates a clean database, checks status, and runs integration tests against isolated databases.
+- The first migration is intentionally small: it creates the `pei` schema and `platform_metadata` table only. Domain tables belong to their respective domain implementation tasks.
 
-1. Empty database migration and migration-status inspection.
-2. Transaction rollback and atomic multi-table writes.
-3. UUID keys, JSONB, unique constraints, foreign keys, indexes, and timestamp handling.
-4. Connection pool lifecycle and graceful shutdown.
-5. Integration tests against a disposable PostgreSQL database.
-6. Workspace-scoped reads and cross-workspace rejection.
-7. Reproducible migration generation with the selected package versions.
+## Validation status
+
+- Pending in the current BASE-007 pull request: clean dependency install with committed lockfile, Drizzle migration generation/check, clean PostgreSQL migration, migration status and drift detection, connection pool lifecycle, transaction commit/rollback, disposable database teardown, TypeScript and package build.
 
 ## Consequences
 
 - PostgreSQL is the only canonical write database for the initial release.
-- Schema changes must ship with migrations and test coverage.
-- No ORM-specific types may leak into domain contracts.
-- ORM adoption remains gated by an executable spike; use direct SQL rather than a pre-release dependency if necessary.
+- Schema changes ship with reviewed SQL migrations and snapshots.
+- No ORM-specific types leak into product contracts or the domain layer.
+- Runtime applications do not auto-run schema migrations on startup; migrations are a deliberate deployment step.
+- The test admin credential is test-only and must never be configured in production applications.
