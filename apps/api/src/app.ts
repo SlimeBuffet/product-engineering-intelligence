@@ -5,6 +5,7 @@ import swagger from "@fastify/swagger";
 import Fastify, {
   type FastifyError,
   type FastifyInstance,
+  type FastifyPluginCallback,
   type FastifyServerOptions,
 } from "fastify";
 import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
@@ -41,6 +42,7 @@ export interface BuildAppOptions {
   resolveActor?: ResolveActor;
   metricsEnabled?: boolean;
   metrics?: HttpMetrics;
+  fastifyOtelPlugin?: FastifyPluginCallback;
 }
 
 const LivenessResponseSchema = Type.Object(
@@ -154,6 +156,14 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       },
     },
   }).withTypeProvider<TypeBoxTypeProvider>();
+
+  if (options.fastifyOtelPlugin) {
+    let pluginError: Error | null = null;
+    options.fastifyOtelPlugin(app, {}, (error) => {
+      pluginError = error ?? null;
+    });
+    if (pluginError) throw pluginError;
+  }
 
   app.addHook("onRequest", async (request) => {
     requestStartTimes.set(request, performance.now());
