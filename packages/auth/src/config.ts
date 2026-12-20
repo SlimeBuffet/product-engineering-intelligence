@@ -8,6 +8,7 @@ export interface AuthenticationEnvironment {
   AUTH_MAX_TOKEN_AGE_SECONDS?: string;
   AUTH_CLOCK_TOLERANCE_SECONDS?: string;
   AUTH_JWKS_TIMEOUT_MS?: string;
+  AUTH_JWKS_CACHE_MAX_AGE_MS?: string;
   AUTH_ALLOWED_ALGORITHMS?: string;
 }
 
@@ -99,6 +100,13 @@ export function createAuthAdapterFromEnvironment(
       "AUTH_JWKS_TIMEOUT_MS",
       500,
       30_000,
+    ),
+    jwksCacheMaxAgeMs: boundedInteger(
+      environment.AUTH_JWKS_CACHE_MAX_AGE_MS,
+      300_000,
+      "AUTH_JWKS_CACHE_MAX_AGE_MS",
+      30_000,
+      3_600_000,
     ),
     allowInsecureLoopback: runtime === "development" || runtime === "test",
   });

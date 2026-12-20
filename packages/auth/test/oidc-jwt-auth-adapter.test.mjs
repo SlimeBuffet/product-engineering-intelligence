@@ -364,6 +364,27 @@ test("uses bounded token-age, clock-skew, and URL policies", async () => {
     /must not contain credentials/,
   );
 
+  assert.throws(
+    () =>
+      new OidcJwtAuthAdapter({
+        issuer: "https://identity.example/issuer",
+        audience,
+        jwksUrl: "https://identity.example/jwks",
+        jwksCacheMaxAgeMs: 29_999,
+      }),
+    /jwksCacheMaxAgeMs must be an integer between 30000 and 3600000/,
+  );
+  assert.throws(
+    () =>
+      new OidcJwtAuthAdapter({
+        issuer: "https://identity.example/issuer",
+        audience,
+        jwksUrl: "https://identity.example/jwks",
+        jwksCacheMaxAgeMs: 3_600_001,
+      }),
+    /jwksCacheMaxAgeMs must be an integer between 30000 and 3600000/,
+  );
+
   await withJwksServer(keys.publicJwk, async ({ issuer, jwksUrl }) => {
     assert.throws(
       () =>

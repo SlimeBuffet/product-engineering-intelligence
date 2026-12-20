@@ -169,6 +169,17 @@ export class OidcJwtAuthAdapter implements AuthAdapter {
       );
     }
 
+    const jwksCacheMaxAgeMs = options.jwksCacheMaxAgeMs ?? 300_000;
+    if (
+      !Number.isInteger(jwksCacheMaxAgeMs) ||
+      jwksCacheMaxAgeMs < 30_000 ||
+      jwksCacheMaxAgeMs > 3_600_000
+    ) {
+      throw new Error(
+        "jwksCacheMaxAgeMs must be an integer between 30000 and 3600000.",
+      );
+    }
+
     // OIDC issuer identifiers are compared as exact strings. URL serialization
     // can normalize case or default ports and would change the trusted issuer.
     this.#issuer = options.issuer;
@@ -179,7 +190,7 @@ export class OidcJwtAuthAdapter implements AuthAdapter {
     this.#jwks = createRemoteJWKSet(jwksUrl, {
       timeoutDuration: jwksTimeoutMs,
       cooldownDuration: 30_000,
-      cacheMaxAge: 600_000,
+      cacheMaxAge: jwksCacheMaxAgeMs,
     });
   }
 

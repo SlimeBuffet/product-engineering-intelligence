@@ -23,7 +23,7 @@ The first adapter is an OAuth JWT access-token resource-server verifier implemen
 - Verify the JWT signature against a configured remote JWKS endpoint.
 - Validate the exact issuer string, API audience, and required RFC 9068 claims `sub`, `client_id`, `jti`, `iat`, and `exp`, including expiration, maximum token age, and bounded clock tolerance.
 - Support asymmetric `RS256` and `ES256` signatures, with `RS256` always retained in the verifier allowlist as required by RFC 9068.
-- Cache remote JWKS keys and bound the network fetch timeout.
+- Cache remote JWKS keys with a configurable freshness window (default five minutes, bounded to 30 seconds–one hour) and bound the network fetch timeout. A removed key may remain trusted until its cached set expires.
 - Derive an opaque internal actor ID from SHA-256(`issuer + NUL + subject`). This scopes subjects to their issuer and avoids using email or arbitrary profile claims as the durable actor identifier.
 - Return normalized identity metadata only. The authentication package does not depend on Fastify, the database, workspace roles, or provider-specific SDKs.
 
@@ -35,7 +35,7 @@ The API composes this adapter. Workspace/project services continue to verify mem
 - Production startup fails when the required OIDC configuration is absent or incomplete.
 - Development/test may omit OIDC configuration so health checks and local tests can run, but workspace/project routes continue to fail closed with 401.
 - Non-loopback issuer and JWKS URLs must use HTTPS. HTTP is permitted only for explicit loopback development/test endpoints.
-- Token age, clock tolerance, JWKS timeout, and accepted algorithms are bounded by configuration validation.
+- Token age, clock tolerance, JWKS timeout, JWKS cache age, and accepted algorithms are bounded by configuration validation. The JWKS cache defaults to five minutes and can be configured from 30 seconds to one hour; during that period, a removed signing key may remain trusted until the cached set expires.
 
 ## Credential and failure policy
 
@@ -90,7 +90,7 @@ Limitations:
 
 ## Validation evidence
 
-- Unit tests cover RFC 9068 token typing and required claims, ID-token rejection, valid signatures, exact issuer/audience/expiry validation, invalid signatures, algorithm rejection, malformed credentials, production configuration, URL policy, and JWKS failure handling.
+- Unit tests cover RFC 9068 token typing and required claims, ID-token rejection, valid signatures, exact issuer/audience/expiry validation, invalid signatures, algorithm rejection, malformed credentials, production configuration, URL policy, JWKS cache-age bounds, and JWKS failure handling.
 - API tests cover Bearer adapter wiring, fail-closed behavior, caller-supplied actor-header rejection, and safe 503 responses.
 - Existing domain and PostgreSQL integration tests cover workspace membership, role permissions, and cross-tenant read/write rejection.
 - CI must pass formatting, architecture boundaries, type checks, tests, migration checks, and builds before this ADR is accepted.

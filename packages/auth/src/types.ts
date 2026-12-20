@@ -25,5 +25,6 @@ export interface OidcJwtAuthOptions {
   clockToleranceSeconds?: number;
   maxTokenAgeSeconds?: number;
   jwksTimeoutMs?: number;
+  jwksCacheMaxAgeMs?: number;
   allowInsecureLoopback?: boolean;
 }

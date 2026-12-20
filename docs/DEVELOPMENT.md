@@ -123,6 +123,7 @@ Configure these values in `apps/api/.env` or the deployment secret/configuration
 | `AUTH_MAX_TOKEN_AGE_SECONDS` | No | `3600` | Maximum token age, 60–86400 seconds |
 | `AUTH_CLOCK_TOLERANCE_SECONDS` | No | `5` | Clock skew allowance, 0–60 seconds |
 | `AUTH_JWKS_TIMEOUT_MS` | No | `5000` | Remote signing-key fetch timeout |
+| `AUTH_JWKS_CACHE_MAX_AGE_MS` | No | `300000` | Maximum age of a cached signing-key set, 30000–3600000 milliseconds |
 
 - Configure issuer, audience, and JWKS URL together. A partial configuration prevents startup.
 - Production startup fails if authentication is not configured. Development/test may omit it, but protected workspace routes still return 401.
@@ -131,5 +132,6 @@ Configure these values in `apps/api/.env` or the deployment secret/configuration
 - The configured issuer is matched as an exact string, as required by the access-token profile.
 - Actor IDs are derived from a SHA-256 digest of issuer plus subject. Membership and workspace roles remain authoritative in PostgreSQL; token scopes do not grant workspace membership.
 - A JWKS/network outage fails closed with a generic 503 response. Invalid, expired, wrong-issuer, wrong-audience, or incorrectly signed tokens return 401.
+- A cached JWKS may continue trusting a removed signing key until the cache expires. The default window is five minutes; set `AUTH_JWKS_CACHE_MAX_AGE_MS` to match the identity provider's key-revocation requirements.
 - Do not place bearer tokens or identity-provider secrets in source control, screenshots, task prompts, or logs.
 - The initial baseline does not create browser sessions. Before adding cookie sessions, define HttpOnly/Secure/SameSite, token rotation, logout/revocation, CSRF, and origin protections.
