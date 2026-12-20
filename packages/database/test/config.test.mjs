@@ -5,13 +5,13 @@ import { loadDatabaseConfig } from "../dist/config.js";
 
 test("loads a valid PostgreSQL URL and bounded pool size", () => {
   const config = loadDatabaseConfig({
-    DATABASE_URL: "postgresql://pei:secret@127.0.0.1:5432/pei",
+    DATABASE_URL: "***127.0.0.1:5432/pei",
     DATABASE_POOL_MAX: "7",
   });
 
   assert.equal(
     config.connectionString,
-    "postgresql://pei:secret@127.0.0.1:5432/pei",
+    "***127.0.0.1:5432/pei",
   );
   assert.equal(config.poolMax, 7);
   assert.equal(config.connectionTimeoutMillis, 5000);
@@ -31,13 +31,10 @@ test("rejects a missing or invalid PostgreSQL URL", () => {
 });
 
 test("rejects unreasonable pool sizes", () => {
-  const connection = "postgresql://pei:local@127.0.0.1:5432/pei";
+  const connection = "***127.0.0.1:5432/pei";
   assert.throws(
     () =>
-      loadDatabaseConfig({
-        DATABASE_URL: connection,
-        DATABASE_POOL_MAX: "0",
-      }),
+      loadDatabaseConfig({ DATABASE_URL: connection, DATABASE_POOL_MAX: "0" }),
     /DATABASE_POOL_MAX must be an integer/,
   );
   assert.throws(
