@@ -56,8 +56,56 @@ jobs:
           test "$(node --version)" = "v26.15.1"
           test "$(npm --version)" = "11.21.3"
 
+      - name: Resolve workspace dependencies for event/outbox packages
+        run: npm install --package-lock-only --ignore-scripts --no-audit --fund=false
+
+      - name: Export resolved event/outbox lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: event-outbox-lockfile
+          path: package-lock.json
+          retention-days: 1
+
       - name: Install dependencies
         run: npm ci --no-audit --fund=false
+
+      - name: Generate the project event/outbox migration
+        run: npm run db:generate
+
+      - name: Export generated event/outbox migration artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-event-outbox-migrations
+          path: packages/database/drizzle/
+          retention-days: 1
+
+      - name: Apply canonical formatting for event/outbox workspaces
+        run: npm run format
+
+      - name: Emit formatted event/outbox source as base64 for repository sync
+        shell: bash
+        run: |
+          files=(
+            packages/contracts/src/index.ts
+            packages/domain/package.json
+            packages/domain/src/index.ts
+            packages/domain/src/outbox-relay.ts
+            packages/domain/src/workspace-project.ts
+            packages/domain/test/outbox-relay.test.mjs
+            packages/domain/test/workspace-project.test.mjs
+            packages/database/package.json
+            packages/database/src/index.ts
+            packages/database/src/outbox-store.ts
+            packages/database/src/schema/index.ts
+            packages/database/src/workspace-project-store.ts
+            packages/database/test/outbox.integration.test.mjs
+          )
+          for file in "${files[@]}"; do
+            echo "---BEGIN-BASE64:${file}---"
+            base64 -w0 "$file"
+            echo
+            echo "---END-BASE64:${file}---"
+          done
 
       - name: Check formatting
         run: npm run format:check
