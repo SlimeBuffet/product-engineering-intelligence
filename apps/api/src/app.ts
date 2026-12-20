@@ -150,44 +150,43 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     return payload;
   });
 
-  app.setErrorHandler(
-    (error: FastifyError, request, reply) => {
-      const statusCode =
-        Number.isInteger(error.statusCode) &&
-        (error.statusCode ?? 0) >= 400 &&
-        (error.statusCode ?? 0) <= 599
-          ? (error.statusCode as number)
-          : 500;
+  app.setErrorHandler((error: FastifyError, request, reply) => {
+    const statusCode =
+      Number.isInteger(error.statusCode) &&
+      (error.statusCode ?? 0) >= 400 &&
+      (error.statusCode ?? 0) <= 599
+        ? (error.statusCode as number)
+        : 500;
 
-      const issues = error.validation?.slice(0, 100).map((issue) => ({
-        path: issue.instancePath || "/",
-        message: issue.message ?? "Invalid request.",
-        ...(issue.keyword ? { code: issue.keyword } : {}),
-      }));
+    const issues = error.validation?.slice(0, 100).map((issue) => ({
+      path: issue.instancePath || "/",
+      message: issue.message ?? "Invalid request.",
+      ...(issue.keyword ? { code: issue.keyword } : {}),
+    }));
 
-      const payload = {
-        schemaVersion: "v1" as const,
-        error: {
-          code: errorCodeFor(statusCode),
-          message: safeErrorMessage(statusCode),
-          requestId: request.id,
-          ...(issues && issues.length > 0 ? { issues } : {}),
-        },
-      };
+    const payload = {
+      schemaVersion: "v1" as const,
+      error: {
+        code: errorCodeFor(statusCode),
+        message: safeErrorMessage(statusCode),
+        requestId: request.id,
+        ...(issues && issues.length > 0 ? { issues } : {}),
+      },
+    };
 
-      if (statusCode >= 500) {
-        request.log.error({ err: error }, "API request failed");
-      }
+    if (statusCode >= 500) {
+      request.log.error({ err: error }, "API request failed");
+    }
 
-      reply.code(statusCode).send(payload);
-    },
-  );
+    reply.code(statusCode).send(payload);
+  });
 
   app.register(swagger, {
     openapi: {
       info: {
         title: "Product Engineering Intelligence API",
-        description: "Operational API surface for the product engineering platform.",
+        description:
+          "Operational API surface for the product engineering platform.",
         version: "0.1.0",
       },
     },
