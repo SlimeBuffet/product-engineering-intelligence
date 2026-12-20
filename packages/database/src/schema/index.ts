@@ -6,6 +6,7 @@ import {
   pgSchema,
   text,
   timestamp,
+  unique,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
@@ -95,7 +96,7 @@ export const projects = peiSchema.table(
   },
   (table) => [
     uniqueIndex("projects_workspace_slug_uq").on(table.workspaceId, table.slug),
-    uniqueIndex("projects_workspace_id_uq").on(table.workspaceId, table.id),
+    unique("projects_workspace_id_id_uq").on(table.workspaceId, table.id),
     index("projects_workspace_status_idx").on(table.workspaceId, table.status),
     check("projects_status_check", sql`${table.status} in ('active', 'archived')`),
   ],
