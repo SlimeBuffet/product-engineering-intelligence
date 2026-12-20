@@ -7,7 +7,7 @@ import { loadConfig } from "./config.js";
 export interface ShutdownSignalSource {
   on(event: "SIGINT" | "SIGTERM", listener: () => void): unknown;
   off(event: "SIGINT" | "SIGTERM", listener: () => void): unknown;
-  exitCode?: number;
+  exitCode?: number | string | null | undefined;
 }
 
 export function registerShutdownHandlers(
