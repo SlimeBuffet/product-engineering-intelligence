@@ -56,42 +56,8 @@ jobs:
           test "$(node --version)" = "v26.15.1"
           test "$(npm --version)" = "11.21.3"
 
-      - name: Resolve authentication workspace lockfile
-        run: npm install --package-lock-only --ignore-scripts --no-audit --fund=false
-
-      - name: Export authentication workspace lockfile
-        uses: actions/upload-artifact@v4
-        with:
-          name: authentication-workspace-lockfile
-          path: package-lock.json
-          retention-days: 1
-
       - name: Install dependencies
         run: npm ci --no-audit --fund=false
-
-      - name: Apply canonical formatting and export authentication sources
-        run: npm run format
-
-      - name: Export formatted authentication sources
-        uses: actions/upload-artifact@v4
-        with:
-          name: authentication-formatted-sources
-          path: |
-            .github/workflows/ci.yml
-            .env.example
-            apps/api/.env.example
-            apps/api/package.json
-            apps/api/src/app.ts
-            apps/api/src/server.ts
-            apps/api/test/workspace-routes.test.mjs
-            docs/06-SECURITY-GOVERNANCE.md
-            docs/DEVELOPMENT.md
-            docs/adr/README.md
-            docs/architecture/MODULE-BOUNDARIES.md
-            package.json
-            packages/auth/
-            scripts/check-architecture.mjs
-          retention-days: 1
 
       - name: Check formatting
         run: npm run format:check
