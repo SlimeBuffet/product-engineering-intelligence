@@ -1,12 +1,9 @@
 import { defineConfig } from "drizzle-kit";
-import { fileURLToPath } from "node:url";
-
-const packageDirectory = fileURLToPath(new URL(".", import.meta.url));
 
 export default defineConfig({
   dialect: "postgresql",
-  schema: `${packageDirectory}src/schema/index.ts`,
-  out: `${packageDirectory}drizzle`,
+  schema: "packages/database/src/schema/index.ts",
+  out: "packages/database/drizzle",
   dbCredentials: {
     url:
       process.env["DATABASE_URL"] ??
