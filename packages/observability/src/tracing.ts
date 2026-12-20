@@ -123,6 +123,7 @@ export async function startObservability(
     shutdown: async () => {
       if (closed) return;
       closed = true;
+      await sdk.forceFlush();
       await sdk.shutdown();
     },
   };
