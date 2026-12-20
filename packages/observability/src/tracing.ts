@@ -32,7 +32,8 @@ export async function startObservability(
   const instrumentation = new FastifyOtelInstrumentation({
     registerOnInitialization: true,
     instrumentHooks: false,
-    ignorePaths: ({ url }: { url: string; method: string }) =>\n      url === "/metrics" || url.startsWith("/health/"),
+    ignorePaths: ({ url }: { url: string; method: string }) =>
+      url === "/metrics" || url.startsWith("/health/"),
   });
   const sdk = new NodeSDK({
     serviceName: config.serviceName,
