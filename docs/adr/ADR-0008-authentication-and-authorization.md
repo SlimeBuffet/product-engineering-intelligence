@@ -3,7 +3,8 @@
 - Status: Proposed pending CI and security review
 - Date: 2026-12-20
 - Decision owners: Project maintainers
-- Scope: API authentication, actor identity derivation, and workspace/project authorization
+- Scope: API authentication, actor identity derivation, and workspace/project
+  authorization
 - Related task: BASE-009
 
 ## Context
