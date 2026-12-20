@@ -96,3 +96,11 @@ AI tools and external agents are contributors, not authorities.
 ## Documentation changes
 
 Architecture decisions belong in ADRs under `docs/adr/` once that directory is established. Keep proposed decisions clearly marked as proposed; do not silently convert a proposal into a binding implementation constraint. Update the roadmap and backlog when scope or dependencies change.
+
+## Documentation and architecture decisions
+
+- Keep product, architecture, security, and operational documentation discoverable from [the documentation index](docs/README.md).
+- When changing API behavior or shared contracts, update the matching Markdown documentation in the same pull request. CI checks that API and contract source changes include a documentation change.
+- Use [the ADR template](docs/adr/ADR-TEMPLATE.md) for new architectural decisions. ADRs must include status, date, decision owners, scope, context, decision, alternatives, consequences, and evidence or validation.
+- Run `npm run check:docs` and `npm run check:package-ownership` before opening a pull request.
+- For pull requests that change API or contract behavior, complete the documentation review checklist and explain the documentation impact.
