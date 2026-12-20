@@ -23,5 +23,11 @@
   "devDependencies": {
     "prettier": "3.10.3",
     "typescript": "7.1.2"
+  },
+  "optionalDependencies": {
+    "@typescript/typescript-linux-x64": "7.1.2",
+    "@typescript/typescript-win32-x64": "7.1.2",
+    "@typescript/typescript-darwin-x64": "7.1.2",
+    "@typescript/typescript-darwin-arm64": "7.1.2"
   }
 }
