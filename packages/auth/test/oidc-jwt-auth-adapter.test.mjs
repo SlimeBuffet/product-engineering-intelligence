@@ -273,6 +273,11 @@ test("rejects ID tokens and JWTs missing RFC 9068 access-token identifiers", asy
       }),
       await signAccessToken(keys.privateKey, keys.kid, {
         iss: issuer,
+        iat: Math.floor(Date.now() / 1000) - 7200,
+        exp: Math.floor(Date.now() / 1000) + 300,
+      }),
+      await signAccessToken(keys.privateKey, keys.kid, {
+        iss: issuer,
         typ: null,
       }),
       await signAccessToken(keys.privateKey, keys.kid, {
@@ -439,6 +444,24 @@ test("uses bounded token-age, clock-skew, and URL policies", async () => {
   assert.throws(
     () =>
       new OidcJwtAuthAdapter({
+        issuer: "https://identity.example/issuer?tenant=untrusted",
+        audience,
+        jwksUrl: "https://identity.example/jwks",
+      }),
+    /AUTH_ISSUER must not contain query parameters/,
+  );
+  assert.throws(
+    () =>
+      new OidcJwtAuthAdapter({
+        issuer: "https://identity.example/issuer",
+        audience,
+        jwksUrl: "https://identity.example/jwks#fragment",
+      }),
+    /must not contain credentials or a fragment/,
+  );
+  assert.throws(
+    () =>
+      new OidcJwtAuthAdapter({
         issuer: "https://identity.example/issuer",
         audience,
         jwksUrl: "https://user:password@identity.example/jwks",
@@ -494,6 +517,37 @@ test("production configuration fails closed and partial OIDC configuration is re
         AUTH_ISSUER: "https://identity.example/issuer",
       }),
     /must be configured together/,
+  );
+});
+
+test("production accepts HTTPS trust settings and rejects loopback HTTP issuer or JWKS URLs", () => {
+  const secureEnvironment = {
+    NODE_ENV: "production",
+    AUTH_ISSUER: "https://identity.example/issuer",
+    AUTH_AUDIENCE: "pei-api",
+    AUTH_JWKS_URL: "https://identity.example/.well-known/jwks.json",
+  };
+
+  assert.ok(
+    createAuthAdapterFromEnvironment(secureEnvironment) instanceof
+      OidcJwtAuthAdapter,
+  );
+
+  assert.throws(
+    () =>
+      createAuthAdapterFromEnvironment({
+        ...secureEnvironment,
+        AUTH_ISSUER: "http://127.0.0.1:8080/issuer",
+      }),
+    /must use HTTPS/,
+  );
+  assert.throws(
+    () =>
+      createAuthAdapterFromEnvironment({
+        ...secureEnvironment,
+        AUTH_JWKS_URL: "http://127.0.0.1:8080/jwks",
+      }),
+    /must use HTTPS/,
   );
 });
 
