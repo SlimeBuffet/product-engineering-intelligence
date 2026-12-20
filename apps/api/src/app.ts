@@ -5,7 +5,6 @@ import swagger from "@fastify/swagger";
 import Fastify, {
   type FastifyError,
   type FastifyInstance,
-  type FastifyPluginCallback,
   type FastifyServerOptions,
 } from "fastify";
 import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
@@ -19,10 +18,10 @@ import {
 import type { WorkspaceProjectService } from "@pei/domain";
 import {
   createHttpMetrics,
+  createServerRequestTrace,
   createStructuredLoggerOptions,
-  getActiveTraceContext,
-  setActiveSpanAttribute,
   type HttpMetrics,
+  type ServerRequestTrace,
   type TraceCorrelation,
 } from "@pei/observability";
 
@@ -42,7 +41,6 @@ export interface BuildAppOptions {
   resolveActor?: ResolveActor;
   metricsEnabled?: boolean;
   metrics?: HttpMetrics;
-  fastifyOtelPlugin?: FastifyPluginCallback;
 }
 
 const LivenessResponseSchema = Type.Object(
@@ -144,6 +142,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   const metrics = options.metrics ?? createHttpMetrics();
   const requestStartTimes = new WeakMap<object, number>();
   const requestTraceContexts = new WeakMap<object, TraceCorrelation>();
+  const requestSpans = new WeakMap<object, ServerRequestTrace>();
 
   const app = Fastify({
     logger,
@@ -157,24 +156,27 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     },
   }).withTypeProvider<TypeBoxTypeProvider>();
 
-  if (options.fastifyOtelPlugin) {
-    let pluginError: Error | null = null;
-    options.fastifyOtelPlugin(app, {}, (error) => {
-      pluginError = error ?? null;
-    });
-    if (pluginError) throw pluginError;
-  }
-
-  app.addHook("onRequest", async (request) => {
+  app.addHook("onRequest", (request, _reply, done) => {
     requestStartTimes.set(request, performance.now());
-    setActiveSpanAttribute("pei.request.id", request.id);
-    const traceContext = getActiveTraceContext();
-    if (traceContext) requestTraceContexts.set(request, traceContext);
     const route = request.routeOptions.url ?? "unmatched";
-    setActiveSpanAttribute("url.path", route);
-    if (request.routeOptions.url) {
-      setActiveSpanAttribute("http.route", request.routeOptions.url);
+    const span = createServerRequestTrace(
+      request.headers,
+      request.method,
+      route,
+    );
+
+    if (!span) {
+      done();
+      return;
     }
+
+    span.setAttribute("pei.request.id", request.id);
+    requestTraceContexts.set(request, {
+      traceId: span.traceId,
+      spanId: span.spanId,
+    });
+    requestSpans.set(request, span);
+    span.run(done);
   });
 
   app.addHook("onSend", async (request, reply, payload) => {
@@ -199,6 +201,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       durationMs,
     });
 
+    requestSpans.get(request)?.end(statusCode);
     const traceContext = requestTraceContexts.get(request);
     request.log.info(
       {
