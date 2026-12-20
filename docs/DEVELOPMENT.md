@@ -105,7 +105,7 @@ The first migration creates only the pei schema and platform_metadata table. Wor
 - Members may read/create projects. Only owner/admin roles may update projects or link repository metadata.
 - Repository links store credential-free HTTPS GitHub URL metadata only; OAuth tokens and installation secrets belong in the auth/integration secret store, not this table.
 - Composite database constraints prevent a repository link from pairing a project ID with a different workspace ID.
-- API identity routes are registered behind an injected actor resolver. Until BASE-009 integrates authentication, the default resolver denies all identity API requests with 401.
+- Protected API routes use the configured `@pei/auth` adapter to derive actor identity from a verified Bearer access token. When no adapter is configured in development/test, the default resolver denies protected requests with 401; production startup requires complete OIDC issuer, audience, and JWKS configuration.
 
  
 ## Authentication and authorization
