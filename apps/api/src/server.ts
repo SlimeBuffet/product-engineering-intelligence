@@ -1,0 +1,58 @@
+import type { FastifyInstance } from "fastify";
+
+import { buildApp } from "./app.js";
+import { loadConfig } from "./config.js";
+
+export interface ShutdownSignalSource {
+  on(event: "SIGINT" | "SIGTERM", listener: () => void): unknown;
+  off(event: "SIGINT" | "SIGTERM", listener: () => void): unknown;
+  exitCode?: number;
+}
+
+export function registerShutdownHandlers(
+  app: FastifyInstance,
+  processSource: ShutdownSignalSource = process,
+): () => void {
+  let closing = false;
+
+  const shutdown = (signal: "SIGINT" | "SIGTERM") => {
+    if (closing) return;
+    closing = true;
+
+    app.log.info({ signal }, "Graceful API shutdown requested");
+    void app.close().catch((error: unknown) => {
+      processSource.exitCode = 1;
+      app.log.error({ err: error, signal }, "Graceful API shutdown failed");
+    });
+  };
+
+  const onInterrupt = () => shutdown("SIGINT");
+  const onTerminate = () => shutdown("SIGTERM");
+
+  processSource.on("SIGINT", onInterrupt);
+  processSource.on("SIGTERM", onTerminate);
+
+  return () => {
+    processSource.off("SIGINT", onInterrupt);
+    processSource.off("SIGTERM", onTerminate);
+  };
+}
+
+export async function startServer(): Promise<void> {
+  const config = loadConfig();
+  const app = buildApp({ environment: config.environment });
+  const removeShutdownHandlers = registerShutdownHandlers(app);
+
+  try {
+    await app.listen({ host: config.host, port: config.port });
+  } catch (error) {
+    removeShutdownHandlers();
+    app.log.error({ err: error }, "Unable to start API server");
+    await app.close();
+    process.exitCode = 1;
+  }
+}
+
+if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
+  await startServer();
+}
