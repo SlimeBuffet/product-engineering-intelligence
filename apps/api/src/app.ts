@@ -159,6 +159,11 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   app.addHook("onRequest", (request, _reply, done) => {
     requestStartTimes.set(request, performance.now());
     const route = request.routeOptions.url ?? "unmatched";
+    if (route === "/metrics" || route.startsWith("/health/")) {
+      done();
+      return;
+    }
+
     const span = createServerRequestTrace(
       request.headers,
       request.method,
