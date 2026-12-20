@@ -17,7 +17,10 @@ export const UtcTimestampSchema = Type.Refine(
   Type.String({ pattern: utcTimestampPattern }),
   (value: string) => {
     const milliseconds = Date.parse(value);
-    return Number.isFinite(milliseconds) && new Date(milliseconds).toISOString() === value;
+    return (
+      Number.isFinite(milliseconds) &&
+      new Date(milliseconds).toISOString() === value
+    );
   },
   () => "Expected a valid UTC ISO-8601 timestamp with millisecond precision",
 );
@@ -73,7 +76,9 @@ export const ApiErrorEnvelopeSchema = Type.Object(
         code: ApiErrorCodeSchema,
         message: Type.String({ minLength: 1, maxLength: 500 }),
         requestId: IdentifierSchema,
-        issues: Type.Optional(Type.Array(ValidationIssueSchema, { maxItems: 100 })),
+        issues: Type.Optional(
+          Type.Array(ValidationIssueSchema, { maxItems: 100 }),
+        ),
       },
       { additionalProperties: false },
     ),
@@ -238,3 +243,4 @@ export function parseContract<T extends Type.TSchema>(
 
   return input as Type.Static<T>;
 }
+2026-12-20T06:13:18.3213270Z
