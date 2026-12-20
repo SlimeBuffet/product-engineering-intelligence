@@ -1,8 +1,21 @@
 import { randomUUID } from "node:crypto";
 
+import {
+  CONTRACT_VERSION,
+  DomainEventEnvelopeSchema,
+  OutboxEnvelopeSchema,
+  parseContract,
+  type DomainEventEnvelope,
+  type OutboxEnvelope,
+} from "@pei/contracts";
+
 export type WorkspaceRole = "owner" | "admin" | "member";
 export type WorkspaceStatus = "active" | "suspended";
 export type ProjectStatus = "active" | "archived";
+export type ProjectEventType =
+  | "project.created"
+  | "project.updated"
+  | "project.repository_linked";
 
 export interface WorkspaceRecord {
   id: string;
@@ -90,6 +103,8 @@ export interface RepositoryInsert {
 }
 
 export interface WorkspaceProjectTransaction {
+  appendProjectEvent(event: DomainEventEnvelope): Promise<void>;
+  enqueueOutboxMessage(message: OutboxEnvelope): Promise<void>;
   insertWorkspace(input: WorkspaceInsert): Promise<WorkspaceRecord>;
   insertMembership(input: MembershipInsert): Promise<WorkspaceMembershipRecord>;
   findMembership(
@@ -228,12 +243,16 @@ function requireGitHubRepositoryUrl(value: string): string {
 
 export interface WorkspaceProjectServiceOptions {
   now?: () => Date;
-  createId?: (prefix: "ws" | "mem" | "prj" | "rpl") => string;
+  createId?: (
+    prefix: "ws" | "mem" | "prj" | "rpl" | "evt" | "msg" | "cor",
+  ) => string;
 }
 
 export class WorkspaceProjectService {
   private readonly now: () => Date;
-  private readonly createId: (prefix: "ws" | "mem" | "prj" | "rpl") => string;
+  private readonly createId: (
+    prefix: "ws" | "mem" | "prj" | "rpl" | "evt" | "msg" | "cor",
+  ) => string;
 
   constructor(
     private readonly store: WorkspaceProjectStore,
@@ -242,6 +261,44 @@ export class WorkspaceProjectService {
     this.now = options.now ?? (() => new Date());
     this.createId =
       options.createId ?? ((prefix) => `${prefix}_${randomUUID()}`);
+  }
+
+  private async appendProjectEvent(
+    transaction: WorkspaceProjectTransaction,
+    input: {
+      workspaceId: string;
+      projectId: string;
+      eventType: ProjectEventType;
+      occurredAt: Date;
+      payload: Record<string, unknown>;
+    },
+  ): Promise<void> {
+    const event = parseContract(DomainEventEnvelopeSchema, {
+      schemaVersion: CONTRACT_VERSION,
+      eventId: this.createId("evt"),
+      eventType: input.eventType,
+      occurredAt: input.occurredAt.toISOString(),
+      workspace: { workspaceId: input.workspaceId },
+      project: {
+        workspaceId: input.workspaceId,
+        projectId: input.projectId,
+      },
+      aggregateType: "project",
+      aggregateId: input.projectId,
+      correlationId: this.createId("cor"),
+      payload: input.payload,
+    });
+
+    const message = parseContract(OutboxEnvelopeSchema, {
+      schemaVersion: CONTRACT_VERSION,
+      messageId: this.createId("msg"),
+      event,
+      enqueuedAt: input.occurredAt.toISOString(),
+      attempt: 0,
+    });
+
+    await transaction.appendProjectEvent(event);
+    await transaction.enqueueOutboxMessage(message);
   }
 
   async createWorkspace(
@@ -314,7 +371,7 @@ export class WorkspaceProjectService {
       const workspace = await transaction.findWorkspace(workspaceId);
       if (!workspace || workspace.status !== "active") this.notFound();
 
-      return transaction.insertProject({
+      const project = await transaction.insertProject({
         id: this.createId("prj"),
         workspaceId,
         name,
@@ -324,6 +381,14 @@ export class WorkspaceProjectService {
         createdAt: now,
         updatedAt: now,
       });
+      await this.appendProjectEvent(transaction, {
+        workspaceId,
+        projectId: project.id,
+        eventType: "project.created",
+        occurredAt: now,
+        payload: { workspaceId, projectId: project.id },
+      });
+      return project;
     });
   }
 
@@ -401,6 +466,17 @@ export class WorkspaceProjectService {
         changes,
       );
       if (!project) this.notFound();
+      await this.appendProjectEvent(transaction, {
+        workspaceId,
+        projectId,
+        eventType: "project.updated",
+        occurredAt: changes.updatedAt,
+        payload: {
+          workspaceId,
+          projectId,
+          changedFields: Object.keys(input).sort(),
+        },
+      });
       return project;
     });
   }
@@ -429,7 +505,7 @@ export class WorkspaceProjectService {
       const project = await transaction.findProject(workspaceId, projectId);
       if (!project) this.notFound();
 
-      return transaction.insertRepository({
+      const repository = await transaction.insertRepository({
         id: this.createId("rpl"),
         workspaceId,
         projectId,
@@ -439,6 +515,18 @@ export class WorkspaceProjectService {
         defaultBranch: input.defaultBranch?.trim() || null,
         createdAt: now,
       });
+      await this.appendProjectEvent(transaction, {
+        workspaceId,
+        projectId,
+        eventType: "project.repository_linked",
+        occurredAt: now,
+        payload: {
+          workspaceId,
+          projectId,
+          repositoryId: repository.id,
+        },
+      });
+      return repository;
     });
   }
 
