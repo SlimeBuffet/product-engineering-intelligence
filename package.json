@@ -1,0 +1,27 @@
+{
+  "name": "product-engineering-intelligence",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A conversational, specification-driven product engineering platform.",
+  "engines": {
+    "node": ">=26.15.1 <27"
+  },
+  "packageManager": "npm@11.21.3",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "format": "prettier --write \"packages/**/*.{ts,mjs,json}\" \"scripts/**/*.mjs\" \"*.json\" \".github/workflows/*.yml\"",
+    "format:check": "prettier --check \"packages/**/*.{ts,mjs,json}\" \"scripts/**/*.mjs\" \"*.json\" \".github/workflows/*.yml\"",
+    "lint": "node scripts/check-architecture.mjs",
+    "typecheck": "tsc -p packages/contracts/tsconfig.json --noEmit",
+    "test": "npm run build && node --test packages/contracts/test/*.test.mjs",
+    "build": "tsc -p packages/contracts/tsconfig.json",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3",
+    "typescript": "7.1.2"
+  }
+}
