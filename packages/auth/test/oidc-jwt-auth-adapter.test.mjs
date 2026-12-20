@@ -529,22 +529,26 @@ test("rejects invalid authentication environment policy values before startup", 
     {
       field: "AUTH_MAX_TOKEN_AGE_SECONDS",
       value: "59",
-      message: /AUTH_MAX_TOKEN_AGE_SECONDS must be an integer between 60 and 86400/,
+      message:
+        /AUTH_MAX_TOKEN_AGE_SECONDS must be an integer between 60 and 86400/,
     },
     {
       field: "AUTH_CLOCK_TOLERANCE_SECONDS",
       value: "61",
-      message: /AUTH_CLOCK_TOLERANCE_SECONDS must be an integer between 0 and 60/,
+      message:
+        /AUTH_CLOCK_TOLERANCE_SECONDS must be an integer between 0 and 60/,
     },
     {
       field: "AUTH_JWKS_TIMEOUT_MS",
       value: "499",
-      message: /AUTH_JWKS_TIMEOUT_MS must be an integer between 500 and 30000/,
+      message:
+        /AUTH_JWKS_TIMEOUT_MS must be an integer between 500 and 30000/,
     },
     {
       field: "AUTH_JWKS_CACHE_MAX_AGE_MS",
       value: "29999",
-      message: /AUTH_JWKS_CACHE_MAX_AGE_MS must be an integer between 30000 and 3600000/,
+      message:
+        /AUTH_JWKS_CACHE_MAX_AGE_MS must be an integer between 30000 and 3600000/,
     },
   ];
 
