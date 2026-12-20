@@ -31,6 +31,7 @@ export function isActiveSpanRecording(): boolean {
 export interface ServerRequestTrace {
   traceId: string;
   spanId: string;
+  traceFlags: number;
   run<T>(callback: () => T): T;
   setAttribute(name: string, value: string): void;
   end(statusCode: number): void;
@@ -66,6 +67,7 @@ export function createServerRequestTrace(
   return {
     traceId: spanContext.traceId,
     spanId: spanContext.spanId,
+    traceFlags: spanContext.traceFlags,
     run: <T>(callback: () => T): T =>
       context.with(requestContext, callback),
     setAttribute: (name, value) => span.setAttribute(name, value),
