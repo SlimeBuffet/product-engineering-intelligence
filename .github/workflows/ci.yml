@@ -39,6 +39,16 @@ jobs:
           test "$(node --version)" = "v26.15.1"
           test "$(npm --version)" = "11.21.3"
 
+      - name: Resolve lockfile for workspace changes
+        run: npm install --package-lock-only --ignore-scripts --no-audit --fund=false
+
+      - name: Export resolved lockfile for repository commit
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-workspace-package-lock
+          path: package-lock.json
+          retention-days: 1
+
       - name: Install dependencies
         run: npm ci --no-audit --fund=false
 
