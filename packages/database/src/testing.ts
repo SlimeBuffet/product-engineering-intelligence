@@ -11,7 +11,9 @@ export async function createIsolatedTestDatabase(
   adminConnectionString = process.env["TEST_DATABASE_ADMIN_URL"],
 ): Promise<IsolatedTestDatabase> {
   if (!adminConnectionString) {
-    throw new Error("TEST_DATABASE_ADMIN_URL is required for integration tests.");
+    throw new Error(
+      "TEST_DATABASE_ADMIN_URL is required for integration tests.",
+    );
   }
 
   let adminUrl: URL;
@@ -25,7 +27,9 @@ export async function createIsolatedTestDatabase(
     adminUrl.protocol !== "postgres:" &&
     adminUrl.protocol !== "postgresql:"
   ) {
-    throw new Error("TEST_DATABASE_ADMIN_URL must use the PostgreSQL protocol.");
+    throw new Error(
+      "TEST_DATABASE_ADMIN_URL must use the PostgreSQL protocol.",
+    );
   }
 
   const databaseName = `pei_test_${randomUUID().replaceAll("-", "")}`;
@@ -57,9 +61,7 @@ export async function createIsolatedTestDatabase(
           "select pg_terminate_backend(pid) from pg_stat_activity where datname = $1 and pid <> pg_backend_pid()",
           [databaseName],
         );
-        await adminClient.query(
-          `DROP DATABASE IF EXISTS "${databaseName}"`,
-        );
+        await adminClient.query(`DROP DATABASE IF EXISTS "${databaseName}"`);
       } finally {
         await adminClient.end();
       }
