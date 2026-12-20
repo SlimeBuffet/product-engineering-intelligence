@@ -133,6 +133,7 @@ test("server configuration validates environment and port", () => {
       environment: "test",
       host: "0.0.0.0",
       port: 4000,
+      metricsEnabled: true,
     },
   );
   assert.throws(() => loadConfig({ PORT: "0" }), /PORT must be an integer/);
@@ -141,6 +142,11 @@ test("server configuration validates environment and port", () => {
     /PORT must be an integer/,
   );
   assert.throws(() => loadConfig({ NODE_ENV: "staging" }), /NODE_ENV must be/);
+  assert.equal(loadConfig({ METRICS_ENABLED: "false" }).metricsEnabled, false);
+  assert.throws(
+    () => loadConfig({ METRICS_ENABLED: "yes" }),
+    /METRICS_ENABLED must be true or false/,
+  );
 });
 
 test("logger redaction covers credentials and secret-bearing request fields", () => {
