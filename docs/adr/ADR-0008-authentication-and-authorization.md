@@ -1,6 +1,6 @@
 # ADR-0008: Authentication and authorization baseline
 
-- Status: Proposed pending independent security review
+- Status: Proposed pending independent security review and live identity-provider smoke test
 - Date: 2026-12-20
 - Decision owners: Project maintainers
 - Scope: OIDC JWT authentication and workspace/project authorization
@@ -87,6 +87,10 @@ Limitations:
 - The initial API uses Bearer access tokens; browser cookie sessions are deferred.
 - Account linking, invitations, MFA policy, and identity-provider administration remain separate tasks.
 - Issuer/subject mapping is deterministic but does not yet provide user-facing account linking across multiple providers.
+
+## Deployment validation
+
+A provider-neutral deployment procedure is maintained in [BASE-009 Identity Provider Smoke Test](../security/BASE-009-IDP-SMOKE-TEST.md). It covers production configuration, a real RFC 9068 access token, negative-token rejection, workspace isolation, JWKS rotation, and JWKS outage behavior. This procedure is not yet recorded as executed; the selected provider, deployment, issuer, and rotation evidence must be attached before this ADR can be accepted.
 
 ## Validation evidence
 

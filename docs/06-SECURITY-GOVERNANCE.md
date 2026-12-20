@@ -29,6 +29,8 @@ Key threats:
 - Do not rely on prompt instructions as an authorization mechanism.
 - Service-to-service identities use short-lived credentials where supported.
 
+BASE-009 deployment verification is tracked in the [Identity Provider Smoke Test](security/BASE-009-IDP-SMOKE-TEST.md). A passing unit/CI suite does not establish that a selected provider's issuer, JWKS endpoint, access-token profile, key rotation, and outage behavior work in the target deployment.
+
 ## 3. Tool execution
 
 - Use explicit tool allowlists per task.
