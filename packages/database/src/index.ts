@@ -76,6 +76,12 @@ export { loadDatabaseConfig } from "./config.js";
 export {
   peiSchema,
   platformMetadata,
+  authAccount,
+  authSchema,
+  authSchemaTables,
+  authSession,
+  authUser,
+  authVerification,
   projectRepositories,
   projects,
   schema,
