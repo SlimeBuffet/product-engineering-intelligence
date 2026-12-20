@@ -51,6 +51,14 @@ See:
 - [Implementation Backlog](backlog/IMPLEMENTATION-BACKLOG.md)
 - [Engineering Standards](docs/ENGINEERING-STANDARDS.md)
 - [Contribution Guide](CONTRIBUTING.md)
+- [Module Boundaries and Dependency Rules](docs/architecture/MODULE-BOUNDARIES.md)
+
+Run the current dependency-free architecture guard and tests with:
+
+```bash
+node --test scripts/check-architecture.test.mjs
+node scripts/check-architecture.mjs
+```
 
 ## Status
 
