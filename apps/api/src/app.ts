@@ -10,6 +10,8 @@ import Fastify, {
 import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import Type from "typebox";
 
+import type { AuthAdapter } from "@pei/auth";
+
 import type { RuntimeEnvironment } from "./config.js";
 import {
   registerWorkspaceProjectRoutes,
@@ -39,6 +41,7 @@ export interface BuildAppOptions {
   readinessChecks?: readonly ReadinessCheck[];
   workspaceProjectService?: WorkspaceProjectService;
   resolveActor?: ResolveActor;
+  authAdapter?: AuthAdapter;
   metricsEnabled?: boolean;
   metrics?: HttpMetrics;
 }
@@ -359,10 +362,24 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   });
 
   if (options.workspaceProjectService) {
+    const resolveActor: ResolveActor =
+      options.resolveActor ??
+      (options.authAdapter
+        ? async (request) => {
+            const authorizationHeader = request.headers.authorization;
+            const identity = await options.authAdapter!.authenticate({
+              ...(typeof authorizationHeader === "string"
+                ? { authorizationHeader }
+                : {}),
+            });
+            return identity ? { actorId: identity.actorId } : null;
+          }
+        : async () => null);
+
     app.register(async (instance) => {
       registerWorkspaceProjectRoutes(instance, {
         service: options.workspaceProjectService!,
-        resolveActor: options.resolveActor ?? (async () => null),
+        resolveActor,
       });
     });
   }

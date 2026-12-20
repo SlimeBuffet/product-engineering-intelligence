@@ -1,6 +1,8 @@
 import type { FastifyInstance } from "fastify";
 import { pathToFileURL } from "node:url";
 
+import { createAuthAdapterFromEnvironment } from "@pei/auth";
+
 import {
   checkDatabaseConnection,
   closeDatabase,
@@ -51,6 +53,10 @@ export function registerShutdownHandlers(
 
 export async function startServer(): Promise<void> {
   const config = loadConfig();
+  const authAdapter = createAuthAdapterFromEnvironment({
+    ...process.env,
+    NODE_ENV: config.environment,
+  });
   const observability = await startObservability(loadObservabilityConfig());
 
   let database: ReturnType<typeof createDatabase> | undefined;
@@ -69,6 +75,7 @@ export async function startServer(): Promise<void> {
       environment: config.environment,
       metricsEnabled: config.metricsEnabled,
       workspaceProjectService,
+      ...(authAdapter ? { authAdapter } : {}),
       readinessChecks: [
         {
           name: "database",
