@@ -1,6 +1,6 @@
 # ADR-0003: Runtime Contract Validation
 
-- Status: Proposed
+- Status: Proposed — implementation added; acceptance awaits CI evidence
 - Date: 2026-12-20
 - Decision owners: Project maintainers
 - Scope: Shared runtime schemas, API payload validation, and inferred TypeScript types
@@ -13,14 +13,15 @@ The API framework should validate requests before domain logic runs and should u
 
 ## Proposed decision
 
-Adopt **TypeBox with Fastify's TypeBox Type Provider** for the initial TypeScript API contracts.
+Adopt **TypeBox 1.x** for the shared TypeScript runtime contracts.
 
 - Define request and response schemas in the shared contracts package.
 - Use JSON Schema-compatible schemas so they can be used for runtime validation, serialization, OpenAPI generation, and non-TypeScript consumers.
-- Infer TypeScript types from the runtime schema rather than maintaining separate handwritten types.
+- Infer TypeScript types from runtime schema definitions rather than maintaining separate handwritten definitions.
 - Validate model and agent outputs before they are eligible to create domain commands.
 - Keep domain invariants in domain services; transport schema validity is not authorization or business-rule validation.
 - Version externally consumed contracts and define compatibility rules before exposing them to third parties.
+- Pin the TypeBox version in the workspace manifest and lockfile.
 
 ## Alternatives considered
 
@@ -31,15 +32,15 @@ Adopt **TypeBox with Fastify's TypeBox Type Provider** for the initial TypeScrip
 
 ## Evidence
 
-Fastify's current Type Provider documentation explicitly lists TypeBox and documents the `@fastify/type-provider-typebox` integration. It also lists Zod and JSON Schema-to-TypeScript as supported alternatives:
-https://fastify.dev/docs/latest/Reference/Type-Providers/
+Fastify's current Type Provider documentation lists TypeBox and documents the integration: https://fastify.dev/docs/latest/Reference/Type-Providers/
 
-TypeBox is designed to produce JSON Schema while providing TypeScript inference:
-https://github.com/sinclairzx81/typebox
+TypeBox 1.x provides JSON Schema construction, TypeScript inference, and runtime checking. It targets TypeScript 6.0–7.x and is ESM-only: https://www.npmjs.com/package/typebox
+
+The first contracts package is implemented at packages/contracts. It includes schemas for IDs, UTC timestamps, API errors, pagination, workspace/project references, domain events, outbox envelopes, artifact references, task lifecycle values, and normalized agent results.
 
 ## Required validation spike
 
-Before changing status to Accepted, BASE-004 must demonstrate:
+BASE-004 must demonstrate:
 
 1. Request validation rejects malformed and unknown payloads at the API boundary.
 2. Response serialization uses the declared response schema.
@@ -47,6 +48,15 @@ Before changing status to Accepted, BASE-004 must demonstrate:
 4. Shared schemas can be imported by both API and tests without importing Fastify runtime internals.
 5. OpenAPI output (if enabled) preserves required fields, enums, nullable values, and nested references.
 6. Model/agent output validation fails closed and cannot bypass domain authorization.
+
+## Validation status
+
+- Implemented: TypeBox schemas and a fail-closed parse helper in packages/contracts.
+- Implemented: positive, negative, and boundary unit tests using Node's built-in test runner.
+- Pending: clean npm ci, TypeScript compilation, unit-test execution, and CI run on the pull request.
+- Pending: Fastify request/response integration proof in BASE-006.
+
+The ADR remains Proposed until these checks pass and the API integration spike is reviewed.
 
 ## Consequences
 
