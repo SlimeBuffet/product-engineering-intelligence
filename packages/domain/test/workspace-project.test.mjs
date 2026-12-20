@@ -41,7 +41,9 @@ function createMemoryStore() {
         return value;
       },
       listProjects: async (workspaceId) =>
-        [...projects.values()].filter((value) => value.workspaceId === workspaceId),
+        [...projects.values()].filter(
+          (value) => value.workspaceId === workspaceId,
+        ),
       findProject: async (workspaceId, projectId) =>
         projects.get(`${workspaceId}:${projectId}`) ?? null,
       updateProject: async (workspaceId, projectId, input) => {
@@ -72,9 +74,11 @@ function createMemoryStore() {
       projects.clear();
       repositories.clear();
       for (const [id, value] of snapshot.workspaces) workspaces.set(id, value);
-      for (const [id, value] of snapshot.memberships) memberships.set(id, value);
+      for (const [id, value] of snapshot.memberships)
+        memberships.set(id, value);
       for (const [id, value] of snapshot.projects) projects.set(id, value);
-      for (const [id, value] of snapshot.repositories) repositories.set(id, value);
+      for (const [id, value] of snapshot.repositories)
+        repositories.set(id, value);
       throw error;
     }
   };
@@ -143,23 +147,23 @@ test("a workspace ID alone cannot authorize cross-workspace reads or writes", as
 
   await assert.rejects(
     service.getWorkspace("actor_2", first.id),
-    (error) => error instanceof WorkspaceProjectError && error.statusCode === 404,
+    (error) =>
+      error instanceof WorkspaceProjectError && error.statusCode === 404,
   );
   await assert.rejects(
     service.getProject("actor_2", first.id, project.id),
-    (error) => error instanceof WorkspaceProjectError && error.statusCode === 404,
+    (error) =>
+      error instanceof WorkspaceProjectError && error.statusCode === 404,
   );
   await assert.rejects(
     service.createProject("actor_2", first.id, {
       name: "Intrusion",
       slug: "intrusion",
     }),
-    (error) => error instanceof WorkspaceProjectError && error.statusCode === 404,
+    (error) =>
+      error instanceof WorkspaceProjectError && error.statusCode === 404,
   );
-  assert.equal(
-    (await service.listProjects("actor_2", second.id)).length,
-    0,
-  );
+  assert.equal((await service.listProjects("actor_2", second.id)).length, 0);
 });
 
 test("only workspace owners and admins can update projects or link repositories", async () => {
@@ -186,18 +190,25 @@ test("only workspace owners and admins can update projects or link repositories"
     service.updateProject("member_1", workspace.id, project.id, {
       name: "Changed",
     }),
-    (error) => error instanceof WorkspaceProjectError && error.statusCode === 403,
+    (error) =>
+      error instanceof WorkspaceProjectError && error.statusCode === 403,
   );
   await assert.rejects(
     service.linkRepository("member_1", workspace.id, project.id, {
       repositoryUrl: "https://github.com/example/repo",
     }),
-    (error) => error instanceof WorkspaceProjectError && error.statusCode === 403,
+    (error) =>
+      error instanceof WorkspaceProjectError && error.statusCode === 403,
   );
 
-  const updated = await service.updateProject("owner_1", workspace.id, project.id, {
-    name: "Updated Project",
-  });
+  const updated = await service.updateProject(
+    "owner_1",
+    workspace.id,
+    project.id,
+    {
+      name: "Updated Project",
+    },
+  );
   assert.equal(updated.name, "Updated Project");
 });
 
@@ -216,7 +227,8 @@ test("repository metadata rejects non-GitHub URLs and embedded credentials", asy
     service.linkRepository("owner_1", workspace.id, project.id, {
       repositoryUrl: "https://token@github.com/example/repo",
     }),
-    (error) => error instanceof WorkspaceProjectError && error.statusCode === 409,
+    (error) =>
+      error instanceof WorkspaceProjectError && error.statusCode === 409,
   );
   await assert.rejects(
     service.linkRepository("owner_1", workspace.id, project.id, {
