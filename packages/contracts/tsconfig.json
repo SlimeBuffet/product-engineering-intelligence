@@ -1,13 +1,12 @@
 {
-  "extends": "../../tsconfig.json",
-  "compilerOptions": {
-    "rootDir": "./src",
-    "outDir": "./dist",
-    "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true
-  },
-  "include": ["src/**/*.ts"],
-  "exclude": ["dist", "test"]
+"extends": "../../tsconfig.json",
+"compilerOptions": {
+"rootDir": "./src",
+"outDir": "./dist",
+"declaration": true,
+"declarationMap": true,
+"sourceMap": true
+},
+"include": ["src/**/*.ts"],
+"exclude": ["dist", "test"]
 }
-2026-12-20T06:13:18.5267777Z
