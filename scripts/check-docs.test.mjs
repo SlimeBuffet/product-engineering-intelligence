@@ -145,8 +145,16 @@ test("rejects duplicate ADR numbers and mismatched headings", async () => {
       "docs/adr/ADR-0009-wrong-heading.md",
     ]);
 
-    assert.ok(result.findings.some((finding) => finding.includes("duplicate ADR number ADR-0008")));
-    assert.ok(result.findings.some((finding) => finding.includes("filename identifier ADR-0009")));
+    assert.ok(
+      result.findings.some((finding) =>
+        finding.includes("duplicate ADR number ADR-0008"),
+      ),
+    );
+    assert.ok(
+      result.findings.some((finding) =>
+        finding.includes("filename identifier ADR-0009"),
+      ),
+    );
   });
 });
 
