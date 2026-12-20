@@ -45,7 +45,7 @@ export function createAuthAdapterFromEnvironment(
     return undefined;
   }
 
-  if (configuredCount !== values.length) {
+  if (!issuer || !audience || !jwksUrl) {
     throw new Error(
       "AUTH_ISSUER, AUTH_AUDIENCE, and AUTH_JWKS_URL must be configured together.",
     );
