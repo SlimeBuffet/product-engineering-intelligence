@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 
 import {
+  checkAdrIndex,
   checkAdrStandards,
   checkMarkdownLinks,
   extractMarkdownLinks,
@@ -115,5 +116,54 @@ test("enforces ADR metadata and required sections", async () => {
         finding.includes("missing ADR section: Context"),
       ),
     );
+  });
+});
+
+
+test("rejects duplicate ADR numbers and mismatched headings", async () => {
+  await withFixture(async (root) => {
+    const adr = (heading) =>
+      [
+        "# " + heading,
+        "- Status: Proposed",
+        "- Date: 2026-12-20",
+        "- Decision owners: Maintainers",
+        "- Scope: Test",
+        "## Context",
+        "## Decision",
+        "## Alternatives considered",
+        "## Consequences",
+        "## Validation",
+      ].join("\\n");
+    await write(root, "docs/adr/ADR-0008-first.md", adr("ADR-0008: First"));
+    await write(root, "docs/adr/ADR-0008-second.md", adr("ADR-0008: Second"));
+    await write(root, "docs/adr/ADR-0009-wrong-heading.md", adr("ADR-0010: Wrong"));
+
+    const result = await checkAdrStandards(root, [
+      "docs/adr/ADR-0008-first.md",
+      "docs/adr/ADR-0008-second.md",
+      "docs/adr/ADR-0009-wrong-heading.md",
+    ]);
+
+    assert.ok(result.findings.some((finding) => finding.includes("duplicate ADR number ADR-0008")));
+    assert.ok(result.findings.some((finding) => finding.includes("filename identifier ADR-0009")));
+  });
+});
+
+test("requires every numbered ADR to appear in the ADR index", async () => {
+  await withFixture(async (root) => {
+    await write(root, "docs/adr/README.md", "[ADR 0008](ADR-0008-sample.md)\\n");
+    await write(root, "docs/adr/ADR-0008-sample.md", "# ADR-0008: Sample\\n");
+    await write(root, "docs/adr/ADR-0009-missing.md", "# ADR-0009: Missing\\n");
+
+    const result = await checkAdrIndex(root, [
+      "docs/adr/README.md",
+      "docs/adr/ADR-0008-sample.md",
+      "docs/adr/ADR-0009-missing.md",
+    ]);
+
+    assert.deepEqual(result.findings, [
+      "docs/adr/README.md: ADR is missing from the index: docs/adr/ADR-0009-missing.md",
+    ]);
   });
 });
