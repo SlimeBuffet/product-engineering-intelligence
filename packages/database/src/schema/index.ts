@@ -4,9 +4,7 @@ export const peiSchema = pgSchema("pei");
 
 export const platformMetadata = peiSchema.table("platform_metadata", {
   key: text("key").primaryKey(),
-  value: jsonb("value")
-    .$type<Record<string, unknown>>()
-    .notNull(),
+  value: jsonb("value").$type<Record<string, unknown>>().notNull(),
   createdAt: timestamp("created_at", {
     withTimezone: true,
     mode: "date",
