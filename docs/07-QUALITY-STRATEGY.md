@@ -2,7 +2,7 @@
 
 ## 1. Quality model
 
-AETHER-free product-engineering-intelligence is evaluated across five independent dimensions:
+Product Engineering Intelligence is evaluated across five independent dimensions:
 1. Product correctness.
 2. Artifact/traceability correctness.
 3. Design and UX quality.
