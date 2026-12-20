@@ -56,50 +56,8 @@ jobs:
           test "$(node --version)" = "v26.15.1"
           test "$(npm --version)" = "11.21.3"
 
-      - name: Resolve observability workspace dependencies
-        run: npm install --package-lock-only --ignore-scripts --no-audit --fund=false
-
-      - name: Export generated lockfile for branch sync
-        shell: bash
-        run: |
-          echo "---BEGIN-BASE64:package-lock.json---"
-          base64 -w0 package-lock.json
-          echo
-          echo "---END-BASE64:package-lock.json---"
-
       - name: Install dependencies
         run: npm ci --no-audit --fund=false
-
-      - name: Format observability workspace changes
-        run: npm run format
-
-      - name: Export formatted observability source for branch sync
-        shell: bash
-        run: |
-          files=(
-            package.json
-            apps/api/package.json
-            apps/api/src/app.ts
-            apps/api/src/config.ts
-            apps/api/src/server.ts
-            apps/api/test/api.test.mjs
-            apps/api/test/observability.test.mjs
-            packages/observability/package.json
-            packages/observability/tsconfig.json
-            packages/observability/src/config.ts
-            packages/observability/src/index.ts
-            packages/observability/src/logger.ts
-            packages/observability/src/metrics.ts
-            packages/observability/src/tracing.ts
-            packages/observability/test/config.test.mjs
-            packages/observability/test/metrics.test.mjs
-          )
-          for file in "${files[@]}"; do
-            echo "---BEGIN-BASE64:${file}---"
-            base64 -w0 "$file"
-            echo
-            echo "---END-BASE64:${file}---"
-          done
 
       - name: Check formatting
         run: npm run format:check
