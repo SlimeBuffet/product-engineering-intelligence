@@ -6,6 +6,7 @@ import {
   trace,
 } from "@opentelemetry/api";
 import { HttpInstrumentation } from "@opentelemetry/instrumentation-http";
+import { BatchSpanProcessor } from "@opentelemetry/sdk-trace";
 import { NodeSDK } from "@opentelemetry/sdk-node";
 import type { SpanExporter } from "@opentelemetry/sdk-trace";
 
@@ -88,14 +89,15 @@ export async function startObservability(
     throw new Error("An OTLP trace endpoint is required when observability is enabled.");
   }
 
+  const exporter =
+    options.traceExporter ??
+    new (await import("@opentelemetry/exporter-trace-otlp-http")).OTLPTraceExporter({
+      url: config.tracesEndpoint!,
+      headers: config.headers,
+    });
   const sdk = new NodeSDK({
     serviceName: config.serviceName,
-    traceExporter:
-      options.traceExporter ??
-      new (await import("@opentelemetry/exporter-trace-otlp-http")).OTLPTraceExporter({
-        url: config.tracesEndpoint!,
-        headers: config.headers,
-      }),
+    spanProcessors: [new BatchSpanProcessor({ exporter })],
     instrumentations: [
       new HttpInstrumentation({
         // The Fastify request hook creates the server span with a sanitized
