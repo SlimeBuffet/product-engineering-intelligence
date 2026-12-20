@@ -73,9 +73,7 @@ jobs:
         run: npm run check:doc-impact -- "origin/${{ github.base_ref }}"
 
       - name: Check formatting
-        run: |
-          ./node_modules/.bin/prettier --write packages/auth/test/oidc-jwt-auth-adapter.test.mjs
-          git --no-pager diff -- packages/auth/test/oidc-jwt-auth-adapter.test.mjs
+        run: npm run format:check
 
       - name: Check architecture boundaries
         run: npm run lint

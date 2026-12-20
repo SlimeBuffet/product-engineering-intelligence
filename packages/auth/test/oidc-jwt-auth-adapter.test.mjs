@@ -155,47 +155,39 @@ test("accepts a correctly signed ES256 access token", async () => {
   });
 });
 
-test(
-  "accepts overlapping RSA signing keys during a JWKS key rollover",
-  async () => {
-    const oldKeys = await makeRsaKeys("rotation-old-key");
-    const newKeys = await makeRsaKeys("rotation-new-key");
-    await withJwksServer(
-      [oldKeys.publicJwk, newKeys.publicJwk],
-      async ({ issuer, jwksUrl }) => {
-        const adapter = new OidcJwtAuthAdapter({
-          issuer,
-          audience,
-          jwksUrl,
-          allowInsecureLoopback: true,
-        });
-        const oldToken = await signAccessToken(
-          oldKeys.privateKey,
-          oldKeys.kid,
-          { iss: issuer },
-        );
-        const newToken = await signAccessToken(
-          newKeys.privateKey,
-          newKeys.kid,
-          { iss: issuer },
-        );
+test("accepts overlapping RSA signing keys during a JWKS key rollover", async () => {
+  const oldKeys = await makeRsaKeys("rotation-old-key");
+  const newKeys = await makeRsaKeys("rotation-new-key");
+  await withJwksServer(
+    [oldKeys.publicJwk, newKeys.publicJwk],
+    async ({ issuer, jwksUrl }) => {
+      const adapter = new OidcJwtAuthAdapter({
+        issuer,
+        audience,
+        jwksUrl,
+        allowInsecureLoopback: true,
+      });
+      const oldToken = await signAccessToken(oldKeys.privateKey, oldKeys.kid, {
+        iss: issuer,
+      });
+      const newToken = await signAccessToken(newKeys.privateKey, newKeys.kid, {
+        iss: issuer,
+      });
 
-        const oldIdentity = await adapter.authenticate({
-          authorizationHeader: `Bearer ${oldToken}`,
-        });
-        const newIdentity = await adapter.authenticate({
-          authorizationHeader: `Bearer ${newToken}`,
-        });
+      const oldIdentity = await adapter.authenticate({
+        authorizationHeader: `Bearer ${oldToken}`,
+      });
+      const newIdentity = await adapter.authenticate({
+        authorizationHeader: `Bearer ${newToken}`,
+      });
 
-        assert.ok(oldIdentity);
-        assert.ok(newIdentity);
-        assert.equal(oldIdentity.subject, "external-user-123");
-        assert.equal(newIdentity.subject, "external-user-123");
-      },
-    );
-  },
-);
-
+      assert.ok(oldIdentity);
+      assert.ok(newIdentity);
+      assert.equal(oldIdentity.subject, "external-user-123");
+      assert.equal(newIdentity.subject, "external-user-123");
+    },
+  );
+});
 test("rejects missing, malformed, and non-Bearer credentials without trusting alternate headers", async () => {
   const keys = await makeRsaKeys();
   await withJwksServer(keys.publicJwk, async ({ issuer, jwksUrl }) => {
