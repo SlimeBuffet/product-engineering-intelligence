@@ -1,0 +1,91 @@
+# ADR-0007: Authentication and authorization baseline
+
+- Status: Proposed pending CI and security review
+- Date: 2026-12-20
+- Related task: BASE-009
+
+## Context
+
+The API must authenticate callers and authorize workspace/project operations without trusting client-supplied actor IDs, prompts, or frontend state. The identity provider must remain replaceable, and the domain layer must continue to own workspace membership and role decisions.
+
+The repository currently exposes a Fastify API and workspace/project service. Workspace/project methods already verify membership and resource scope. The API needs a real authentication adapter to replace the test-only actor resolver.
+
+## Decision
+
+Introduce `@pei/auth` as a transport-neutral authentication adapter boundary.
+
+The first adapter is a generic OIDC JWT resource-server verifier:
+
+- Accept only compact JWT credentials in the HTTP `Authorization: Bearer` header.
+- Verify the JWT signature against a configured remote JWKS endpoint.
+- Validate exact issuer, audience, required `sub`, `iat`, and `exp` claims, expiration, maximum token age, and bounded clock tolerance.
+- Explicitly allow only asymmetric `RS256` and `ES256` algorithms by default.
+- Cache remote JWKS keys and bound the network fetch timeout.
+- Derive an opaque internal actor ID from SHA-256(`issuer + NUL + subject`). This scopes subjects to their issuer and avoids using email or arbitrary profile claims as the durable actor identifier.
+- Return normalized identity metadata only. The authentication package does not depend on Fastify, the database, workspace roles, or provider-specific SDKs.
+
+The API composes this adapter. Workspace/project services continue to verify membership and role permissions server-side. JWT scopes are metadata only; they do not grant workspace membership or replace database authorization.
+
+## Environment policy
+
+- Configure `AUTH_ISSUER`, `AUTH_AUDIENCE`, and `AUTH_JWKS_URL` together.
+- Production startup fails when the required OIDC configuration is absent or incomplete.
+- Development/test may omit OIDC configuration so health checks and local tests can run, but workspace/project routes continue to fail closed with 401.
+- Non-loopback issuer and JWKS URLs must use HTTPS. HTTP is permitted only for explicit loopback development/test endpoints.
+- Token age, clock tolerance, JWKS timeout, and accepted algorithms are bounded by configuration validation.
+
+## Credential and failure policy
+
+- Do not accept bearer tokens in cookies, query parameters, request bodies, or custom actor headers.
+- Do not log authorization headers, JWT contents, access/refresh tokens, or raw identity-provider error responses.
+- Invalid, expired, wrong-issuer, wrong-audience, wrong-algorithm, and invalid-signature tokens return an unauthenticated result.
+- An unavailable or unreachable JWKS endpoint raises a safe service-unavailable error. The API fails closed and never falls back to an unverified actor.
+- The API returns generic error envelopes without token, claim, URL, or upstream response details.
+
+## Authorization model
+
+- The verified issuer/subject becomes the authenticated actor identity.
+- Workspace membership is checked by the existing domain service and PostgreSQL adapter for every protected operation.
+- Project reads and writes include both workspace ID and project ID.
+- Owners/admins may update projects and link repository metadata; members retain the existing read/create permissions.
+- A workspace ID supplied by a client is a resource selector, never proof of authorization.
+
+## Alternatives considered
+
+### Provider-specific SDK integration in API handlers
+
+Rejected because it couples routes and business services to one identity provider, complicates testing, and leaks vendor-specific token claims across the codebase.
+
+### Trusting a client-supplied actor ID
+
+Rejected because headers and request payloads are caller-controlled and can be trivially spoofed.
+
+### Cookie-backed application sessions in the initial API
+
+Deferred. The current application has no browser login/session lifecycle. Adding cookie sessions requires explicit HttpOnly/Secure/SameSite, CSRF, origin, rotation, logout/revocation, and session-store decisions. The `AuthAdapter` interface allows a future session adapter without changing authorization services.
+
+### Local development bypass identity
+
+Rejected. No synthetic actor or debug header is enabled. Development can run health endpoints without an IdP, but protected workspace routes remain 401 until a real verifier is configured or tests inject a trusted adapter.
+
+## Consequences
+
+Positive:
+- Identity provider is replaceable behind one interface.
+- Workspace/project authorization remains independent of token vendor and claims.
+- User-controlled actor IDs cannot grant access.
+- Production cannot start with missing OIDC trust configuration.
+- JWKS outages fail closed with a sanitized 503 response.
+
+Limitations:
+- This is a resource-server verifier, not a hosted login/signup UI or token issuer.
+- The initial API uses Bearer access tokens only; browser cookie sessions are deferred.
+- Account linking, invitations, MFA policy, and identity-provider administration remain separate tasks.
+- Issuer/subject mapping is deterministic but does not yet provide user-facing account linking across multiple providers.
+
+## Validation evidence
+
+- Unit tests cover valid signatures, issuer/audience/expiry validation, invalid signatures, algorithm rejection, malformed credentials, production configuration, URL policy, and JWKS failure handling.
+- API tests cover Bearer adapter wiring, fail-closed behavior, caller-supplied actor-header rejection, and safe 503 responses.
+- Existing domain and PostgreSQL integration tests cover workspace membership, role permissions, and cross-tenant read/write rejection.
+- CI must pass formatting, architecture boundaries, type checks, tests, migration checks, and builds before this ADR is accepted.
