@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {
-  WorkspaceProjectError,
-  WorkspaceProjectService,
-} from "@pei/domain";
+import { WorkspaceProjectError, WorkspaceProjectService } from "@pei/domain";
 import {
   closeDatabase,
   createDatabase,
@@ -66,14 +63,16 @@ test("workspace membership is required even when the caller knows the workspace 
 
   await assert.rejects(
     service.getWorkspace("actor_two", workspace.id),
-    (error) => error instanceof WorkspaceProjectError && error.statusCode === 404,
+    (error) =>
+      error instanceof WorkspaceProjectError && error.statusCode === 404,
   );
   await assert.rejects(
     service.createProject("actor_two", workspace.id, {
       name: "Unauthorized",
       slug: "unauthorized",
     }),
-    (error) => error instanceof WorkspaceProjectError && error.statusCode === 404,
+    (error) =>
+      error instanceof WorkspaceProjectError && error.statusCode === 404,
   );
 });
 
@@ -94,13 +93,15 @@ test("project queries and writes always include workspace scope", async (t) => {
 
   await assert.rejects(
     service.getProject("actor_two", firstWorkspace.id, project.id),
-    (error) => error instanceof WorkspaceProjectError && error.statusCode === 404,
+    (error) =>
+      error instanceof WorkspaceProjectError && error.statusCode === 404,
   );
   await assert.rejects(
     service.updateProject("actor_two", secondWorkspace.id, project.id, {
       name: "Cross tenant overwrite",
     }),
-    (error) => error instanceof WorkspaceProjectError && error.statusCode === 404,
+    (error) =>
+      error instanceof WorkspaceProjectError && error.statusCode === 404,
   );
   assert.deepEqual(
     await service.listProjects("actor_two", secondWorkspace.id),
@@ -161,19 +162,26 @@ test("members can read and create projects but only admins can update or link re
     service.updateProject("member_one", workspace.id, project.id, {
       name: "Denied",
     }),
-    (error) => error instanceof WorkspaceProjectError && error.statusCode === 403,
+    (error) =>
+      error instanceof WorkspaceProjectError && error.statusCode === 403,
   );
   await assert.rejects(
     service.linkRepository("member_one", workspace.id, project.id, {
       repositoryUrl: "https://github.com/example/repo",
     }),
-    (error) => error instanceof WorkspaceProjectError && error.statusCode === 403,
+    (error) =>
+      error instanceof WorkspaceProjectError && error.statusCode === 403,
   );
 
-  const link = await service.linkRepository("owner_one", workspace.id, project.id, {
-    repositoryUrl: "https://github.com/example/repo.git",
-    defaultBranch: "main",
-  });
+  const link = await service.linkRepository(
+    "owner_one",
+    workspace.id,
+    project.id,
+    {
+      repositoryUrl: "https://github.com/example/repo.git",
+      defaultBranch: "main",
+    },
+  );
   assert.equal(link.repositoryUrl, "https://github.com/example/repo");
   assert.equal(link.defaultBranch, "main");
 });
