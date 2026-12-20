@@ -32,8 +32,10 @@ export async function startObservability(
   const instrumentation = new FastifyOtelInstrumentation({
     registerOnInitialization: true,
     instrumentHooks: false,
-    ignorePaths: ({ url }: { url: string; method: string }) =>
-      url === "/metrics" || url.startsWith("/health/"),
+    ignorePaths: ({ url }: { url: string; method: string }) => {
+      const path = url.split("?")[0] ?? "";
+      return path === "/metrics" || path.startsWith("/health/");
+    },
   });
   const sdk = new NodeSDK({
     serviceName: config.serviceName,
@@ -46,10 +48,9 @@ export async function startObservability(
       }),
     instrumentations: [
       new HttpInstrumentation({
-        ignoreIncomingRequestHook: (request) => {
-          const url = request.url ?? "";
-          return url === "/metrics" || url.startsWith("/health/");
-        },
+        // Fastify instrumentation creates the server span and extracts traceparent.
+        // Skip the duplicate HTTP server span; keep HTTP client instrumentation.
+        ignoreIncomingRequestHook: () => true,
       }),
       instrumentation,
     ],
