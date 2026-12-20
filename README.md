@@ -48,6 +48,8 @@ See:
 - [Security and Governance](docs/06-SECURITY-GOVERNANCE.md)
 - [Quality Strategy](docs/07-QUALITY-STRATEGY.md)
 - [Implementation Backlog](backlog/IMPLEMENTATION-BACKLOG.md)
+- [Engineering Standards](docs/ENGINEERING-STANDARDS.md)
+- [Contribution Guide](CONTRIBUTING.md)
 
 ## Status
 
