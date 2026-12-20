@@ -156,8 +156,11 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   app.addHook("onRequest", async (request) => {
     requestStartTimes.set(request, performance.now());
     setActiveSpanAttribute("pei.request.id", request.id);
-    const route = request.routeOptions.url;
-    if (route) setActiveSpanAttribute("http.route", route);
+    const route = request.routeOptions.url ?? "unmatched";
+    setActiveSpanAttribute("url.path", route);
+    if (request.routeOptions.url) {
+      setActiveSpanAttribute("http.route", request.routeOptions.url);
+    }
   });
 
   app.addHook("onSend", async (request, reply, payload) => {
