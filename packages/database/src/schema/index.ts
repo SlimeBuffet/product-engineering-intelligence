@@ -151,13 +151,7 @@ export const projectRepositories = peiSchema.table(
   ],
 );
 
-export const schema = {
-  platformMetadata,
-  workspaces,
-  workspaceMemberships,
-  projects,
-  projectRepositories,
-};
+
 
 
 // Better Auth tables are isolated under the auth schema. Keep the property
@@ -262,4 +256,14 @@ export const authSchemaTables = {
   verification: authVerification,
 };
 
- 
+export const schema = {
+  platformMetadata,
+  workspaces,
+  workspaceMemberships,
+  projects,
+  projectRepositories,
+  authUser,
+  authSession,
+  authAccount,
+  authVerification,
+};
