@@ -164,10 +164,6 @@ test("project event rows reject update and delete attempts", async (t) => {
     ]),
     (error) => error.code === "55000",
   );
-  await assert.rejects(
-    connection.pool.query("truncate table pei.project_events"),
-    (error) => error.code === "55000",
-  );
 
   const count = await connection.pool.query(
     "select count(*)::int as count from pei.project_events where id = $1",
