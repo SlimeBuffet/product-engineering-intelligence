@@ -134,7 +134,9 @@ test("workspace routes return a safe service-unavailable response when the ident
     workspaceProjectService: stubWorkspaceService(),
     authAdapter: {
       authenticate: async () => {
-        const error = new Error("private upstream URL and response must not leak");
+        const error = new Error(
+          "private upstream URL and response must not leak",
+        );
         error.statusCode = 503;
         throw error;
       },
