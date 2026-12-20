@@ -4,13 +4,13 @@ This index is the starting point for product, architecture, security, and engine
 
 ## Architecture and product
 
-| Document | Purpose |
-| --- | --- |
-| [Master Architecture](00-MASTER-ARCHITECTURE.md) | System boundaries, major components, and architectural direction. |
-| [Implementation Roadmap](05-IMPLEMENTATION-ROADMAP.md) | Phases, milestones, dependencies, and delivery sequencing. |
-| [Security and Governance](06-SECURITY-GOVERNANCE.md) | Security boundaries, governance expectations, and operational controls. |
-| [Development Guide](DEVELOPMENT.md) | Local setup, developer workflow, and common commands. |
-| [Engineering Standards](ENGINEERING-STANDARDS.md) | Coding, testing, review, and quality expectations. |
+| Document                                               | Purpose                                                                 |
+| ------------------------------------------------------ | ----------------------------------------------------------------------- |
+| [Master Architecture](00-MASTER-ARCHITECTURE.md)       | System boundaries, major components, and architectural direction.       |
+| [Implementation Roadmap](05-IMPLEMENTATION-ROADMAP.md) | Phases, milestones, dependencies, and delivery sequencing.              |
+| [Security and Governance](06-SECURITY-GOVERNANCE.md)   | Security boundaries, governance expectations, and operational controls. |
+| [Development Guide](DEVELOPMENT.md)                    | Local setup, developer workflow, and common commands.                   |
+| [Engineering Standards](ENGINEERING-STANDARDS.md)      | Coding, testing, review, and quality expectations.                      |
 
 ## Architecture decisions
 
