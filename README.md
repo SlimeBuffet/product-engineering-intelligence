@@ -76,3 +76,7 @@ The Fastify API runs with `npm run dev:api` and exposes `GET /health/live`, `GET
 ## Status
 
 Repository standards, architectural decisions, dependency-boundary checks, the TypeScript workspace, versioned runtime contracts, Fastify API skeleton, and PostgreSQL/Drizzle persistence foundation are implemented. CI runs clean installs, formatting, architecture, TypeScript, unit and PostgreSQL integration tests, migration checks, and builds. Product endpoints, authentication, conversational UI, CPM domain tables, agent integrations, and orchestration remain future work.
+
+## Documentation
+
+Start with the [documentation index](docs/README.md) for architecture, implementation roadmap, security governance, development guidance, engineering standards, and architecture decision records.

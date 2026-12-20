@@ -36,6 +36,12 @@ For later durable workflows:
 - **LangGraphJS/Mastra as the only orchestrator:** useful for agent reasoning but not selected as canonical business workflow state.
 - **One orchestrator per agent/provider:** rejected because it fragments retry, audit, approval, and cancellation semantics.
 
+## Evidence and validation
+
+- The design uses PostgreSQL as the canonical state store (ADR-0004) so the domain mutation and corresponding outbox record can be committed atomically in one database transaction.
+- BASE-010 (#26) is the implementation and verification gate for transactional outbox behavior. Its required evidence includes transaction atomicity, safe handling of publisher failure, idempotent duplicate delivery, and bounded retry behavior; these outcomes must not be treated as validated until the task's CI checks pass.
+- Temporal has not been adopted. Before a Phase 7–8 adoption, a separate decision must include workflow-resume/retry tests, workflow-versioning and upgrade planning, and operational cost analysis.
+
 ## Consequences
 
 - The project event log and outbox are durable domain infrastructure.

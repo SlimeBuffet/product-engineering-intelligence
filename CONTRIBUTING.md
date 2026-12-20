@@ -25,15 +25,15 @@ Thanks for helping build Product Engineering Intelligence. This repository is de
 
 Create a branch from the current `main` branch. Use one of these prefixes:
 
-| Prefix | Use |
-|---|---|
-| `feat/` | New user-visible capability |
-| `fix/` | Bug fix |
-| `refactor/` | Behavior-preserving restructuring |
-| `docs/` | Documentation-only change |
-| `test/` | Test-only change |
-| `chore/` | Tooling, maintenance, or repository configuration |
-| `spike/` | Time-boxed technical validation |
+| Prefix      | Use                                               |
+| ----------- | ------------------------------------------------- |
+| `feat/`     | New user-visible capability                       |
+| `fix/`      | Bug fix                                           |
+| `refactor/` | Behavior-preserving restructuring                 |
+| `docs/`     | Documentation-only change                         |
+| `test/`     | Test-only change                                  |
+| `chore/`    | Tooling, maintenance, or repository configuration |
+| `spike/`    | Time-boxed technical validation                   |
 
 Use a short, lowercase, hyphenated description and include an issue number when useful, for example `feat/conv-001-message-storage` or `docs/17-engineering-standards`.
 
@@ -96,3 +96,12 @@ AI tools and external agents are contributors, not authorities.
 ## Documentation changes
 
 Architecture decisions belong in ADRs under `docs/adr/` once that directory is established. Keep proposed decisions clearly marked as proposed; do not silently convert a proposal into a binding implementation constraint. Update the roadmap and backlog when scope or dependencies change.
+
+## Documentation and architecture decisions
+
+- Keep product, architecture, security, and operational documentation discoverable from [the documentation index](docs/README.md).
+- When changing API behavior or shared contracts, update the matching Markdown documentation in the same pull request. CI checks that API and contract source changes include a documentation change.
+- Use [the ADR template](docs/adr/ADR-TEMPLATE.md) for new architectural decisions. ADRs must include status, date, decision owners, scope, context, decision, alternatives, consequences, and evidence or validation.
+- Run `npm run check:docs` and `npm run check:package-ownership` before opening a pull request.
+- For API or shared-contract changes, fetch the PR target branch and run `npm run check:doc-impact -- origin/main` (replace `main` with the actual target branch).
+- For pull requests that change API or contract behavior, complete the documentation review checklist and explain the documentation impact.

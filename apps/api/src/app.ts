@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { performance } from "node:perf_hooks";
 
 import swagger from "@fastify/swagger";
 import Fastify, {
@@ -9,33 +10,22 @@ import Fastify, {
 import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import Type from "typebox";
 
-import type { AuthAdapter } from "@pei/auth";
 import type { RuntimeEnvironment } from "./config.js";
 import {
   registerWorkspaceProjectRoutes,
   type ResolveActor,
 } from "./workspace-routes.js";
 import type { WorkspaceProjectService } from "@pei/domain";
+import {
+  createHttpMetrics,
+  createServerRequestTrace,
+  createStructuredLoggerOptions,
+  type HttpMetrics,
+  type ServerRequestTrace,
+  type TraceCorrelation,
+} from "@pei/observability";
 
-export const LOGGER_REDACT_PATHS = [
-  "req.headers.authorization",
-  "req.headers.cookie",
-  "req.headers.x-api-key",
-  "req.headers.proxy-authorization",
-  "req.headers.x-auth-token",
-  "req.body.password",
-  "req.body.token",
-  "req.body.idToken",
-  "req.body.sessionToken",
-  "req.body.clientSecret",
-  "req.body.client_secret",
-  "req.body.access_token",
-  "req.body.refresh_token",
-  "req.body.accessToken",
-  "req.body.refreshToken",
-  "req.body.apiKey",
-  "req.body.secret",
-] as const;
+export { LOGGER_REDACT_PATHS } from "@pei/observability";
 
 export interface ReadinessCheck {
   name: string;
@@ -49,7 +39,8 @@ export interface BuildAppOptions {
   readinessChecks?: readonly ReadinessCheck[];
   workspaceProjectService?: WorkspaceProjectService;
   resolveActor?: ResolveActor;
-  authAdapter?: AuthAdapter;
+  metricsEnabled?: boolean;
+  metrics?: HttpMetrics;
 }
 
 const LivenessResponseSchema = Type.Object(
@@ -147,13 +138,11 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     options.logger ??
     (environment === "test"
       ? false
-      : {
-          level: options.logLevel ?? "info",
-          redact: {
-            paths: [...LOGGER_REDACT_PATHS],
-            censor: "[REDACTED]",
-          },
-        });
+      : createStructuredLoggerOptions(options.logLevel ?? "info"));
+  const metrics = options.metrics ?? createHttpMetrics();
+  const requestStartTimes = new WeakMap<object, number>();
+  const requestTraceContexts = new WeakMap<object, TraceCorrelation>();
+  const requestSpans = new WeakMap<object, ServerRequestTrace>();
 
   const app = Fastify({
     logger,
@@ -167,10 +156,85 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     },
   }).withTypeProvider<TypeBoxTypeProvider>();
 
+  app.addHook("onRequest", (request, _reply, done) => {
+    requestStartTimes.set(request, performance.now());
+    const route = request.routeOptions.url ?? "unmatched";
+    if (route === "/metrics" || route.startsWith("/health/")) {
+      done();
+      return;
+    }
+
+    const span = createServerRequestTrace(
+      request.headers,
+      request.method,
+      route,
+    );
+
+    if (!span) {
+      done();
+      return;
+    }
+
+    span.setAttribute("pei.request.id", request.id);
+    requestTraceContexts.set(request, {
+      traceId: span.traceId,
+      spanId: span.spanId,
+    });
+    requestSpans.set(request, span);
+    span.run(done);
+  });
+
   app.addHook("onSend", async (request, reply, payload) => {
     reply.header("x-request-id", request.id);
+    const traceContext = requestTraceContexts.get(request);
+    if (traceContext) reply.header("x-trace-id", traceContext.traceId);
+    requestSpans.get(request)?.end(reply.statusCode);
     return payload;
   });
+
+  app.addHook("onResponse", async (request, reply) => {
+    const startedAt = requestStartTimes.get(request);
+    const durationMs =
+      startedAt === undefined ? 0 : Math.max(0, performance.now() - startedAt);
+    const route = request.routeOptions.url ?? "unmatched";
+    const statusCode = reply.statusCode;
+
+    metrics.record({
+      method: request.method,
+      route,
+      statusCode,
+      durationMs,
+    });
+
+    const traceContext = requestTraceContexts.get(request);
+    request.log.info(
+      {
+        requestId: request.id,
+        method: request.method,
+        route,
+        statusCode,
+        durationMs: Number(durationMs.toFixed(3)),
+        ...(traceContext ? traceContext : {}),
+      },
+      "API request completed",
+    );
+  });
+
+  if (options.metricsEnabled !== false) {
+    app.get(
+      "/metrics",
+      {
+        schema: {
+          hide: true,
+          summary: "Prometheus-compatible HTTP metrics",
+        },
+      },
+      async (_request, reply) => {
+        reply.type("text/plain; version=0.0.4; charset=utf-8");
+        return metrics.renderPrometheus();
+      },
+    );
+  }
 
   app.setErrorHandler((error: FastifyError, request, reply) => {
     const statusCode =
@@ -295,24 +359,10 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   });
 
   if (options.workspaceProjectService) {
-    const resolveActor: ResolveActor =
-      options.resolveActor ??
-      (options.authAdapter
-        ? async (request) => {
-            const authorizationHeader = request.headers.authorization;
-            const identity = await options.authAdapter!.authenticate({
-              ...(typeof authorizationHeader === "string"
-                ? { authorizationHeader }
-                : {}),
-            });
-            return identity ? { actorId: identity.actorId } : null;
-          }
-        : async () => null);
-
     app.register(async (instance) => {
       registerWorkspaceProjectRoutes(instance, {
         service: options.workspaceProjectService!,
-        resolveActor,
+        resolveActor: options.resolveActor ?? (async () => null),
       });
     });
   }

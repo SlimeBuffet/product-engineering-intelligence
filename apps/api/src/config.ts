@@ -4,6 +4,7 @@ export interface ApiConfig {
   environment: RuntimeEnvironment;
   host: string;
   port: number;
+  metricsEnabled: boolean;
 }
 
 export function loadConfig(
@@ -25,11 +26,18 @@ export function loadConfig(
     throw new Error("NODE_ENV must be development, test, or production.");
   }
 
+  const rawMetricsEnabled = environment["METRICS_ENABLED"] ?? "true";
+  if (rawMetricsEnabled !== "true" && rawMetricsEnabled !== "false") {
+    throw new Error("METRICS_ENABLED must be true or false.");
+  }
+  const metricsEnabled = rawMetricsEnabled === "true";
+
   const host = environment["HOST"]?.trim() || "127.0.0.1";
 
   return {
     environment: rawEnvironment,
     host,
     port,
+    metricsEnabled,
   };
 }
