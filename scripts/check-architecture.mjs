@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 export const MODULES = Object.freeze([
   { name: 'contracts', directory: 'packages/contracts', allowed: [] },
   { name: 'domain', directory: 'packages/domain', allowed: ['contracts'] },
+  { name: 'auth', directory: 'packages/auth', allowed: [] },
   { name: 'observability', directory: 'packages/observability', allowed: [] },
   { name: 'database', directory: 'packages/database', allowed: ['contracts', 'domain', 'observability'] },
   { name: 'ai-providers', directory: 'packages/ai-providers', allowed: ['contracts', 'observability'] },
@@ -12,7 +13,7 @@ export const MODULES = Object.freeze([
   { name: 'web', directory: 'apps/web', allowed: ['contracts'] },
   {
     name: 'api', directory: 'apps/api',
-    allowed: ['contracts', 'domain', 'database', 'observability', 'ai-providers', 'agent-gateway'],
+    allowed: ['contracts', 'domain', 'database', 'observability', 'auth', 'ai-providers', 'agent-gateway'],
   },
   {
     name: 'worker', directory: 'apps/worker',
