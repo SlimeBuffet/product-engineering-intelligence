@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { pathToFileURL } from "node:url";
 
+import { createAuthAdapterFromEnvironment } from "@pei/auth";
 import { buildApp } from "./app.js";
 import {
   checkDatabaseConnection,
@@ -48,6 +49,10 @@ export function registerShutdownHandlers(
 
 export async function startServer(): Promise<void> {
   const config = loadConfig();
+  const authAdapter = createAuthAdapterFromEnvironment({
+    ...process.env,
+    NODE_ENV: config.environment,
+  });
   const database = createDatabase();
   const workspaceProjectService = new WorkspaceProjectService(
     createWorkspaceProjectStore(database.db),
@@ -55,6 +60,7 @@ export async function startServer(): Promise<void> {
   const app = buildApp({
     environment: config.environment,
     workspaceProjectService,
+    ...(authAdapter ? { authAdapter } : {}),
     readinessChecks: [
       {
         name: "database",
