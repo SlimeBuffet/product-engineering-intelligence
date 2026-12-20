@@ -73,7 +73,15 @@ export function withTransaction<TResult>(
 }
 
 export { loadDatabaseConfig } from "./config.js";
-export { platformMetadata, peiSchema, schema } from "./schema/index.js";
+export {
+  peiSchema,
+  platformMetadata,
+  projectRepositories,
+  projects,
+  schema,
+  workspaceMemberships,
+  workspaces,
+} from "./schema/index.js";
 export {
   getMigrationStatus,
   migrateDatabase,
