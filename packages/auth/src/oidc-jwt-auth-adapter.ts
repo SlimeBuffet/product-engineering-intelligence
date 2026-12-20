@@ -211,8 +211,8 @@ export class OidcJwtAuthAdapter implements AuthAdapter {
       if (
         typeof payload.sub !== "string" ||
         !payload.sub.trim() ||
-        typeof payload.client_id !== "string" ||
-        !payload.client_id.trim() ||
+        typeof payload["client_id"] !== "string" ||
+        !payload["client_id"].trim() ||
         typeof payload.jti !== "string" ||
         !payload.jti.trim() ||
         typeof payload.iat !== "number" ||
