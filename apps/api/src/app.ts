@@ -147,6 +147,11 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     bodyLimit: 1_048_576,
     requestIdHeader: false,
     genReqId: () => randomUUID(),
+    ajv: {
+      customOptions: {
+        removeAdditional: false,
+      },
+    },
   }).withTypeProvider<TypeBoxTypeProvider>();
 
   app.addHook("onSend", async (request, reply, payload) => {
