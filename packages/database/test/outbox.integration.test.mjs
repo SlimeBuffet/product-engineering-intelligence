@@ -157,6 +157,12 @@ test("outbox claim leases prevent concurrent workers from claiming the same mess
 test("outbox messages can be acknowledged, retried, and dead-lettered only by the current claim", async (t) => {
   const { connection, service } = await createHarness(t);
   const { workspace } = await createProjectWithEvent(service);
+  await service.updateProject("event_owner", workspace.id, (
+    await connection.pool.query(
+      "select id from pei.projects where workspace_id = $1 limit 1",
+      [workspace.id],
+    )
+  ).rows[0].id, { name: "Second Event Project" });
   const store = createOutboxRelayStore(connection.pool);
   const firstClaim = await store.claimAvailableMessages({
     now: new Date(),
