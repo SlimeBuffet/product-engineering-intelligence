@@ -58,9 +58,7 @@ function normalizeBaseUrl(value: string): string {
     url.hostname === "127.0.0.1" ||
     url.hostname === "[::1]";
   if (url.protocol === "http:" && !isLoopback) {
-    throw new Error(
-      "Non-loopback provider endpoints must use HTTPS.",
-    );
+    throw new Error("Non-loopback provider endpoints must use HTTPS.");
   }
 
   return url.toString().replace(/\/+$/, "");
@@ -131,7 +129,11 @@ export class OpenAiCompatibleProvider implements AiProvider {
 
     const providerId = options.providerId ?? "openai-compatible";
     const timeoutMs = options.timeoutMs ?? 60_000;
-    if (!Number.isInteger(timeoutMs) || timeoutMs < 100 || timeoutMs > 600_000) {
+    if (
+      !Number.isInteger(timeoutMs) ||
+      timeoutMs < 100 ||
+      timeoutMs > 600_000
+    ) {
       throw new Error("timeoutMs must be an integer between 100 and 600000.");
     }
 
@@ -156,9 +158,13 @@ export class OpenAiCompatibleProvider implements AiProvider {
   ): Promise<readonly ModelDescriptor[]> {
     throwIfAborted(this.descriptor.providerId, options.signal);
     const context = this.#createRequestContext(options);
-    const response = await this.#fetch("models", {
-      method: "GET",
-    }, context);
+    const response = await this.#fetch(
+      "models",
+      {
+        method: "GET",
+      },
+      context,
+    );
 
     if (!response.ok) {
       throw this.#httpError(response);
@@ -168,7 +174,10 @@ export class OpenAiCompatibleProvider implements AiProvider {
     try {
       payload = await response.json();
     } catch (error) {
-      throw this.#protocolError("The provider returned invalid model data.", error);
+      throw this.#protocolError(
+        "The provider returned invalid model data.",
+        error,
+      );
     }
 
     if (!isRecord(payload) || !Array.isArray(payload["data"])) {
@@ -249,7 +258,9 @@ export class OpenAiCompatibleProvider implements AiProvider {
           : crypto.randomUUID()),
       providerId: this.descriptor.providerId,
       modelId:
-        typeof payload["model"] === "string" ? payload["model"] : request.modelId,
+        typeof payload["model"] === "string"
+          ? payload["model"]
+          : request.modelId,
       text: message["content"],
       finishReason:
         typeof choice["finish_reason"] === "string"
@@ -453,7 +464,7 @@ export class OpenAiCompatibleProvider implements AiProvider {
     context: RequestContext,
   ): Promise<Response> {
     const headers = new Headers(init.headers);
-    headers.set("Authorization", `Bearer ${this.#apiKey}`);
+    headers.set("Authorization", `***;
     headers.set("Accept", "application/json");
     if (init.body !== undefined) {
       headers.set("Content-Type", "application/json");

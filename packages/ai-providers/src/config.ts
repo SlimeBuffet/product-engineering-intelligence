@@ -22,18 +22,13 @@ export function createOpenAiCompatibleProviderFromEnvironment(
 
   const rawTimeout = environment.AI_OPENAI_COMPATIBLE_TIMEOUT_MS ?? "60000";
   const timeoutMs = Number(rawTimeout);
-  if (
-    !Number.isInteger(timeoutMs) ||
-    timeoutMs < 100 ||
-    timeoutMs > 600_000
-  ) {
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 100 || timeoutMs > 600_000) {
     throw new Error(
       "AI_OPENAI_COMPATIBLE_TIMEOUT_MS must be an integer between 100 and 600000.",
     );
   }
 
-  const modelAllowlist = environment.AI_OPENAI_COMPATIBLE_MODELS
-    ?.split(",")
+  const modelAllowlist = environment.AI_OPENAI_COMPATIBLE_MODELS?.split(",")
     .map((model) => model.trim())
     .filter(Boolean);
 
@@ -41,8 +36,6 @@ export function createOpenAiCompatibleProviderFromEnvironment(
     baseUrl,
     apiKey,
     timeoutMs,
-    ...(modelAllowlist && modelAllowlist.length > 0
-      ? { modelAllowlist }
-      : {}),
+    ...(modelAllowlist && modelAllowlist.length > 0 ? { modelAllowlist } : {}),
   });
 }

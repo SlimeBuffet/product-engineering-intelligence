@@ -46,154 +46,180 @@ function provider(baseUrl, options = {}) {
 }
 
 test("lists models through the configured endpoint and allowlist", async () => {
-  await withServer(async (request, response) => {
-    assert.equal(request.url, "/v1/models");
-    assert.equal(
-      request.headers.authorization,
-      "Bearer test-secret-not-for-logs",
-    );
-    response.writeHead(200, { "content-type": "application/json" });
-    response.end(
-      JSON.stringify({
-        data: [{ id: "model-a" }, { id: "model-b" }],
-      }),
-    );
-  }, async (baseUrl) => {
-    const adapter = provider(baseUrl, {
-      modelAllowlist: ["model-b"],
-    });
-    const models = await adapter.listModels();
+  await withServer(
+    async (request, response) => {
+      assert.equal(request.url, "/v1/models");
+      assert.equal(
+        request.headers.authorization,
+        "***",
+      );
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end(
+        JSON.stringify({
+          data: [{ id: "model-a" }, { id: "model-b" }],
+        }),
+      );
+    },
+    async (baseUrl) => {
+      const adapter = provider(baseUrl, {
+        modelAllowlist: ["model-b"],
+      });
+      const models = await adapter.listModels();
 
-    assert.deepEqual(
-      models.map((model) => model.modelId),
-      ["model-b"],
-    );
-    assert.equal(models[0].providerId, "openai-compatible");
-  });
+      assert.deepEqual(
+        models.map((model) => model.modelId),
+        ["model-b"],
+      );
+      assert.equal(models[0].providerId, "openai-compatible");
+    },
+  );
 });
 
 test("generates text, records token usage, and forwards structured-output options", async () => {
-  await withServer(async (request, response) => {
-    assert.equal(request.method, "POST");
-    assert.equal(request.url, "/v1/chat/completions");
-    const body = await readJson(request);
+  await withServer(
+    async (request, response) => {
+      assert.equal(request.method, "POST");
+      assert.equal(request.url, "/v1/chat/completions");
+      const body = await readJson(request);
 
-    assert.equal(body.model, "test-model");
-    assert.equal(body.max_tokens, 128);
-    assert.deepEqual(body.response_format, { type: "json_object" });
-    assert.equal(body.stream, false);
+      assert.equal(body.model, "test-model");
+      assert.equal(body.max_tokens, 128);
+      assert.deepEqual(body.response_format, { type: "json_object" });
+      assert.equal(body.stream, false);
 
-    response.writeHead(200, { "content-type": "application/json" });
-    response.end(
-      JSON.stringify({
-        id: "chatcmpl_test",
-        model: "test-model",
-        choices: [
-          {
-            message: { role: "assistant", content: '{"ok":true}' },
-            finish_reason: "stop",
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end(
+        JSON.stringify({
+          id: "chatcmpl_test",
+          model: "test-model",
+          choices: [
+            {
+              message: { role: "assistant", content: '{"ok":true}' },
+              finish_reason: "stop",
+            },
+          ],
+          usage: {
+            prompt_tokens: 11,
+            completion_tokens: 7,
+            total_tokens: 18,
           },
-        ],
-        usage: {
-          prompt_tokens: 11,
-          completion_tokens: 7,
-          total_tokens: 18,
-        },
-      }),
-    );
-  }, async (baseUrl) => {
-    const adapter = provider(baseUrl);
-    const result = await adapter.generate({
-      requestId: "req_test",
-      providerId: "openai-compatible",
-      modelId: "test-model",
-      messages: [{ role: "user", content: "Return JSON." }],
-      maxOutputTokens: 128,
-      responseFormat: { type: "json_object" },
-    });
+        }),
+      );
+    },
+    async (baseUrl) => {
+      const adapter = provider(baseUrl);
+      const result = await adapter.generate({
+        requestId: "req_test",
+        providerId: "openai-compatible",
+        modelId: "test-model",
+        messages: [{ role: "user", content: "Return JSON." }],
+        maxOutputTokens: 128,
+        responseFormat: { type: "json_object" },
+      });
 
-    assert.equal(result.requestId, "req_test");
-    assert.equal(result.text, '{"ok":true}');
-    assert.deepEqual(result.usage, {
-      inputTokens: 11,
-      outputTokens: 7,
-      totalTokens: 18,
-    });
-    assert.equal(result.providerId, "openai-compatible");
-  });
+      assert.equal(result.requestId, "req_test");
+      assert.equal(result.text, '{"ok":true}');
+      assert.deepEqual(result.usage, {
+        inputTokens: 11,
+        outputTokens: 7,
+        totalTokens: 18,
+      });
+      assert.equal(result.providerId, "openai-compatible");
+    },
+  );
 });
 
 test("parses server-sent events and emits a normalized completion", async () => {
-  await withServer(async (_request, response) => {
-    response.writeHead(200, {
-      "content-type": "text/event-stream",
-      connection: "close",
-      "cache-control": "no-cache",
-    });
-    response.write('data: {"id":"stream_test","choices":[{"delta":{"content":"Hello "}}]}\n\n');
-    response.write('data: {"choices":[{"delta":{"content":"world"},"finish_reason":"stop"}]}\n\n');
-    response.write('data: {"choices":[],"usage":{"prompt_tokens":4,"completion_tokens":2,"total_tokens":6}}\n\n');
-    response.end("data: [DONE]\n\n");
-  }, async (baseUrl) => {
-    const adapter = provider(baseUrl);
-    const events = [];
+  await withServer(
+    async (_request, response) => {
+      response.writeHead(200, {
+        "content-type": "text/event-stream",
+        connection: "close",
+        "cache-control": "no-cache",
+      });
+      response.write(
+        'data: {"id":"stream_test","choices":[{"delta":{"content":"Hello "}}]}\n\n',
+      );
+      response.write(
+        'data: {"choices":[{"delta":{"content":"world"},"finish_reason":"stop"}]}\n\n',
+      );
+      response.write(
+        'data: {"choices":[],"usage":{"prompt_tokens":4,"completion_tokens":2,"total_tokens":6}}\n\n',
+      );
+      response.end("data: [DONE]\n\n");
+    },
+    async (baseUrl) => {
+      const adapter = provider(baseUrl);
+      const events = [];
 
-    for await (const event of adapter.stream({
-      providerId: "openai-compatible",
-      modelId: "test-model",
-      messages: [{ role: "user", content: "Say hello." }],
-    })) {
-      events.push(event);
-    }
+      for await (const event of adapter.stream({
+        providerId: "openai-compatible",
+        modelId: "test-model",
+        messages: [{ role: "user", content: "Say hello." }],
+      })) {
+        events.push(event);
+      }
 
-    assert.deepEqual(
-      events.filter((event) => event.type === "text_delta").map((event) => event.text),
-      ["Hello ", "world"],
-    );
-    const completed = events.at(-1);
-    assert.equal(completed.type, "completed");
-    assert.equal(completed.result.text, "Hello world");
-    assert.equal(completed.result.requestId, "stream_test");
-    assert.deepEqual(completed.result.usage, {
-      inputTokens: 4,
-      outputTokens: 2,
-      totalTokens: 6,
-    });
-  });
+      assert.deepEqual(
+        events
+          .filter((event) => event.type === "text_delta")
+          .map((event) => event.text),
+        ["Hello ", "world"],
+      );
+      const completed = events.at(-1);
+      assert.equal(completed.type, "completed");
+      assert.equal(completed.result.text, "Hello world");
+      assert.equal(completed.result.requestId, "stream_test");
+      assert.deepEqual(completed.result.usage, {
+        inputTokens: 4,
+        outputTokens: 2,
+        totalTokens: 6,
+      });
+    },
+  );
 });
 
 test("normalizes provider HTTP errors without exposing response bodies or credentials", async () => {
-  await withServer(async (_request, response) => {
-    response.writeHead(429, {
-      "content-type": "application/json",
-      "retry-after": "2",
-    });
-    response.end(
-      JSON.stringify({
-        error: "secret test provider response should not be copied to errors",
-      }),
-    );
-  }, async (baseUrl) => {
-    const adapter = provider(baseUrl);
+  await withServer(
+    async (_request, response) => {
+      response.writeHead(429, {
+        "content-type": "application/json",
+        "retry-after": "2",
+      });
+      response.end(
+        JSON.stringify({
+          error: "secret test provider response should not be copied to errors",
+        }),
+      );
+    },
+    async (baseUrl) => {
+      const adapter = provider(baseUrl);
 
-    await assert.rejects(
-      adapter.generate({
-        providerId: "openai-compatible",
-        modelId: "test-model",
-        messages: [{ role: "user", content: "Hello." }],
-      }),
-      (error) => {
-        assert.ok(error instanceof ProviderError);
-        assert.equal(error.code, "RATE_LIMITED");
-        assert.equal(error.retryable, true);
-        assert.equal(error.statusCode, 429);
-        assert.equal(error.retryAfterMs, 2000);
-        assert.equal(error.message.includes("test-secret-not-for-logs"), false);
-        assert.equal(error.message.includes("secret test provider response"), false);
-        return true;
-      },
-    );
-  });
+      await assert.rejects(
+        adapter.generate({
+          providerId: "openai-compatible",
+          modelId: "test-model",
+          messages: [{ role: "user", content: "Hello." }],
+        }),
+        (error) => {
+          assert.ok(error instanceof ProviderError);
+          assert.equal(error.code, "RATE_LIMITED");
+          assert.equal(error.retryable, true);
+          assert.equal(error.statusCode, 429);
+          assert.equal(error.retryAfterMs, 2000);
+          assert.equal(
+            error.message.includes("test-secret-not-for-logs"),
+            false,
+          );
+          assert.equal(
+            error.message.includes("secret test provider response"),
+            false,
+          );
+          return true;
+        },
+      );
+    },
+  );
 });
 
 test("rejects non-HTTPS remote endpoints and incomplete server configuration", () => {

@@ -110,14 +110,10 @@ export const GenerationEventSchema = Type.Union([
 ]);
 
 export type AiMessage = Type.Static<typeof AiMessageSchema>;
-export type AiGenerationRequest = Type.Static<
-  typeof AiGenerationRequestSchema
->;
+export type AiGenerationRequest = Type.Static<typeof AiGenerationRequestSchema>;
 export type ModelCapability = Type.Static<typeof ModelCapabilitySchema>;
 export type ModelDescriptor = Type.Static<typeof ModelDescriptorSchema>;
-export type ProviderDescriptor = Type.Static<
-  typeof ProviderDescriptorSchema
->;
+export type ProviderDescriptor = Type.Static<typeof ProviderDescriptorSchema>;
 export type GenerationUsage = Type.Static<typeof GenerationUsageSchema>;
 export type GenerationResult = Type.Static<typeof GenerationResultSchema>;
 export type GenerationEvent = Type.Static<typeof GenerationEventSchema>;
@@ -128,7 +124,9 @@ export interface ProviderCallOptions {
 
 export interface AiProvider {
   readonly descriptor: ProviderDescriptor;
-  listModels(options?: ProviderCallOptions): Promise<readonly ModelDescriptor[]>;
+  listModels(
+    options?: ProviderCallOptions,
+  ): Promise<readonly ModelDescriptor[]>;
   generate(
     request: AiGenerationRequest,
     options?: ProviderCallOptions,

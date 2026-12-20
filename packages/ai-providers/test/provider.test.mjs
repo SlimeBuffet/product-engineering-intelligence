@@ -51,7 +51,9 @@ test("mock streaming emits text deltas followed by completion metadata", async (
   }
 
   assert.deepEqual(
-    events.filter((event) => event.type === "text_delta").map((event) => event.text),
+    events
+      .filter((event) => event.type === "text_delta")
+      .map((event) => event.text),
     ["abc", "def", "gh"],
   );
   assert.equal(events.at(-1).type, "completed");
@@ -66,10 +68,13 @@ test("provider registry rejects duplicate providers and unknown provider IDs", (
   assert.equal(registry.listProviders().length, 1);
   assert.equal(registry.get("mock"), provider);
   assert.throws(() => registry.register(provider), ProviderError);
-  assert.throws(() => registry.get("missing"), (error) => {
-    assert.equal(error.code, "INVALID_REQUEST");
-    return true;
-  });
+  assert.throws(
+    () => registry.get("missing"),
+    (error) => {
+      assert.equal(error.code, "INVALID_REQUEST");
+      return true;
+    },
+  );
 });
 
 test("provider rejects a request addressed to a different provider", async () => {
@@ -95,7 +100,8 @@ test("provider rejects malformed requests before executing", async () => {
       messages: [],
       extra: "not allowed",
     }),
-    (error) => error instanceof ProviderError && error.code === "INVALID_REQUEST",
+    (error) =>
+      error instanceof ProviderError && error.code === "INVALID_REQUEST",
   );
 });
 

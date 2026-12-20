@@ -84,7 +84,11 @@ export class MockProvider implements AiProvider {
   ): AsyncIterable<GenerationEvent> {
     const result = await this.generate(request, options);
 
-    for (let offset = 0; offset < result.text.length; offset += this.#chunkSize) {
+    for (
+      let offset = 0;
+      offset < result.text.length;
+      offset += this.#chunkSize
+    ) {
       throwIfAborted(this.descriptor.providerId, options.signal);
       yield {
         type: "text_delta",

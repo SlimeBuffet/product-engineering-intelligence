@@ -37,9 +37,7 @@ export class ProviderRegistry {
   }
 
   listProviders(): readonly ProviderDescriptor[] {
-    return [...this.#providers.values()].map(
-      (provider) => provider.descriptor,
-    );
+    return [...this.#providers.values()].map((provider) => provider.descriptor);
   }
 
   async listModels(

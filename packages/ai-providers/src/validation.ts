@@ -29,10 +29,7 @@ export function validateGenerationRequest(
   }
 }
 
-export function throwIfAborted(
-  providerId: string,
-  signal?: AbortSignal,
-): void {
+export function throwIfAborted(providerId: string, signal?: AbortSignal): void {
   if (signal?.aborted) {
     throw new ProviderError({
       providerId,

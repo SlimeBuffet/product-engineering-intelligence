@@ -59,29 +59,6 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --fund=false
 
-      - name: Apply canonical formatting for provider package
-        run: npx prettier --write "packages/ai-providers/**/*.{ts,mjs,json}"
-
-      - name: Emit canonical provider files for repository sync
-        shell: bash
-        run: |
-          files=(
-            packages/ai-providers/src/config.ts
-            packages/ai-providers/src/mock-provider.ts
-            packages/ai-providers/src/openai-compatible-provider.ts
-            packages/ai-providers/src/registry.ts
-            packages/ai-providers/src/types.ts
-            packages/ai-providers/src/validation.ts
-            packages/ai-providers/test/openai-compatible-provider.test.mjs
-            packages/ai-providers/test/provider.test.mjs
-            packages/ai-providers/tsconfig.json
-          )
-          for file in "${files[@]}"; do
-            echo "---BEGIN:${file}---"
-            cat "$file"
-            echo "---END:${file}---"
-          done
-
       - name: Check formatting
         run: npm run format:check
 
