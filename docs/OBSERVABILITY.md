@@ -40,7 +40,7 @@ To disable tracing even when the environment enables it, set `OTEL_SDK_DISABLED=
 
 Every API request receives a server-generated `requestId`. The ID is returned in the `x-request-id` response header and is included in structured completion logs. When an active trace exists, the API also returns `x-trace-id`; structured log records include `traceId` and `spanId`.
 
-The API adds `pei.request.id` to the active span. Upstream `traceparent` context is extracted by the HTTP/Fastify instrumentation. Do not accept caller-supplied request IDs as authorization or identity evidence.
+The API adds `pei.request.id` to the request span. The Fastify request hook explicitly extracts upstream `traceparent` context and runs the request handler inside that span's async context. Do not accept caller-supplied request IDs as authorization or identity evidence.
 
 ## Logs and redaction
 
@@ -62,7 +62,7 @@ Only route templates are recorded. Unmatched routes collapse into the `unmatched
 
 ## Trace export
 
-The API uses OpenTelemetry Node SDK, HTTP instrumentation, and Fastify instrumentation. Traces are exported using OTLP/HTTP when enabled. SDK startup occurs before Fastify is imported so automatic instrumentation can register before the framework instance is created. The SDK is shut down with graceful API shutdown.
+The API uses the OpenTelemetry Node SDK and HTTP client instrumentation. Fastify server spans are created explicitly in the request lifecycle hook: the hook extracts W3C trace context, creates a server span, and records only the route template plus the generated request ID. The span is ended when the response completes. Incoming generic HTTP server instrumentation is disabled to avoid duplicate spans and prevent raw URL/query attributes from being recorded; outgoing HTTP client instrumentation remains available. SDK startup occurs before the Fastify application is imported, and the SDK is shut down with graceful API shutdown.
 
 For local development, run an OTLP/HTTP collector on `127.0.0.1:4318`, set `OTEL_ENABLED=true`, and configure the endpoint. In CI and tests, tracing can be disabled or an in-memory span exporter can be injected.
 
