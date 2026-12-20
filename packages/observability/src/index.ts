@@ -16,7 +16,9 @@ export {
   type HttpMetrics,
 } from "./metrics.js";
 export {
+  createServerRequestTrace,
   startObservability,
   type ObservabilityRuntime,
+  type ServerRequestTrace,
   type StartObservabilityOptions,
 } from "./tracing.js";
