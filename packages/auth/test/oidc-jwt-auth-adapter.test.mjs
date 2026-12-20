@@ -1,0 +1,324 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import test from "node:test";
+
+import {
+  exportJWK,
+  generateKeyPair,
+  generateSecret,
+  SignJWT,
+} from "jose";
+
+import {
+  AuthenticationUnavailableError,
+  OidcJwtAuthAdapter,
+  createAuthAdapterFromEnvironment,
+} from "../dist/index.js";
+
+const issuer = "http://127.0.0.1:32189/issuer";
+const audience = "pei-api";
+
+async function withJwksServer(publicJwk, run) {
+  let currentJwk = publicJwk;
+  const server = createServer((_request, response) => {
+    response.writeHead(200, {
+      "content-type": "application/json",
+      "cache-control": "public, max-age=300",
+    });
+    response.end(JSON.stringify({ keys: [currentJwk] }));
+  });
+
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+
+  const address = server.address();
+  assert.ok(address && typeof address === "object");
+  const baseUrl = `http://127.0.0.1:${address.port}`;
+
+  try {
+    await run({
+      issuer: `${baseUrl}/issuer`,
+      jwksUrl: `${baseUrl}/jwks`,
+      rotate: (nextJwk) => {
+        currentJwk = nextJwk;
+      },
+    });
+  } finally {
+    await new Promise((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+    });
+  }
+}
+
+async function makeRsaKeys(kid = "test-key") {
+  const { publicKey, privateKey } = await generateKeyPair("RS256");
+  const publicJwk = await exportJWK(publicKey);
+  publicJwk.kid = kid;
+  publicJwk.use = "sig";
+  publicJwk.alg = "RS256";
+  return { publicJwk, privateKey, kid };
+}
+
+async function signAccessToken(privateKey, kid, overrides = {}) {
+  const now = Math.floor(Date.now() / 1000);
+  const claims = {
+    iss: overrides.iss ?? undefined,
+    aud: overrides.aud ?? undefined,
+    sub: overrides.sub ?? "external-user-123",
+    scope: overrides.scope ?? "workspace:read project:write",
+    iat: overrides.iat ?? now,
+    exp: overrides.exp ?? now + 300,
+  };
+  if (claims.iss === undefined) claims.iss = issuer;
+  if (claims.aud === undefined) claims.aud = audience;
+
+  return new SignJWT({
+    scope: claims.scope,
+  })
+    .setProtectedHeader({ alg: "RS256", kid, typ: "JWT" })
+    .setIssuer(claims.iss)
+    .setAudience(claims.aud)
+    .setSubject(claims.sub)
+    .setIssuedAt(claims.iat)
+    .setExpirationTime(claims.exp)
+    .sign(privateKey);
+}
+
+test("accepts a correctly signed access token and derives an issuer-scoped opaque actor ID", async () => {
+  const keys = await makeRsaKeys();
+  await withJwksServer(keys.publicJwk, async ({ issuer, jwksUrl }) => {
+    const adapter = new OidcJwtAuthAdapter({
+      issuer,
+      audience,
+      jwksUrl,
+      allowInsecureLoopback: true,
+    });
+    const token = await signAccessToken(keys.privateKey, keys.kid, {
+      iss: issuer,
+    });
+
+    const identity = await adapter.authenticate({
+      authorizationHeader: `Bearer ${token}`,
+    });
+
+    assert.ok(identity);
+    assert.match(identity.actorId, /^act_[a-f0-9]{64}$/);
+    assert.notEqual(identity.actorId, "external-user-123");
+    assert.equal(identity.issuer, issuer);
+    assert.equal(identity.subject, "external-user-123");
+    assert.deepEqual(identity.scopes, ["workspace:read", "project:write"]);
+    assert.ok(identity.expiresAt > identity.issuedAt);
+  });
+});
+
+test("rejects missing, malformed, and non-Bearer credentials without trusting alternate headers", async () => {
+  const keys = await makeRsaKeys();
+  await withJwksServer(keys.publicJwk, async ({ issuer, jwksUrl }) => {
+    const adapter = new OidcJwtAuthAdapter({
+      issuer,
+      audience,
+      jwksUrl,
+      allowInsecureLoopback: true,
+    });
+
+    assert.equal(await adapter.authenticate({}), null);
+    assert.equal(
+      await adapter.authenticate({
+        authorizationHeader: "Basic YWRtaW46cGFzcw==",
+      }),
+      null,
+    );
+    assert.equal(
+      await adapter.authenticate({
+        authorizationHeader: "Bearer not-a-jwt",
+      }),
+      null,
+    );
+    assert.equal(
+      await adapter.authenticate({
+        authorizationHeader: "Bearer token.one.two extra",
+      }),
+      null,
+    );
+  });
+});
+
+test("rejects invalid signatures, issuers, audiences, and expired tokens", async () => {
+  const keys = await makeRsaKeys();
+  const attackerKeys = await makeRsaKeys("attacker-key");
+
+  await withJwksServer(keys.publicJwk, async ({ issuer, jwksUrl }) => {
+    const adapter = new OidcJwtAuthAdapter({
+      issuer,
+      audience,
+      jwksUrl,
+      allowInsecureLoopback: true,
+    });
+
+    const badSignature = await signAccessToken(
+      attackerKeys.privateKey,
+      attackerKeys.kid,
+      { iss: issuer },
+    );
+    assert.equal(
+      await adapter.authenticate({
+        authorizationHeader: `Bearer ${badSignature}`,
+      }),
+      null,
+    );
+
+    const wrongIssuer = await signAccessToken(keys.privateKey, keys.kid, {
+      iss: "https://attacker.example",
+    });
+    assert.equal(
+      await adapter.authenticate({
+        authorizationHeader: `Bearer ${wrongIssuer}`,
+      }),
+      null,
+    );
+
+    const wrongAudience = await signAccessToken(keys.privateKey, keys.kid, {
+      iss: issuer,
+      aud: "another-api",
+    });
+    assert.equal(
+      await adapter.authenticate({
+        authorizationHeader: `Bearer ${wrongAudience}`,
+      }),
+      null,
+    );
+
+    const expired = await signAccessToken(keys.privateKey, keys.kid, {
+      iss: issuer,
+      iat: Math.floor(Date.now() / 1000) - 600,
+      exp: Math.floor(Date.now() / 1000) - 300,
+    });
+    assert.equal(
+      await adapter.authenticate({
+        authorizationHeader: `Bearer ${expired}`,
+      }),
+      null,
+    );
+  });
+});
+
+test("does not allow unsecured or symmetric algorithms when the JWKS policy expects asymmetric signatures", async () => {
+  const keys = await makeRsaKeys();
+  const symmetricKey = await generateSecret("HS256");
+
+  await withJwksServer(keys.publicJwk, async ({ issuer, jwksUrl }) => {
+    const adapter = new OidcJwtAuthAdapter({
+      issuer,
+      audience,
+      jwksUrl,
+      allowInsecureLoopback: true,
+    });
+
+    const token = await new SignJWT({
+      scope: "workspace:admin",
+    })
+      .setProtectedHeader({ alg: "HS256", typ: "JWT" })
+      .setIssuer(issuer)
+      .setAudience(audience)
+      .setSubject("attacker")
+      .setIssuedAt()
+      .setExpirationTime("5m")
+      .sign(symmetricKey);
+
+    assert.equal(
+      await adapter.authenticate({
+        authorizationHeader: `Bearer ${token}`,
+      }),
+      null,
+    );
+  });
+});
+
+test("uses bounded token-age, clock-skew, and URL policies", async () => {
+  const keys = await makeRsaKeys();
+
+  assert.throws(
+    () =>
+      new OidcJwtAuthAdapter({
+        issuer: "http://identity.example/issuer",
+        audience,
+        jwksUrl: "https://identity.example/jwks",
+      }),
+    /must use HTTPS/,
+  );
+  assert.throws(
+    () =>
+      new OidcJwtAuthAdapter({
+        issuer: "https://identity.example/issuer",
+        audience,
+        jwksUrl: "https://user:password@identity.example/jwks",
+      }),
+    /must not contain credentials/,
+  );
+
+  await withJwksServer(keys.publicJwk, async ({ issuer, jwksUrl }) => {
+    assert.throws(
+      () =>
+        new OidcJwtAuthAdapter({
+          issuer,
+          audience,
+          jwksUrl,
+          allowInsecureLoopback: true,
+          maxTokenAgeSeconds: 1,
+        }),
+      /between 60 and 86400/,
+    );
+  });
+});
+
+test("production configuration fails closed and partial OIDC configuration is rejected", () => {
+  assert.throws(
+    () => createAuthAdapterFromEnvironment({ NODE_ENV: "production" }),
+    /must be configured before starting in production/,
+  );
+  assert.throws(
+    () =>
+      createAuthAdapterFromEnvironment({
+        NODE_ENV: "development",
+        AUTH_ISSUER: "https://identity.example/issuer",
+      }),
+    /must be configured together/,
+  );
+});
+
+test("development configuration permits no auth adapter but validates complete configuration", () => {
+  assert.equal(
+    createAuthAdapterFromEnvironment({ NODE_ENV: "development" }),
+    undefined,
+  );
+
+  const adapter = createAuthAdapterFromEnvironment({
+    NODE_ENV: "development",
+    AUTH_ISSUER: "http://127.0.0.1:8080/issuer",
+    AUTH_AUDIENCE: "pei-api",
+    AUTH_JWKS_URL: "http://127.0.0.1:8080/jwks",
+  });
+
+  assert.ok(adapter instanceof OidcJwtAuthAdapter);
+});
+
+test("surfaces identity-provider key-fetch failures as a safe service-unavailable error", async () => {
+  const keys = await makeRsaKeys();
+  const adapter = new OidcJwtAuthAdapter({
+    issuer: "https://identity.example/issuer",
+    audience,
+    jwksUrl: "http://127.0.0.1:1/unreachable",
+    allowInsecureLoopback: true,
+    jwksTimeoutMs: 500,
+  });
+  const token = await signAccessToken(keys.privateKey, keys.kid, {
+    iss: "https://identity.example/issuer",
+  });
+
+  await assert.rejects(
+    adapter.authenticate({ authorizationHeader: `Bearer ${token}` }),
+    AuthenticationUnavailableError,
+  );
+});
