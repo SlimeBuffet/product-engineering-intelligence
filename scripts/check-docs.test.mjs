@@ -119,7 +119,6 @@ test("enforces ADR metadata and required sections", async () => {
   });
 });
 
-
 test("rejects duplicate ADR numbers and mismatched headings", async () => {
   await withFixture(async (root) => {
     const adr = (heading) =>
