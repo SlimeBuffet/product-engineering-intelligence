@@ -12,20 +12,23 @@
     "packages/*"
   ],
   "scripts": {
-    "format": "prettier --write \"apps/api/**/*.{ts,mjs,json}\" \"packages/{contracts,database,domain}/**/*.{ts,mjs,json}\" \"*.json\" \".github/workflows/*.yml\"",
-    "format:check": "prettier --check \"apps/api/**/*.{ts,mjs,json}\" \"packages/{contracts,database,domain}/**/*.{ts,mjs,json}\" \"*.json\" \".github/workflows/*.yml\"",
+    "format": "prettier --write \"apps/api/**/*.{ts,mjs,json}\" \"packages/{contracts,database,domain}/**/*.{ts,mjs,json}\" \"*.json\" \".github/workflows/*.yml\" README.md CONTRIBUTING.md docs/**/*.md .github/PULL_REQUEST_TEMPLATE.md scripts/check-docs*.mjs scripts/check-package-ownership*.mjs scripts/check-doc-impact*.mjs",
+    "format:check": "prettier --check \"apps/api/**/*.{ts,mjs,json}\" \"packages/{contracts,database,domain}/**/*.{ts,mjs,json}\" \"*.json\" \".github/workflows/*.yml\" README.md CONTRIBUTING.md docs/**/*.md .github/PULL_REQUEST_TEMPLATE.md scripts/check-docs*.mjs scripts/check-package-ownership*.mjs scripts/check-doc-impact*.mjs",
     "lint": "node scripts/check-architecture.mjs",
     "typecheck": "npm run build --workspace=@pei/contracts && npm run build --workspace=@pei/domain && npm run build --workspace=@pei/database && tsc -p apps/api/tsconfig.json --noEmit",
-    "test": "npm run build && node --test packages/contracts/test/*.test.mjs apps/api/test/*.test.mjs packages/database/test/config.test.mjs packages/domain/test/*.test.mjs",
+    "test": "npm run build && node --test packages/contracts/test/*.test.mjs apps/api/test/*.test.mjs packages/database/test/config.test.mjs packages/domain/test/*.test.mjs scripts/check-docs.test.mjs scripts/check-package-ownership.test.mjs scripts/check-doc-impact.test.mjs",
     "build": "npm run build --workspace=@pei/contracts && npm run build --workspace=@pei/domain && npm run build --workspace=@pei/database && npm run build --workspace=@pei/api",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run test:integration && npm run build",
+    "check": "npm run check:docs && npm run check:package-ownership && npm run format:check && npm run lint && npm run typecheck && npm test && npm run test:integration && npm run build",
     "dev:api": "npm run dev --workspace=@pei/api",
     "test:integration": "node --test packages/database/test/*.integration.test.mjs",
     "db:build": "npm run build --workspace=@pei/database",
     "db:generate": "drizzle-kit generate --config=packages/database/drizzle.config.ts",
     "db:check": "drizzle-kit check --config=packages/database/drizzle.config.ts",
     "db:migrate": "npm run db:build && node --env-file-if-exists=.env packages/database/dist/cli.js migrate",
-    "db:status": "npm run db:build && node --env-file-if-exists=.env packages/database/dist/cli.js status"
+    "db:status": "npm run db:build && node --env-file-if-exists=.env packages/database/dist/cli.js status",
+    "check:docs": "node scripts/check-docs.mjs",
+    "check:package-ownership": "node scripts/check-package-ownership.mjs",
+    "check:doc-impact": "node scripts/check-doc-impact.mjs"
   },
   "devDependencies": {
     "prettier": "3.10.3",
