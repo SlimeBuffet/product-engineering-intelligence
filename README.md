@@ -47,10 +47,11 @@ See:
 - [Implementation Roadmap](docs/05-IMPLEMENTATION-ROADMAP.md)
 - [Security and Governance](docs/06-SECURITY-GOVERNANCE.md)
 - [Quality Strategy](docs/07-QUALITY-STRATEGY.md)
+- [Architecture Decision Records](docs/adr/README.md)
 - [Implementation Backlog](backlog/IMPLEMENTATION-BACKLOG.md)
 - [Engineering Standards](docs/ENGINEERING-STANDARDS.md)
 - [Contribution Guide](CONTRIBUTING.md)
 
 ## Status
 
-Architecture and planning baseline. No production implementation is claimed yet. GitHub Issues track approved implementation work; issue status is authoritative for task execution, while this repository's specifications govern expected behavior.
+Repository engineering standards and initial platform decisions are in place. Application runtime implementation is the next delivery step; no production application behavior is claimed yet. GitHub Issues track approved implementation work, while architecture decisions and contracts govern expected behavior.
