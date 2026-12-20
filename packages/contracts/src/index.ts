@@ -213,7 +213,8 @@ export function parseContract<T extends Type.TSchema>(
 ): Type.Static<T> {
   if (!Value.Check(schema, input)) {
     const issues = Array.from(Value.Errors(schema, input), (error) => {
-      const location = error.path.length > 0 ? error.path : "/";
+      const location =
+        "path" in error && typeof error.path === "string" ? error.path : "/";
       return location + ": " + error.message;
     });
     throw new ContractValidationError(issues);
