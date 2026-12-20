@@ -59,6 +59,16 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --fund=false
 
+      - name: Check Markdown links, ADR structure, and required documentation
+        run: npm run check:docs
+
+      - name: Check workspace package ownership
+        run: npm run check:package-ownership
+
+      - name: Check API and contract documentation impact
+        if: github.event_name == 'pull_request'
+        run: npm run check:doc-impact -- "origin/${{ github.base_ref }}"
+
       - name: Check formatting
         run: npm run format:check
 
