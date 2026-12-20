@@ -19,6 +19,14 @@ async function createHarness(t) {
     poolMax: 2,
   });
 
+  try {
+    await migrateDatabase(connection.db);
+  } catch (error) {
+    await closeDatabase(connection);
+    await isolated.destroy();
+    throw error;
+  }
+
   t.after(async () => {
     await closeDatabase(connection);
     await isolated.destroy();
