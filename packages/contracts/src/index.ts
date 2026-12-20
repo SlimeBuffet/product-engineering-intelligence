@@ -199,6 +199,120 @@ export const AgentResultEnvelopeSchema = Type.Object(
   },
   { additionalProperties: false },
 );
+
+export const WorkspaceRoleSchema = Type.Union([
+  Type.Literal("owner"),
+  Type.Literal("admin"),
+  Type.Literal("member"),
+]);
+
+export const WorkspaceStatusSchema = Type.Union([
+  Type.Literal("active"),
+  Type.Literal("suspended"),
+]);
+
+export const ProjectStatusSchema = Type.Union([
+  Type.Literal("active"),
+  Type.Literal("archived"),
+]);
+
+export const RepositoryProviderSchema = Type.Literal("github");
+
+export const SlugSchema = Type.String({
+  minLength: 2,
+  maxLength: 64,
+  pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+});
+
+export const WorkspaceSchema = Type.Object(
+  {
+    schemaVersion: Type.Literal(CONTRACT_VERSION),
+    workspaceId: IdentifierSchema,
+    name: Type.String({ minLength: 1, maxLength: 120 }),
+    slug: SlugSchema,
+    status: WorkspaceStatusSchema,
+    createdAt: UtcTimestampSchema,
+    updatedAt: UtcTimestampSchema,
+  },
+  { additionalProperties: false },
+);
+
+export const WorkspaceMembershipSchema = Type.Object(
+  {
+    schemaVersion: Type.Literal(CONTRACT_VERSION),
+    workspaceId: IdentifierSchema,
+    actorId: IdentifierSchema,
+    role: WorkspaceRoleSchema,
+    createdAt: UtcTimestampSchema,
+  },
+  { additionalProperties: false },
+);
+
+export const ProjectSchema = Type.Object(
+  {
+    schemaVersion: Type.Literal(CONTRACT_VERSION),
+    workspaceId: IdentifierSchema,
+    projectId: IdentifierSchema,
+    name: Type.String({ minLength: 1, maxLength: 120 }),
+    slug: SlugSchema,
+    description: Type.Optional(Type.String({ maxLength: 2000 })),
+    status: ProjectStatusSchema,
+    createdAt: UtcTimestampSchema,
+    updatedAt: UtcTimestampSchema,
+  },
+  { additionalProperties: false },
+);
+
+export const ProjectRepositorySchema = Type.Object(
+  {
+    schemaVersion: Type.Literal(CONTRACT_VERSION),
+    workspaceId: IdentifierSchema,
+    projectId: IdentifierSchema,
+    repositoryId: IdentifierSchema,
+    provider: RepositoryProviderSchema,
+    repositoryUrl: Type.String({ minLength: 1, maxLength: 512 }),
+    externalId: Type.Optional(Type.String({ minLength: 1, maxLength: 160 })),
+    defaultBranch: Type.Optional(Type.String({ minLength: 1, maxLength: 255 })),
+    createdAt: UtcTimestampSchema,
+  },
+  { additionalProperties: false },
+);
+
+export const CreateWorkspaceInputSchema = Type.Object(
+  {
+    name: Type.String({ minLength: 1, maxLength: 120 }),
+    slug: SlugSchema,
+  },
+  { additionalProperties: false },
+);
+
+export const CreateProjectInputSchema = Type.Object(
+  {
+    name: Type.String({ minLength: 1, maxLength: 120 }),
+    slug: SlugSchema,
+    description: Type.Optional(Type.String({ maxLength: 2000 })),
+  },
+  { additionalProperties: false },
+);
+
+export const UpdateProjectInputSchema = Type.Object(
+  {
+    name: Type.Optional(Type.String({ minLength: 1, maxLength: 120 })),
+    description: Type.Optional(Type.String({ maxLength: 2000 })),
+    status: Type.Optional(ProjectStatusSchema),
+  },
+  { additionalProperties: false, minProperties: 1 },
+);
+
+export const LinkProjectRepositoryInputSchema = Type.Object(
+  {
+    repositoryUrl: Type.String({ minLength: 1, maxLength: 512 }),
+    externalId: Type.Optional(Type.String({ minLength: 1, maxLength: 160 })),
+    defaultBranch: Type.Optional(Type.String({ minLength: 1, maxLength: 255 })),
+  },
+  { additionalProperties: false },
+);
+
 export class ContractValidationError extends Error {
   readonly issues: readonly string[];
   constructor(issues: readonly string[]) {

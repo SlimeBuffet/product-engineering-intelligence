@@ -137,3 +137,99 @@ test("rejects an unrecognized agent execution status", () => {
     ContractValidationError,
   );
 });
+
+import {
+  CreateProjectInputSchema,
+  CreateWorkspaceInputSchema,
+  LinkProjectRepositoryInputSchema,
+  ProjectSchema,
+  UpdateProjectInputSchema,
+  WorkspaceMembershipSchema,
+  WorkspaceSchema,
+  parseContract as parseWorkspaceContract,
+} from "../dist/index.js";
+
+test("accepts workspace and owner membership contracts with canonical IDs and timestamps", () => {
+  const workspace = parseWorkspaceContract(WorkspaceSchema, {
+    schemaVersion: "v1",
+    workspaceId: "ws_01",
+    name: "Engineering",
+    slug: "engineering",
+    status: "active",
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+  const membership = parseWorkspaceContract(WorkspaceMembershipSchema, {
+    schemaVersion: "v1",
+    workspaceId: "ws_01",
+    actorId: "actor_01",
+    role: "owner",
+    createdAt: timestamp,
+  });
+
+  assert.equal(workspace.workspaceId, membership.workspaceId);
+  assert.equal(membership.role, "owner");
+});
+
+test("rejects malformed workspace slugs and client-supplied owner assignment", () => {
+  assert.throws(
+    () =>
+      parseWorkspaceContract(CreateWorkspaceInputSchema, {
+        name: "Engineering",
+        slug: "Not A Slug",
+      }),
+    ContractValidationError,
+  );
+  assert.throws(
+    () =>
+      parseWorkspaceContract(CreateWorkspaceInputSchema, {
+        name: "Engineering",
+        slug: "engineering",
+        role: "owner",
+      }),
+    ContractValidationError,
+  );
+});
+
+test("validates project references and prevents empty update bodies", () => {
+  const project = parseWorkspaceContract(ProjectSchema, {
+    schemaVersion: "v1",
+    workspaceId: "ws_01",
+    projectId: "prj_01",
+    name: "Core Platform",
+    slug: "core-platform",
+    status: "active",
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+  assert.equal(project.workspaceId, "ws_01");
+  assert.throws(
+    () => parseWorkspaceContract(UpdateProjectInputSchema, {}),
+    ContractValidationError,
+  );
+  assert.throws(
+    () =>
+      parseWorkspaceContract(CreateProjectInputSchema, {
+        name: "Core",
+        slug: "core",
+        unexpected: true,
+      }),
+    ContractValidationError,
+  );
+});
+
+test("repository-link input accepts metadata only and rejects extra fields", () => {
+  const input = parseWorkspaceContract(LinkProjectRepositoryInputSchema, {
+    repositoryUrl: "https://github.com/example/project",
+    defaultBranch: "main",
+  });
+  assert.equal(input.repositoryUrl, "https://github.com/example/project");
+  assert.throws(
+    () =>
+      parseWorkspaceContract(LinkProjectRepositoryInputSchema, {
+        repositoryUrl: "https://github.com/example/project",
+        accessToken: "must-not-be-accepted",
+      }),
+    ContractValidationError,
+  );
+});
