@@ -69,7 +69,14 @@ The baseline checks run with:
     npm ci
     npm run check
 
-The repository pins Node.js 26.15.1 and npm 11.21.3. The initial shared contract package is packages/contracts.
+The repository pins Node.js 26.15.1 and npm 11.21.3. The shared contract package is packages/contracts.
+
+The initial Fastify API runs with `npm run dev:api` and exposes:
+- `GET /health/live` for process liveness.
+- `GET /health/ready` for dependency readiness checks.
+- `GET /openapi.json` for the generated OpenAPI document.
+
+No product endpoints or database integration are included yet.
 
 ## Status
 
