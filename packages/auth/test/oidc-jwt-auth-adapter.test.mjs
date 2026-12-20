@@ -541,8 +541,7 @@ test("rejects invalid authentication environment policy values before startup", 
     {
       field: "AUTH_JWKS_TIMEOUT_MS",
       value: "499",
-      message:
-        /AUTH_JWKS_TIMEOUT_MS must be an integer between 500 and 30000/,
+      message: /AUTH_JWKS_TIMEOUT_MS must be an integer between 500 and 30000/,
     },
     {
       field: "AUTH_JWKS_CACHE_MAX_AGE_MS",
