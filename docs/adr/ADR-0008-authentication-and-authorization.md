@@ -10,7 +10,7 @@
 
 The API must authenticate callers and authorize workspace/project operations without trusting client-supplied actor IDs, prompts, or frontend state. The identity provider must remain replaceable, and the domain layer must continue to own workspace membership and role decisions.
 
-The repository currently exposes a Fastify API and workspace/project service. Workspace/project methods already verify membership and resource scope. The API needs a real authentication adapter to replace the test-only actor resolver.
+The repository exposes a Fastify API and workspace/project service. BASE-009 now provides a provider-neutral `AuthAdapter` contract and an OIDC JWT access-token verifier. The API server constructs the verifier from validated environment configuration and passes it to protected workspace/project routes; the domain service continues to enforce membership and resource scope. Development and test environments may omit an identity provider for local health checks, but protected routes remain fail-closed with 401.
 
 ## Decision
 
