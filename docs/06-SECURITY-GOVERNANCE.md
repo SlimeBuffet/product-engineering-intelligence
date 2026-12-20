@@ -19,7 +19,7 @@ Key threats:
 ## 2. Identity and authorization
 
 - Every protected request has an authenticated actor derived from a verified credential and an explicit workspace context.
-- The API resource server accepts OIDC JWT access tokens in the Authorization Bearer header. It verifies signature, issuer, audience, expiry, issued-at/max-age, and an explicit asymmetric algorithm allowlist against a configured JWKS endpoint.
+- The API resource server accepts OAuth JWT access tokens conforming to RFC 9068. It verifies the `at+jwt` token type, required `client_id`/`jti` claims, signature, exact issuer, audience, expiry, issued-at/max-age, and an explicit asymmetric algorithm allowlist against a configured JWKS endpoint.
 - Never accept actor IDs, roles, workspace membership, or permissions from arbitrary headers, query parameters, request bodies, or prompt content.
 - Authentication adapters are replaceable. Identity-provider issuer/subject pairs map to opaque internal actor IDs; provider-specific claims are not used as workspace roles.
 - Cookie-backed browser sessions are not enabled by this initial API baseline. A future web-session adapter must define HttpOnly/Secure/SameSite, rotation, logout/revocation, CSRF, and origin policies before use.

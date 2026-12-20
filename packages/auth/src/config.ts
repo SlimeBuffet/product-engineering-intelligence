@@ -51,21 +51,24 @@ export function createAuthAdapterFromEnvironment(
     );
   }
 
-  const allowedAlgorithms = (
-    environment.AUTH_ALLOWED_ALGORITHMS ?? "RS256,ES256"
-  )
-    .split(",")
-    .map((algorithm) => algorithm.trim())
-    .filter(Boolean);
+  const allowedAlgorithms = [
+    ...new Set(
+      (environment.AUTH_ALLOWED_ALGORITHMS ?? "RS256,ES256")
+        .split(",")
+        .map((algorithm) => algorithm.trim())
+        .filter(Boolean),
+    ),
+  ];
 
   if (
     allowedAlgorithms.length === 0 ||
+    !allowedAlgorithms.includes("RS256") ||
     allowedAlgorithms.some(
       (algorithm) => algorithm !== "RS256" && algorithm !== "ES256",
     )
   ) {
     throw new Error(
-      "AUTH_ALLOWED_ALGORITHMS may contain only RS256 and ES256.",
+      "AUTH_ALLOWED_ALGORITHMS must include RS256 and may contain only RS256 and ES256.",
     );
   }
 

@@ -16,12 +16,13 @@ The repository currently exposes a Fastify API and workspace/project service. Wo
 
 Introduce `@pei/auth` as a transport-neutral authentication adapter boundary.
 
-The first adapter is a generic OIDC JWT resource-server verifier:
+The first adapter is an OAuth JWT access-token resource-server verifier implementing the [RFC 9068 JWT access-token profile](https://www.rfc-editor.org/rfc/rfc9068.html):
 
 - Accept only compact JWT credentials in the HTTP `Authorization: Bearer` header.
+- Require the JOSE `typ` header to be `at+jwt` or `application/at+jwt`; reject ordinary `JWT` tokens so OIDC ID tokens cannot be confused with API access tokens.
 - Verify the JWT signature against a configured remote JWKS endpoint.
-- Validate exact issuer, audience, required `sub`, `iat`, and `exp` claims, expiration, maximum token age, and bounded clock tolerance.
-- Explicitly allow only asymmetric `RS256` and `ES256` algorithms by default.
+- Validate the exact issuer string, API audience, and required RFC 9068 claims `sub`, `client_id`, `jti`, `iat`, and `exp`, including expiration, maximum token age, and bounded clock tolerance.
+- Support asymmetric `RS256` and `ES256` signatures, with `RS256` always retained in the verifier allowlist as required by RFC 9068.
 - Cache remote JWKS keys and bound the network fetch timeout.
 - Derive an opaque internal actor ID from SHA-256(`issuer + NUL + subject`). This scopes subjects to their issuer and avoids using email or arbitrary profile claims as the durable actor identifier.
 - Return normalized identity metadata only. The authentication package does not depend on Fastify, the database, workspace roles, or provider-specific SDKs.
@@ -40,7 +41,7 @@ The API composes this adapter. Workspace/project services continue to verify mem
 
 - Do not accept bearer tokens in cookies, query parameters, request bodies, or custom actor headers.
 - Do not log authorization headers, JWT contents, access/refresh tokens, or raw identity-provider error responses.
-- Invalid, expired, wrong-issuer, wrong-audience, wrong-algorithm, and invalid-signature tokens return an unauthenticated result.
+- Tokens with missing or incorrect RFC 9068 type/required claims, invalid, expired, wrong-issuer, wrong-audience, wrong-algorithm, and invalid-signature tokens return an unauthenticated result.
 - An unavailable or unreachable JWKS endpoint raises a safe service-unavailable error. The API fails closed and never falls back to an unverified actor.
 - The API returns generic error envelopes without token, claim, URL, or upstream response details.
 
@@ -89,7 +90,7 @@ Limitations:
 
 ## Validation evidence
 
-- Unit tests cover valid signatures, issuer/audience/expiry validation, invalid signatures, algorithm rejection, malformed credentials, production configuration, URL policy, and JWKS failure handling.
+- Unit tests cover RFC 9068 token typing and required claims, ID-token rejection, valid signatures, exact issuer/audience/expiry validation, invalid signatures, algorithm rejection, malformed credentials, production configuration, URL policy, and JWKS failure handling.
 - API tests cover Bearer adapter wiring, fail-closed behavior, caller-supplied actor-header rejection, and safe 503 responses.
 - Existing domain and PostgreSQL integration tests cover workspace membership, role permissions, and cross-tenant read/write rejection.
 - CI must pass formatting, architecture boundaries, type checks, tests, migration checks, and builds before this ADR is accepted.

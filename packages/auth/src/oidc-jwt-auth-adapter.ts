@@ -27,6 +27,12 @@ function parseTrustedUrl(
   field: string,
   allowInsecureLoopback: boolean,
 ): URL {
+  if (!value || value !== value.trim()) {
+    throw new Error(
+      `${field} must be a valid absolute URL without surrounding whitespace.`,
+    );
+  }
+
   let url: URL;
   try {
     url = new URL(value);
@@ -102,27 +108,32 @@ export class OidcJwtAuthAdapter implements AuthAdapter {
     const algorithms = options.allowedAlgorithms ?? DEFAULT_ALLOWED_ALGORITHMS;
     if (
       algorithms.length === 0 ||
+      !algorithms.includes("RS256") ||
       algorithms.some(
         (algorithm) => algorithm !== "RS256" && algorithm !== "ES256",
       )
     ) {
-      throw new Error("Only RS256 and ES256 token signatures are supported.");
+      throw new Error(
+        "Only RS256 and ES256 token signatures are supported, and RS256 must remain enabled for RFC 9068.",
+      );
     }
 
     const allowInsecureLoopback = options.allowInsecureLoopback ?? false;
-    const issuerUrl = parseTrustedUrl(
-      options.issuer,
-      "AUTH_ISSUER",
-      allowInsecureLoopback,
-    );
+    parseTrustedUrl(options.issuer, "AUTH_ISSUER", allowInsecureLoopback);
     const jwksUrl = parseTrustedUrl(
       options.jwksUrl,
       "AUTH_JWKS_URL",
       allowInsecureLoopback,
     );
 
-    if (!options.audience.trim() || options.audience.length > 256) {
-      throw new Error("AUTH_AUDIENCE must contain 1-256 characters.");
+    if (
+      !options.audience.trim() ||
+      options.audience.length > 256 ||
+      options.audience !== options.audience.trim()
+    ) {
+      throw new Error(
+        "AUTH_AUDIENCE must contain 1-256 non-whitespace-padded characters.",
+      );
     }
 
     const clockToleranceSeconds = options.clockToleranceSeconds ?? 5;
@@ -158,7 +169,9 @@ export class OidcJwtAuthAdapter implements AuthAdapter {
       );
     }
 
-    this.#issuer = issuerUrl.toString();
+    // OIDC issuer identifiers are compared as exact strings. URL serialization
+    // can normalize case or default ports and would change the trusted issuer.
+    this.#issuer = options.issuer;
     this.#audience = options.audience;
     this.#allowedAlgorithms = [...new Set(algorithms)];
     this.#clockToleranceSeconds = clockToleranceSeconds;
@@ -177,20 +190,35 @@ export class OidcJwtAuthAdapter implements AuthAdapter {
     if (!token) return null;
 
     try {
-      const { payload } = await jwtVerify(token, this.#jwks, {
+      const { payload, protectedHeader } = await jwtVerify(token, this.#jwks, {
         issuer: this.#issuer,
         audience: this.#audience,
         algorithms: [...this.#allowedAlgorithms],
-        requiredClaims: ["exp", "iat", "sub"],
+        requiredClaims: ["exp", "iat", "sub", "client_id", "jti"],
         clockTolerance: this.#clockToleranceSeconds,
         maxTokenAge: this.#maxTokenAgeSeconds,
       });
 
+      const tokenType = protectedHeader.typ;
+      if (
+        typeof tokenType !== "string" ||
+        (tokenType.toLowerCase() !== "at+jwt" &&
+          tokenType.toLowerCase() !== "application/at+jwt")
+      ) {
+        return null;
+      }
+
       if (
         typeof payload.sub !== "string" ||
         !payload.sub.trim() ||
+        typeof payload.client_id !== "string" ||
+        !payload.client_id.trim() ||
+        typeof payload.jti !== "string" ||
+        !payload.jti.trim() ||
         typeof payload.iat !== "number" ||
         typeof payload.exp !== "number" ||
+        payload.iat >
+          Math.floor(Date.now() / 1000) + this.#clockToleranceSeconds ||
         payload.exp <= payload.iat
       ) {
         return null;

@@ -110,7 +110,7 @@ The first migration creates only the pei schema and platform_metadata table. Wor
  
 ## Authentication and authorization
 
-The API uses a replaceable resource-server adapter in `@pei/auth`. Its initial implementation verifies OIDC JWT access tokens using a configured remote JWKS endpoint. It does not implement an identity-provider login page or issue tokens itself.
+The API uses a replaceable resource-server adapter in `@pei/auth`. Its initial implementation verifies OAuth JWT access tokens using the [RFC 9068 access-token profile](https://www.rfc-editor.org/rfc/rfc9068.html) and a configured remote JWKS endpoint. The verifier requires `typ=at+jwt` or `typ=application/at+jwt`, plus the profile's `client_id` and `jti` claims, to prevent an OpenID Connect ID token from being accepted as an API access token. Providers that issue proprietary JWT access-token formats must use a separately reviewed adapter/profile rather than weakening this verifier. It does not implement an identity-provider login page or issue tokens itself.
 
 Configure these values in `apps/api/.env` or the deployment secret/configuration system:
 
@@ -127,7 +127,8 @@ Configure these values in `apps/api/.env` or the deployment secret/configuration
 - Configure issuer, audience, and JWKS URL together. A partial configuration prevents startup.
 - Production startup fails if authentication is not configured. Development/test may omit it, but protected workspace routes still return 401.
 - Remote identity/JWKS URLs must use HTTPS. HTTP is accepted only for loopback development/test endpoints.
-- Only compact JWT Bearer tokens are accepted. Tokens in cookies, query strings, request bodies, and custom actor headers are not accepted.
+- Only compact RFC 9068 JWT Bearer access tokens are accepted. The JOSE `typ` header must be `at+jwt` or `application/at+jwt`; `client_id` and `jti` are required. Tokens in cookies, query strings, request bodies, and custom actor headers are not accepted.
+- The configured issuer is matched as an exact string, as required by the access-token profile.
 - Actor IDs are derived from a SHA-256 digest of issuer plus subject. Membership and workspace roles remain authoritative in PostgreSQL; token scopes do not grant workspace membership.
 - A JWKS/network outage fails closed with a generic 503 response. Invalid, expired, wrong-issuer, wrong-audience, or incorrectly signed tokens return 401.
 - Do not place bearer tokens or identity-provider secrets in source control, screenshots, task prompts, or logs.

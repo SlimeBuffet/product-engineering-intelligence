@@ -58,27 +58,42 @@ async function makeRsaKeys(kid = "test-key") {
 
 async function signAccessToken(privateKey, kid, overrides = {}) {
   const now = Math.floor(Date.now() / 1000);
+  const clientId =
+    overrides.client_id === null
+      ? undefined
+      : (overrides.client_id ?? "pei-test-client");
+  const jti =
+    overrides.jti === null
+      ? undefined
+      : (overrides.jti ?? "test-access-token-id");
+  const typ =
+    overrides.typ === null ? undefined : (overrides.typ ?? "at+jwt");
   const claims = {
-    iss: overrides.iss ?? undefined,
-    aud: overrides.aud ?? undefined,
+    iss: overrides.iss ?? issuer,
+    aud: overrides.aud ?? audience,
     sub: overrides.sub ?? "external-user-123",
     scope: overrides.scope ?? "workspace:read project:write",
     iat: overrides.iat ?? now,
     exp: overrides.exp ?? now + 300,
   };
-  if (claims.iss === undefined) claims.iss = issuer;
-  if (claims.aud === undefined) claims.aud = audience;
 
-  return new SignJWT({
+  const token = new SignJWT({
     scope: claims.scope,
+    ...(clientId ? { client_id: clientId } : {}),
   })
-    .setProtectedHeader({ alg: "RS256", kid, typ: "JWT" })
+    .setProtectedHeader({
+      alg: "RS256",
+      kid,
+      ...(typ ? { typ } : {}),
+    })
     .setIssuer(claims.iss)
     .setAudience(claims.aud)
     .setSubject(claims.sub)
     .setIssuedAt(claims.iat)
-    .setExpirationTime(claims.exp)
-    .sign(privateKey);
+    .setExpirationTime(claims.exp);
+
+  if (jti) token.setJti(jti);
+  return token.sign(privateKey);
 }
 
 test("accepts a correctly signed access token and derives an issuer-scoped opaque actor ID", async () => {
@@ -137,6 +152,93 @@ test("rejects missing, malformed, and non-Bearer credentials without trusting al
       }),
       null,
     );
+  });
+});
+
+test("accepts the full RFC 9068 media type spelling", async () => {
+  const keys = await makeRsaKeys();
+  await withJwksServer(keys.publicJwk, async ({ issuer, jwksUrl }) => {
+    const adapter = new OidcJwtAuthAdapter({
+      issuer,
+      audience,
+      jwksUrl,
+      allowInsecureLoopback: true,
+    });
+    const token = await signAccessToken(keys.privateKey, keys.kid, {
+      iss: issuer,
+      typ: "application/at+jwt",
+    });
+
+    const identity = await adapter.authenticate({
+      authorizationHeader: `Bearer ${token}`,
+    });
+    assert.ok(identity);
+  });
+});
+
+test("rejects ID tokens and JWTs missing RFC 9068 access-token identifiers", async () => {
+  const keys = await makeRsaKeys();
+  await withJwksServer(keys.publicJwk, async ({ issuer, jwksUrl }) => {
+    const adapter = new OidcJwtAuthAdapter({
+      issuer,
+      audience,
+      jwksUrl,
+      allowInsecureLoopback: true,
+    });
+    const invalidTokens = [
+      await signAccessToken(keys.privateKey, keys.kid, {
+        iss: issuer,
+        typ: "JWT",
+      }),
+      await signAccessToken(keys.privateKey, keys.kid, {
+        iss: issuer,
+        typ: null,
+      }),
+      await signAccessToken(keys.privateKey, keys.kid, {
+        iss: issuer,
+        client_id: null,
+      }),
+      await signAccessToken(keys.privateKey, keys.kid, {
+        iss: issuer,
+        jti: null,
+      }),
+      await signAccessToken(keys.privateKey, keys.kid, {
+        iss: issuer,
+        iat: Math.floor(Date.now() / 1000) + 300,
+        exp: Math.floor(Date.now() / 1000) + 600,
+      }),
+    ];
+
+    for (const token of invalidTokens) {
+      assert.equal(
+        await adapter.authenticate({
+          authorizationHeader: `Bearer ${token}`,
+        }),
+        null,
+      );
+    }
+  });
+});
+
+test("preserves the exact configured OIDC issuer string", async () => {
+  const keys = await makeRsaKeys();
+  await withJwksServer(keys.publicJwk, async ({ jwksUrl }) => {
+    const exactIssuer = "https://IDENTITY.example:443/issuer";
+    const adapter = new OidcJwtAuthAdapter({
+      issuer: exactIssuer,
+      audience,
+      jwksUrl,
+      allowInsecureLoopback: true,
+    });
+    const token = await signAccessToken(keys.privateKey, keys.kid, {
+      iss: exactIssuer,
+    });
+
+    const identity = await adapter.authenticate({
+      authorizationHeader: `Bearer ${token}`,
+    });
+    assert.ok(identity);
+    assert.equal(identity.issuer, exactIssuer);
   });
 });
 
@@ -242,6 +344,16 @@ test("uses bounded token-age, clock-skew, and URL policies", async () => {
         jwksUrl: "https://identity.example/jwks",
       }),
     /must use HTTPS/,
+  );
+  assert.throws(
+    () =>
+      new OidcJwtAuthAdapter({
+        issuer: "https://identity.example/issuer",
+        audience,
+        jwksUrl: "https://identity.example/jwks",
+        allowedAlgorithms: ["ES256"],
+      }),
+    /RS256 must remain enabled for RFC 9068/,
   );
   assert.throws(
     () =>
