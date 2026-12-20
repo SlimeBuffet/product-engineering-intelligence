@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { context, propagation, trace } from "@opentelemetry/api";
 import { PassThrough } from "node:stream";
 import test from "node:test";
 
@@ -100,6 +101,11 @@ test("structured logger redacts credentials and sensitive product content", asyn
 test("traceparent is propagated into Fastify spans and the response header", async (t) => {
   const previousSdkDisabled = process.env.OTEL_SDK_DISABLED;
   process.env.OTEL_SDK_DISABLED = "false";
+  // Node's test process may have a global API provider registered by another
+  // test module. Reset the API globals so this exporter owns the provider.
+  context.disable();
+  propagation.disable();
+  trace.disable();
   const exporter = new InMemorySpanExporter();
   const runtime = await startObservability(
     loadObservabilityConfig({ OTEL_ENABLED: "true" }),
