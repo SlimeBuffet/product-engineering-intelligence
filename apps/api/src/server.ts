@@ -2,6 +2,13 @@ import type { FastifyInstance } from "fastify";
 import { pathToFileURL } from "node:url";
 
 import { buildApp } from "./app.js";
+import {
+  checkDatabaseConnection,
+  closeDatabase,
+  createDatabase,
+  createWorkspaceProjectStore,
+} from "@pei/database";
+import { WorkspaceProjectService } from "@pei/domain";
 import { loadConfig } from "./config.js";
 
 export interface ShutdownSignalSource {
@@ -41,7 +48,21 @@ export function registerShutdownHandlers(
 
 export async function startServer(): Promise<void> {
   const config = loadConfig();
-  const app = buildApp({ environment: config.environment });
+  const database = createDatabase();
+  const workspaceProjectService = new WorkspaceProjectService(
+    createWorkspaceProjectStore(database.db),
+  );
+  const app = buildApp({
+    environment: config.environment,
+    workspaceProjectService,
+    readinessChecks: [
+      {
+        name: "database",
+        check: () => checkDatabaseConnection(database),
+      },
+    ],
+  });
+  app.addHook("onClose", async () => closeDatabase(database));
   const removeShutdownHandlers = registerShutdownHandlers(app);
 
   try {

@@ -17,7 +17,7 @@ jobs:
   quality:
     name: Quality gates
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       DATABASE_URL: postgresql://pei:pei-test-only@127.0.0.1:5432/pei
       TEST_DATABASE_ADMIN_URL: postgresql://pei:pei-test-only@127.0.0.1:5432/postgres
