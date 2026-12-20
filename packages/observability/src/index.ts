@@ -17,6 +17,7 @@ export {
 } from "./metrics.js";
 export {
   createServerRequestTrace,
+  isActiveSpanRecording,
   startObservability,
   type ObservabilityRuntime,
   type ServerRequestTrace,
