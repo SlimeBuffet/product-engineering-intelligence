@@ -102,6 +102,46 @@ test("project changes write append-only event records and matching outbox envelo
   assert.ok(messages.rows.every((row) => row.envelope.event.eventId === row.event_id));
 });
 
+test("failed project mutation rolls back its project, event, and outbox atomically", async (t) => {
+  const { connection, service } = await createHarness(t);
+  const workspace = await service.createWorkspace("event_owner", {
+    name: "Rollback Workspace",
+    slug: "rollback-workspace",
+  });
+  const databaseStore = createWorkspaceProjectStore(connection.db);
+  const failingStore = {
+    ...databaseStore,
+    transaction: (operation) =>
+      databaseStore.transaction((transaction) =>
+        operation({
+          ...transaction,
+          enqueueOutboxMessage: async (message) => {
+            await transaction.enqueueOutboxMessage(message);
+            throw new Error("simulated outbox enqueue failure");
+          },
+        }),
+      ),
+  };
+  const failingService = new WorkspaceProjectService(failingStore);
+
+  await assert.rejects(
+    failingService.createProject("event_owner", workspace.id, {
+      name: "Must Roll Back",
+      slug: "must-roll-back",
+    }),
+    /simulated outbox enqueue failure/,
+  );
+
+  const counts = await connection.pool.query(
+    `select
+       (select count(*)::int from pei.projects where workspace_id = $1) as projects,
+       (select count(*)::int from pei.project_events where workspace_id = $1) as events,
+       (select count(*)::int from pei.outbox_messages where workspace_id = $1) as messages`,
+    [workspace.id],
+  );
+  assert.deepEqual(counts.rows[0], { projects: 0, events: 0, messages: 0 });
+});
+
 test("project event rows reject update and delete attempts", async (t) => {
   const { connection, service } = await createHarness(t);
   const { workspace, project } = await createProjectWithEvent(service);
@@ -122,6 +162,10 @@ test("project event rows reject update and delete attempts", async (t) => {
     connection.pool.query("delete from pei.project_events where id = $1", [
       eventId,
     ]),
+    (error) => error.code === "55000",
+  );
+  await assert.rejects(
+    connection.pool.query("truncate table pei.project_events"),
     (error) => error.code === "55000",
   );
 
