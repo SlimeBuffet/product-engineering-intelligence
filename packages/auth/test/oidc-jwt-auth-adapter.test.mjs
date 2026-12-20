@@ -155,7 +155,9 @@ test("accepts a correctly signed ES256 access token", async () => {
   });
 });
 
-test("accepts overlapping RSA signing keys during a JWKS key rollover", async () => {
+test(
+  "accepts overlapping RSA signing keys during a JWKS key rollover",
+  async () => {
   const oldKeys = await makeRsaKeys("rotation-old-key");
   const newKeys = await makeRsaKeys("rotation-new-key");
   await withJwksServer(
@@ -191,7 +193,8 @@ test("accepts overlapping RSA signing keys during a JWKS key rollover", async ()
       assert.equal(newIdentity.subject, "external-user-123");
     },
   );
-});
+  },
+);
 
 test("rejects missing, malformed, and non-Bearer credentials without trusting alternate headers", async () => {
   const keys = await makeRsaKeys();
