@@ -179,7 +179,7 @@ export const projectEvents = peiSchema.table(
       columns: [table.workspaceId, table.projectId],
       foreignColumns: [projects.workspaceId, projects.id],
     }).onDelete("restrict"),
-    uniqueIndex("project_events_workspace_id_id_uq").on(
+    unique("project_events_workspace_id_id_uq").on(
       table.workspaceId,
       table.id,
     ),
