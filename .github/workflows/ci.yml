@@ -56,53 +56,8 @@ jobs:
           test "$(node --version)" = "v26.15.1"
           test "$(npm --version)" = "11.21.3"
 
-      - name: Resolve dependencies for the new database workspace
-        run: npm install --package-lock-only --ignore-scripts --no-audit --fund=false
-
-      - name: Export resolved lockfile
-        uses: actions/upload-artifact@v4
-        with:
-          name: database-workspace-lockfile
-          path: package-lock.json
-          retention-days: 1
-
       - name: Install dependencies
         run: npm ci --no-audit --fund=false
-
-      - name: Generate the initial Drizzle migration
-        run: npm run db:generate
-
-      - name: Export generated Drizzle migration files
-        uses: actions/upload-artifact@v4
-        with:
-          name: generated-database-migrations
-          path: packages/database/drizzle/
-          retention-days: 1
-
-      - name: Format initial Drizzle migration artifacts
-        run: npm run format
-
-      - name: Emit CI-resolved lockfile and generated Drizzle files
-        shell: bash
-        run: |
-          files=(package-lock.json)
-          while IFS= read -r file; do
-            files+=("$file")
-          done < <(find packages/database/drizzle -type f -print | sort)
-          for file in "${files[@]}"; do
-            echo "---BEGIN:$file---"
-            cat "$file"
-            echo "---END:$file---"
-          done
-
-      - name: Upload initial database foundation artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: database-bootstrap-artifacts
-          path: |
-            package-lock.json
-            packages/database/drizzle/
-          retention-days: 1
 
       - name: Check formatting
         run: npm run format:check
