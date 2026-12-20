@@ -1,0 +1,24 @@
+# Architecture Decision Records
+
+ADRs record decisions that affect system structure, technology, contracts, or operational risk. Proposed decisions are not implementation mandates.
+
+## Status definitions
+
+- **Proposed** — preferred direction, but evidence or an explicit approval gate is still outstanding.
+- **Accepted** — decision is approved for implementation. Any required validation evidence is linked.
+- **Deprecated** — no longer recommended for new work; retained for historical context.
+- **Superseded** — replaced by a later ADR.
+
+## Decision index
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0001](../08-ADR-0001-INITIAL-TECHNICAL-BASELINE.md) | Initial technical baseline overview | Proposed |
+| [0002](ADR-0002-runtime-and-application-platform.md) | Node.js, web, API, and workspace platform | Accepted with version pinning at implementation |
+| [0003](ADR-0003-contract-validation.md) | Runtime contract validation | Proposed pending implementation spike |
+| [0004](ADR-0004-persistence-and-migrations.md) | PostgreSQL and data-access strategy | PostgreSQL accepted; ORM proposed |
+| [0005](ADR-0005-workflow-and-event-processing.md) | Event processing and durable workflow boundary | Accepted for Phase 0–1; Temporal deferred |
+
+## Required ADR sections
+
+Each ADR must include context, decision, alternatives, consequences, status, and evidence. A decision that depends on an unrun benchmark, integration test, security review, or operational exercise must remain Proposed until that evidence is recorded.

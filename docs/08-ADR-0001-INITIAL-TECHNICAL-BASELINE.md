@@ -5,6 +5,8 @@
 - Decision owners: Project maintainers
 - Scope: Initial platform implementation
 
+> This document is the initial baseline proposal. More specific decisions are recorded in [the ADR index](adr/README.md). Where a newer ADR narrows or defers a choice, the newer ADR is authoritative.
+
 ## Context
 
 The platform requires a conversational web workspace, TypeScript APIs, persistent structured project state, AI provider integration, long-running workflows, repository analysis, and external agent adapters. The initial implementation must remain practical to develop and operate while leaving room for independently scalable workers.
@@ -15,12 +17,12 @@ The platform requires a conversational web workspace, TypeScript APIs, persisten
 - Next.js for the web workspace.
 - Fastify for the modular API.
 - PostgreSQL as the canonical transactional database.
-- Drizzle as the initial ORM/query layer.
-- Zod or TypeBox for runtime contract validation (select one during Phase 0).
-- Vercel AI SDK or a small internal provider adapter for model interaction (confirm via spike).
-- Temporal TypeScript SDK for durable workflows after the initial domain flow is proven.
+- Drizzle as the preferred ORM candidate, pending an executable migration/transaction spike.
+- TypeBox as the preferred runtime contract candidate, pending BASE-004 validation.
+- A small internal provider adapter as the default boundary; Vercel AI SDK remains a candidate pending streaming/cancellation tests.
+- Temporal TypeScript SDK for durable workflows only after long-running agent flows are introduced and validated.
 - Redis only for cache/ephemeral coordination where measured need exists.
-- S3-compatible object storage for binary/large artifacts.
+- S3-compatible object storage for binary/large artifacts, pending upload/hash/signed-URL spike.
 - OpenTelemetry for instrumentation.
 - Langfuse as an optional AI trace/evaluation backend.
 
@@ -43,12 +45,14 @@ The platform requires a conversational web workspace, TypeScript APIs, persisten
 
 ## Required validation spikes
 
-1. Fastify + Drizzle + PostgreSQL migration/transaction proof.
-2. Next.js chat streaming with the selected provider adapter.
-3. Temporal workflow resume/retry and TypeScript versioning proof.
-4. MCP client/server and agent adapter proof.
-5. Object storage upload, signed URL, and artifact hash proof.
+1. Fastify API startup, schema validation, and graceful-shutdown proof.
+2. Next.js production build and streaming UI proof.
+3. PostgreSQL migration/transaction/tenant-scope proof with the selected stable driver/ORM.
+4. Model provider streaming, cancellation, usage metadata, and typed-error proof.
+5. Temporal workflow resume/retry and TypeScript versioning proof before adopting it.
+6. MCP client/server and agent adapter contract proof.
+7. Object storage upload, signed URL, and artifact hash proof.
 
 ## Acceptance
 
-This ADR becomes Accepted only after Phase 0 spikes are documented with benchmark/operational results. Until then, this is a proposed baseline, not a locked production decision.
+The granular ADRs under `docs/adr/` record accepted platform choices and candidates that remain Proposed. This overview remains Proposed until the remaining implementation spikes produce evidence. Do not describe a Proposed candidate as an implemented or production-validated dependency.
