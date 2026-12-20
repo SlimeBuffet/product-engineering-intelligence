@@ -1,7 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { pathToFileURL } from "node:url";
 
-import { buildApp } from "./app.js";
 import {
   checkDatabaseConnection,
   closeDatabase,
@@ -10,6 +9,7 @@ import {
 } from "@pei/database";
 import { WorkspaceProjectService } from "@pei/domain";
 import { loadConfig } from "./config.js";
+import { loadObservabilityConfig, startObservability } from "@pei/observability";
 
 export interface ShutdownSignalSource {
   on(event: "SIGINT" | "SIGTERM", listener: () => void): unknown;
@@ -48,29 +48,52 @@ export function registerShutdownHandlers(
 
 export async function startServer(): Promise<void> {
   const config = loadConfig();
-  const database = createDatabase();
-  const workspaceProjectService = new WorkspaceProjectService(
-    createWorkspaceProjectStore(database.db),
-  );
-  const app = buildApp({
-    environment: config.environment,
-    workspaceProjectService,
-    readinessChecks: [
-      {
-        name: "database",
-        check: () => checkDatabaseConnection(database),
-      },
-    ],
-  });
-  app.addHook("onClose", async () => closeDatabase(database));
-  const removeShutdownHandlers = registerShutdownHandlers(app);
+  const observability = await startObservability(loadObservabilityConfig());
+
+  let database: ReturnType<typeof createDatabase> | undefined;
+  let app: FastifyInstance | undefined;
+  let removeShutdownHandlers: (() => void) | undefined;
 
   try {
+    // Initialize OpenTelemetry before importing Fastify so auto-instrumentation
+    // can patch the framework before it is loaded.
+    const { buildApp } = await import("./app.js");
+    database = createDatabase();
+    const workspaceProjectService = new WorkspaceProjectService(
+      createWorkspaceProjectStore(database.db),
+    );
+    app = buildApp({
+      environment: config.environment,
+      metricsEnabled: config.metricsEnabled,
+      workspaceProjectService,
+      readinessChecks: [
+        {
+          name: "database",
+          check: () => checkDatabaseConnection(database!),
+        },
+      ],
+    });
+    app.addHook("onClose", async () => {
+      try {
+        await closeDatabase(database!);
+      } finally {
+        await observability.shutdown();
+      }
+    });
+    removeShutdownHandlers = registerShutdownHandlers(app);
+
     await app.listen({ host: config.host, port: config.port });
   } catch (error) {
-    removeShutdownHandlers();
-    app.log.error({ err: error }, "Unable to start API server");
-    await app.close();
+    removeShutdownHandlers?.();
+
+    if (app) {
+      app.log.error({ err: error }, "Unable to start API server");
+      await app.close();
+    } else {
+      if (database) await closeDatabase(database);
+      await observability.shutdown();
+    }
+
     process.exitCode = 1;
   }
 }
