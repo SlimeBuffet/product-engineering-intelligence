@@ -22,7 +22,7 @@ Node.js 26.15.1 is pinned in .nvmrc. The matching npm version is declared in pac
 4. Copy .env.example to .env and change the local-only PostgreSQL password.
 5. Start PostgreSQL with docker compose up -d db.
 6. Run npm run db:migrate, then npm run db:status.
-7. For API development, copy apps/api/.env.example to apps/api/.env or set DATABASE_URL in the API process environment.
+7. For API development, copy apps/api/.env.example to apps/api/.env. This file carries the API host/port and DATABASE_URL used by the API process.
 8. Run npm run check.
 9. Run the API with npm run dev:api.
 
