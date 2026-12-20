@@ -4,6 +4,9 @@ import {
   CONTRACT_VERSION,
   DomainEventEnvelopeSchema,
   OutboxEnvelopeSchema,
+  ProjectCreatedEventPayloadSchema,
+  ProjectRepositoryLinkedEventPayloadSchema,
+  ProjectUpdatedEventPayloadSchema,
   parseContract,
   type DomainEventEnvelope,
   type OutboxEnvelope,
@@ -273,6 +276,18 @@ export class WorkspaceProjectService {
       payload: Record<string, unknown>;
     },
   ): Promise<void> {
+    switch (input.eventType) {
+      case "project.created":
+        parseContract(ProjectCreatedEventPayloadSchema, input.payload);
+        break;
+      case "project.updated":
+        parseContract(ProjectUpdatedEventPayloadSchema, input.payload);
+        break;
+      case "project.repository_linked":
+        parseContract(ProjectRepositoryLinkedEventPayloadSchema, input.payload);
+        break;
+    }
+
     const event = parseContract(DomainEventEnvelopeSchema, {
       schemaVersion: CONTRACT_VERSION,
       eventId: this.createId("evt"),
