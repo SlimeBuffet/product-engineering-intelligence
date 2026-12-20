@@ -73,6 +73,7 @@ Rejected. No synthetic actor or debug header is enabled. Development can run hea
 ## Consequences
 
 Positive:
+
 - Identity provider is replaceable behind one interface.
 - Workspace/project authorization remains independent of token vendor and claims.
 - User-controlled actor IDs cannot grant access.
@@ -80,8 +81,9 @@ Positive:
 - JWKS outages fail closed with a sanitized 503 response.
 
 Limitations:
+
 - This is a resource-server verifier, not a hosted login/signup UI or token issuer.
-- The initial API uses Bearer access tokens only; browser cookie sessions are deferred.
+- The initial API uses Bearer access tokens; browser cookie sessions are deferred.
 - Account linking, invitations, MFA policy, and identity-provider administration remain separate tasks.
 - Issuer/subject mapping is deterministic but does not yet provide user-facing account linking across multiple providers.
 
