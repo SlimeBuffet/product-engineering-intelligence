@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { pathToFileURL } from "node:url";
 
 import { buildApp } from "./app.js";
 import { loadConfig } from "./config.js";
@@ -53,6 +54,6 @@ export async function startServer(): Promise<void> {
   }
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   await startServer();
 }
