@@ -1,9 +1,4 @@
-import {
-  jsonb,
-  pgSchema,
-  text,
-  timestamp,
-} from "drizzle-orm/pg-core";
+import { jsonb, pgSchema, text, timestamp } from "drizzle-orm/pg-core";
 
 export const peiSchema = pgSchema("pei");
 
