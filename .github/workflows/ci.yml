@@ -39,55 +39,8 @@ jobs:
           test "$(node --version)" = "v26.15.1"
           test "$(npm --version)" = "11.21.3"
 
-      - name: Resolve lockfile for workspace changes
-        run: npm install --package-lock-only --ignore-scripts --no-audit --fund=false
-
-      - name: Export resolved lockfile for repository commit
-        uses: actions/upload-artifact@v4
-        with:
-          name: api-workspace-package-lock
-          path: package-lock.json
-          retention-days: 1
-
       - name: Install dependencies
         run: npm ci --no-audit --fund=false
-
-      - name: Apply canonical formatting in CI workspace
-        run: npm run format
-
-      - name: Emit canonical source snapshot for repository sync
-        shell: bash
-        run: |
-          files=(
-            package.json
-            package-lock.json
-            apps/api/package.json
-            apps/api/tsconfig.json
-            apps/api/src/app.ts
-            apps/api/src/config.ts
-            apps/api/src/server.ts
-            apps/api/test/api.test.mjs
-            packages/contracts/package.json
-            packages/contracts/src/index.ts
-            packages/contracts/tsconfig.json
-            packages/contracts/test/contracts.test.mjs
-          )
-          for file in "${files[@]}"; do
-            echo "---BEGIN:$file---"
-            cat "$file"
-            echo "---END:$file---"
-          done
-
-      - name: Export formatted workspace files
-        uses: actions/upload-artifact@v4
-        with:
-          name: api-formatted-workspace-files
-          path: |
-            package.json
-            package-lock.json
-            apps/api/
-            packages/contracts/
-          retention-days: 1
 
       - name: Check formatting
         run: npm run format:check
