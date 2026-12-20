@@ -8,7 +8,7 @@ import {
 import { HttpInstrumentation } from "@opentelemetry/instrumentation-http";
 import { BatchSpanProcessor } from "@opentelemetry/sdk-trace";
 import { NodeSDK } from "@opentelemetry/sdk-node";
-import type { SpanExporter } from "@opentelemetry/sdk-trace";
+import type { Sampler, SpanExporter } from "@opentelemetry/sdk-trace";
 
 import type { ObservabilityConfig } from "./config.js";
 
@@ -16,6 +16,7 @@ const INVALID_TRACE_ID = "00000000000000000000000000000000";
 
 export interface StartObservabilityOptions {
   traceExporter?: SpanExporter;
+  sampler?: Sampler;
 }
 
 export interface ObservabilityRuntime {
@@ -97,6 +98,7 @@ export async function startObservability(
     });
   const sdk = new NodeSDK({
     serviceName: config.serviceName,
+    ...(options.sampler ? { sampler: options.sampler } : {}),
     spanProcessors: [new BatchSpanProcessor({ exporter })],
     instrumentations: [
       new HttpInstrumentation({
