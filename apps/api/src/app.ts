@@ -22,6 +22,7 @@ import {
   getActiveTraceContext,
   setActiveSpanAttribute,
   type HttpMetrics,
+  type TraceCorrelation,
 } from "@pei/observability";
 
 export { LOGGER_REDACT_PATHS } from "@pei/observability";
@@ -140,6 +141,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       : createStructuredLoggerOptions(options.logLevel ?? "info"));
   const metrics = options.metrics ?? createHttpMetrics();
   const requestStartTimes = new WeakMap<object, number>();
+  const requestTraceContexts = new WeakMap<object, TraceCorrelation>();
 
   const app = Fastify({
     logger,
@@ -156,6 +158,8 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   app.addHook("onRequest", async (request) => {
     requestStartTimes.set(request, performance.now());
     setActiveSpanAttribute("pei.request.id", request.id);
+    const traceContext = getActiveTraceContext();
+    if (traceContext) requestTraceContexts.set(request, traceContext);
     const route = request.routeOptions.url ?? "unmatched";
     setActiveSpanAttribute("url.path", route);
     if (request.routeOptions.url) {
@@ -165,7 +169,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
 
   app.addHook("onSend", async (request, reply, payload) => {
     reply.header("x-request-id", request.id);
-    const traceContext = getActiveTraceContext();
+    const traceContext = requestTraceContexts.get(request);
     if (traceContext) reply.header("x-trace-id", traceContext.traceId);
     return payload;
   });
@@ -185,7 +189,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       durationMs,
     });
 
-    const traceContext = getActiveTraceContext();
+    const traceContext = requestTraceContexts.get(request);
     request.log.info(
       {
         requestId: request.id,
