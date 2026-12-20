@@ -103,4 +103,5 @@ Architecture decisions belong in ADRs under `docs/adr/` once that directory is e
 - When changing API behavior or shared contracts, update the matching Markdown documentation in the same pull request. CI checks that API and contract source changes include a documentation change.
 - Use [the ADR template](docs/adr/ADR-TEMPLATE.md) for new architectural decisions. ADRs must include status, date, decision owners, scope, context, decision, alternatives, consequences, and evidence or validation.
 - Run `npm run check:docs` and `npm run check:package-ownership` before opening a pull request.
+- For API or shared-contract changes, fetch the PR target branch and run `npm run check:doc-impact -- origin/main` (replace `main` with the actual target branch).
 - For pull requests that change API or contract behavior, complete the documentation review checklist and explain the documentation impact.
