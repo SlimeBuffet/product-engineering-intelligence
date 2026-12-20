@@ -76,7 +76,9 @@ export function createHttpMetrics(): HttpMetrics {
     aggregate.durationSumMs += durationMs;
 
     DURATION_BUCKETS_MS.forEach((boundary, index) => {
-      if (durationMs <= boundary) {\n        aggregate!.buckets[index] = (aggregate!.buckets[index] ?? 0) + 1;\n      }
+      if (durationMs <= boundary) {
+        aggregate!.buckets[index] = (aggregate!.buckets[index] ?? 0) + 1;
+      }
     });
   }
 
