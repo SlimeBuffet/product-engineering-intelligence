@@ -102,10 +102,11 @@ export async function startObservability(
       url: config.tracesEndpoint!,
       headers: config.headers,
     });
+  const spanProcessor = new SimpleSpanProcessor({ exporter });
   const sdk = new NodeSDK({
     serviceName: config.serviceName,
     ...(options.sampler ? { sampler: options.sampler } : {}),
-    spanProcessors: [new SimpleSpanProcessor({ exporter })],
+    spanProcessors: [spanProcessor],
     instrumentations: [
       new HttpInstrumentation({
         // The Fastify request hook creates the server span with a sanitized
@@ -123,7 +124,7 @@ export async function startObservability(
     shutdown: async () => {
       if (closed) return;
       closed = true;
-      await sdk.forceFlush();
+      await spanProcessor.forceFlush();
       await sdk.shutdown();
     },
   };
