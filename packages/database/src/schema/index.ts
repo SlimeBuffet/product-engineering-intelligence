@@ -2,6 +2,7 @@ import {
   check,
   foreignKey,
   index,
+  integer,
   jsonb,
   pgSchema,
   primaryKey,
