@@ -193,68 +193,82 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     },
   });
 
-  app.get(
-    "/health/live",
-    {
-      schema: {
-        tags: ["health"],
-        summary: "Process liveness",
-        response: { 200: LivenessResponseSchema },
+  app.setNotFoundHandler((request, reply) => {
+    reply.code(404).send({
+      schemaVersion: "v1",
+      error: {
+        code: "NOT_FOUND",
+        message: "The requested resource was not found.",
+        requestId: request.id,
       },
-    },
-    async (request) => ({
-      status: "live" as const,
-      requestId: request.id,
-      uptimeSeconds: Math.max(0, process.uptime()),
-    }),
-  );
+    });
+  });
 
-  app.get(
-    "/health/ready",
-    {
-      schema: {
-        tags: ["health"],
-        summary: "Dependency readiness",
-        response: {
-          200: ReadinessResponseSchema,
-          503: ReadinessResponseSchema,
+  app.register(async (instance) => {
+    const routes = instance.withTypeProvider<TypeBoxTypeProvider>();
+
+    routes.get(
+      "/health/live",
+      {
+        schema: {
+          tags: ["health"],
+          summary: "Process liveness",
+          response: { 200: LivenessResponseSchema },
         },
       },
-    },
-    async (request, reply) => {
-      const results = await Promise.all(
-        readinessChecks.map(async (readinessCheck) => {
-          try {
-            await readinessCheck.check();
-            return [readinessCheck.name, "ready"] as const;
-          } catch {
-            return [readinessCheck.name, "unavailable"] as const;
-          }
-        }),
-      );
-
-      const checks = Object.fromEntries(results);
-      const ready = results.every(([, status]) => status === "ready");
-      const payload = {
-        status: ready ? ("ready" as const) : ("not_ready" as const),
+      async (request) => ({
+        status: "live" as const,
         requestId: request.id,
-        checks,
-      };
+        uptimeSeconds: Math.max(0, process.uptime()),
+      }),
+    );
 
-      return reply.code(ready ? 200 : 503).send(payload);
-    },
-  );
-
-  app.get(
-    "/openapi.json",
-    {
-      schema: {
-        hide: true,
+    routes.get(
+      "/health/ready",
+      {
+        schema: {
+          tags: ["health"],
+          summary: "Dependency readiness",
+          response: {
+            200: ReadinessResponseSchema,
+            503: ReadinessResponseSchema,
+          },
+        },
       },
-    },
-    async () => app.swagger(),
-  );
+      async (request, reply) => {
+        const results = await Promise.all(
+          readinessChecks.map(async (readinessCheck) => {
+            try {
+              await readinessCheck.check();
+              return [readinessCheck.name, "ready"] as const;
+            } catch {
+              return [readinessCheck.name, "unavailable"] as const;
+            }
+          }),
+        );
 
+        const checks = Object.fromEntries(results);
+        const ready = results.every(([, status]) => status === "ready");
+        const payload = {
+          status: ready ? ("ready" as const) : ("not_ready" as const),
+          requestId: request.id,
+          checks,
+        };
+
+        return reply.code(ready ? 200 : 503).send(payload);
+      },
+    );
+
+    routes.get(
+      "/openapi.json",
+      {
+        schema: {
+          hide: true,
+        },
+      },
+      async () => app.swagger(),
+    );
+  });
 
   return app;
 }
