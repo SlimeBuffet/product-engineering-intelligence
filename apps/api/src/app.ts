@@ -189,9 +189,8 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
 
   app.addHook("onResponse", async (request, reply) => {
     const startedAt = requestStartTimes.get(request);
-    const durationMs = startedAt === undefined
-      ? 0
-      : Math.max(0, performance.now() - startedAt);
+    const durationMs =
+      startedAt === undefined ? 0 : Math.max(0, performance.now() - startedAt);
     const route = request.routeOptions.url ?? "unmatched";
     const statusCode = reply.statusCode;
 

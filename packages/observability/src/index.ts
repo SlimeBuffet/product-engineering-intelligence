@@ -1,7 +1,4 @@
-export {
-  loadObservabilityConfig,
-  type ObservabilityConfig,
-} from "./config.js";
+export { loadObservabilityConfig, type ObservabilityConfig } from "./config.js";
 export {
   createStructuredLoggerOptions,
   getActiveTraceContext,

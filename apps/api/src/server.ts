@@ -9,7 +9,10 @@ import {
 } from "@pei/database";
 import { WorkspaceProjectService } from "@pei/domain";
 import { loadConfig } from "./config.js";
-import { loadObservabilityConfig, startObservability } from "@pei/observability";
+import {
+  loadObservabilityConfig,
+  startObservability,
+} from "@pei/observability";
 
 export interface ShutdownSignalSource {
   on(event: "SIGINT" | "SIGTERM", listener: () => void): unknown;

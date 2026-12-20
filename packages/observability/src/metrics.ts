@@ -33,7 +33,12 @@ function escapeLabel(value: string): string {
 
 function normalizeRoute(route: string): string {
   const value = route.trim();
-  if (!value || value.length > 256 || value.includes("?") || value.includes("\n")) {
+  if (
+    !value ||
+    value.length > 256 ||
+    value.includes("?") ||
+    value.includes("\n")
+  ) {
     return "unmatched";
   }
   return value.startsWith("/") ? value : "unmatched";
@@ -47,7 +52,12 @@ export function createHttpMetrics(): HttpMetrics {
   const aggregates = new Map<string, HttpMetricAggregate>();
 
   function record(input: HttpMetricInput): void {
-    const method = input.method.trim().toUpperCase().replace(/[^A-Z]/g, "").slice(0, 16) || "OTHER";
+    const method =
+      input.method
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z]/g, "")
+        .slice(0, 16) || "OTHER";
     const route = normalizeRoute(input.route);
     const statusCode = Number.isInteger(input.statusCode)
       ? Math.min(599, Math.max(100, input.statusCode))
@@ -104,7 +114,9 @@ export function createHttpMetrics(): HttpMetrics {
     );
     for (const row of rows) {
       if (row.errors > 0) {
-        output.push(`pei_http_request_errors_total{${labels(row)}} ${row.errors}`);
+        output.push(
+          `pei_http_request_errors_total{${labels(row)}} ${row.errors}`,
+        );
       }
     }
 

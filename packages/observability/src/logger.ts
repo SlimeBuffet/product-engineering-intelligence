@@ -97,9 +97,7 @@ export function createStructuredLoggerOptions(
     },
     mixin: () => {
       const active = getActiveTraceContext();
-      return active
-        ? { traceId: active.traceId, spanId: active.spanId }
-        : {};
+      return active ? { traceId: active.traceId, spanId: active.spanId } : {};
     },
     ...(stream ? { stream } : {}),
   };

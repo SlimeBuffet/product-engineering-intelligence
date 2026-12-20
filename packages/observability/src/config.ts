@@ -34,7 +34,9 @@ function validateEndpoint(value: string): string {
     url.password ||
     url.hash
   ) {
-    throw new Error("OpenTelemetry trace endpoint must be an HTTP(S) URL without embedded credentials or fragments.");
+    throw new Error(
+      "OpenTelemetry trace endpoint must be an HTTP(S) URL without embedded credentials or fragments.",
+    );
   }
 
   return url.toString();
@@ -54,13 +56,17 @@ function parseHeaders(raw: string | undefined): Record<string, string> {
   for (const entry of raw.split(",")) {
     const separator = entry.indexOf("=");
     if (separator <= 0) {
-      throw new Error("OpenTelemetry exporter headers must use comma-separated key=value pairs.");
+      throw new Error(
+        "OpenTelemetry exporter headers must use comma-separated key=value pairs.",
+      );
     }
 
     const name = entry.slice(0, separator).trim();
     const value = entry.slice(separator + 1).trim();
     if (!/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(name) || !value) {
-      throw new Error("OpenTelemetry exporter headers contain an invalid entry.");
+      throw new Error(
+        "OpenTelemetry exporter headers contain an invalid entry.",
+      );
     }
     headers[name] = value;
   }
@@ -71,7 +77,11 @@ function parseHeaders(raw: string | undefined): Record<string, string> {
 export function loadObservabilityConfig(
   environment: NodeJS.ProcessEnv = process.env,
 ): ObservabilityConfig {
-  const requested = readBoolean(environment["OTEL_ENABLED"], false, "OTEL_ENABLED");
+  const requested = readBoolean(
+    environment["OTEL_ENABLED"],
+    false,
+    "OTEL_ENABLED",
+  );
   const disabled = readBoolean(
     environment["OTEL_SDK_DISABLED"],
     false,
@@ -84,7 +94,8 @@ export function loadObservabilityConfig(
     throw new Error("OTEL_SERVICE_NAME must be 128 characters or fewer.");
   }
 
-  const specificEndpoint = environment["OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"]?.trim();
+  const specificEndpoint =
+    environment["OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"]?.trim();
   const baseEndpoint = environment["OTEL_EXPORTER_OTLP_ENDPOINT"]?.trim();
   let tracesEndpoint: string | undefined;
 

@@ -69,8 +69,7 @@ export function createServerRequestTrace(
     traceId: spanContext.traceId,
     spanId: spanContext.spanId,
     traceFlags: spanContext.traceFlags,
-    run: <T>(callback: () => T): T =>
-      context.with(requestContext, callback),
+    run: <T>(callback: () => T): T => context.with(requestContext, callback),
     setAttribute: (name, value) => span.setAttribute(name, value),
     end: (statusCode) => {
       span.setAttribute("http.response.status_code", statusCode);
@@ -95,12 +94,16 @@ export async function startObservability(
   }
 
   if (!options.traceExporter && !config.tracesEndpoint) {
-    throw new Error("An OTLP trace endpoint is required when observability is enabled.");
+    throw new Error(
+      "An OTLP trace endpoint is required when observability is enabled.",
+    );
   }
 
   const exporter =
     options.traceExporter ??
-    new (await import("@opentelemetry/exporter-trace-otlp-http")).OTLPTraceExporter({
+    new (
+      await import("@opentelemetry/exporter-trace-otlp-http")
+    ).OTLPTraceExporter({
       url: config.tracesEndpoint!,
       headers: config.headers,
     });

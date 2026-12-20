@@ -25,10 +25,22 @@ test("HTTP metrics aggregate request count, errors, and duration buckets", () =>
   });
 
   const output = metrics.renderPrometheus();
-  assert.match(output, /pei_http_requests_total\{method="GET",route="\/v1\/workspaces",status_code="200"\} 2/);
-  assert.match(output, /pei_http_request_errors_total\{method="POST",route="\/v1\/projects",status_code="500"\} 1/);
-  assert.match(output, /pei_http_request_duration_ms_bucket\{method="GET",route="\/v1\/workspaces",status_code="200",le="25"\} 1/);
-  assert.match(output, /pei_http_request_duration_ms_bucket\{method="GET",route="\/v1\/workspaces",status_code="200",le="\+Inf"\} 2/);
+  assert.match(
+    output,
+    /pei_http_requests_total\{method="GET",route="\/v1\/workspaces",status_code="200"\} 2/,
+  );
+  assert.match(
+    output,
+    /pei_http_request_errors_total\{method="POST",route="\/v1\/projects",status_code="500"\} 1/,
+  );
+  assert.match(
+    output,
+    /pei_http_request_duration_ms_bucket\{method="GET",route="\/v1\/workspaces",status_code="200",le="25"\} 1/,
+  );
+  assert.match(
+    output,
+    /pei_http_request_duration_ms_bucket\{method="GET",route="\/v1\/workspaces",status_code="200",le="\+Inf"\} 2/,
+  );
 });
 
 test("metric labels use route templates and escape label values", () => {

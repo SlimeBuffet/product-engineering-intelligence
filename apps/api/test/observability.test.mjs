@@ -25,7 +25,10 @@ test("metrics endpoint reports bounded route-template request metrics", async (t
   t.after(() => app.close());
 
   await app.inject({ method: "GET", url: "/health/live" });
-  await app.inject({ method: "GET", url: "/__test/failure?token=must-not-appear" });
+  await app.inject({
+    method: "GET",
+    url: "/__test/failure?token=must-not-appear",
+  });
   const response = await app.inject({ method: "GET", url: "/metrics" });
   const output = response.body;
 
@@ -144,7 +147,11 @@ test("traceparent is propagated into Fastify spans and the response header", asy
   assert.equal(response.json().activeTraceId, traceId);
   assert.equal(response.json().activeSpanRecording, true);
 
-  const exporterProbe = createServerRequestTrace({}, "GET", "/__test/export-probe");
+  const exporterProbe = createServerRequestTrace(
+    {},
+    "GET",
+    "/__test/export-probe",
+  );
   assert.ok(exporterProbe);
   assert.equal(exporterProbe.traceFlags & 1, 1);
   exporterProbe.end(204);
@@ -158,13 +165,16 @@ test("traceparent is propagated into Fastify spans and the response header", asy
     spans.some(
       (span) =>
         span.spanContext().traceId === traceId &&
-        span.attributes["pei.request.id"] === response.headers["x-request-id"] &&
+        span.attributes["pei.request.id"] ===
+          response.headers["x-request-id"] &&
         span.attributes["url.path"] === "/__test/trace/:recordId",
     ),
   );
   assert.equal(
     spans.some((span) =>
-      JSON.stringify(span.attributes).includes("query-secret-must-not-be-recorded"),
+      JSON.stringify(span.attributes).includes(
+        "query-secret-must-not-be-recorded",
+      ),
     ),
     false,
   );
