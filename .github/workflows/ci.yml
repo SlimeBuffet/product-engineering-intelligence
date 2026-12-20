@@ -62,6 +62,13 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --fund=false
 
+      - name: Temporary formatter output capture
+        run: |
+          npx prettier --write packages/auth/test/oidc-jwt-auth-adapter.test.mjs
+          echo "=== FORMATTED AUTH TEST BEGIN ==="
+          cat packages/auth/test/oidc-jwt-auth-adapter.test.mjs
+          echo "=== FORMATTED AUTH TEST END ==="
+
       - name: Check Markdown links, ADR structure, and required documentation
         run: npm run check:docs
 
