@@ -5,6 +5,10 @@
 - Decision owners: Project maintainers
 - Scope: Workspace membership, project ownership, and repository metadata
 
+## Context
+
+PEI needs a tenant boundary for teams that may own multiple projects and repository connections. Project IDs and repository references must not be sufficient to cross workspace boundaries. The identity model must also stay independent of a specific authentication provider, while ensuring that callers cannot choose their own actor identity or gain access from an identifier alone.
+
 ## Decision
 
 - A workspace is the tenant boundary. Every project belongs to exactly one workspace.
@@ -17,12 +21,25 @@
 - Repository links store only credential-free HTTPS GitHub repository metadata. No access tokens, installation tokens, private keys, or webhook secrets are persisted in these rows.
 - API routes accept actor identity only from an injected trusted resolver. Until authentication is implemented in BASE-009, the default resolver fails closed with 401.
 
+## Alternatives considered
+
+- **Project-only tenancy:** rejected because membership, ownership, and policy need to apply consistently across all projects belonging to one workspace.
+- **Client-supplied actor IDs:** rejected because request payloads are not an authentication boundary; actor identity must come from a trusted server-side resolver.
+- **Row-level security as the only authorization layer:** rejected. Explicit membership checks and tenant predicates remain required in services; database row-level security may be evaluated as defense in depth.
+- **Unscoped repository references:** rejected in favor of workspace/project-scoped queries and composite relational constraints.
+
 ## Schema
 
 - `pei.workspaces`: workspace identity, unique slug and active/suspended state.
 - `pei.workspace_memberships`: workspace/actor membership with unique membership per actor/workspace and constrained role.
 - `pei.projects`: workspace-scoped project, unique slug per workspace.
 - `pei.project_repositories`: provider and repository metadata with composite FK to workspace/project.
+
+## Evidence and validation
+
+- The initial identity design is expressed through workspace-owned projects, actor/workspace membership, constrained workspace roles, and composite workspace/project repository references described above.
+- BASE-009 (#25) is the authentication and authorization verification gate. It must demonstrate fail-closed unauthenticated access and tests that prevent cross-workspace reads and writes before authenticated project operations are considered complete.
+- Until that gate is complete, the API's default actor resolver must continue to reject requests with 401; an opaque workspace or actor identifier must never be treated as a credential.
 
 ## Consequences
 

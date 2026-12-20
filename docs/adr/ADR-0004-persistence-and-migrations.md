@@ -1,6 +1,6 @@
 # ADR-0004: Persistence and Migrations
 
-- Status: PostgreSQL and Drizzle ORM accepted for the initial platform baseline
+- Status: Accepted — PostgreSQL and Drizzle ORM for the initial platform baseline
 - Date: 2026-12-20
 - Decision owners: Project maintainers
 - Scope: Canonical transactional persistence for projects, conversations, CPM records, events, tasks, and audit data
@@ -28,6 +28,7 @@ Drizzle ORM 0.45.4 is the stable npm release; the 1.0 line is still marked relea
 The official Drizzle PostgreSQL guide supports both its newer built-in driver and node-postgres. This project uses node-postgres so pool lifecycle, dedicated admin connections for isolated tests, and native PostgreSQL client operations remain explicit.
 
 Sources:
+
 - https://orm.drizzle.team/docs/latest-releases
 - https://orm.drizzle.team/docs/get-started-postgresql
 - https://orm.drizzle.team/docs/drizzle-kit-migrate
@@ -54,9 +55,11 @@ Sources:
 - CI starts PostgreSQL 18.7, migrates a clean database, checks status, and runs integration tests against isolated databases.
 - The first migration is intentionally small: it creates the `pei` schema and `platform_metadata` table only. Domain tables belong to their respective domain implementation tasks.
 
-## Validation status
+## Evidence and validation
 
-- Pending in the current BASE-007 pull request: clean dependency install with committed lockfile, Drizzle migration generation/check, clean PostgreSQL migration, migration status and drift detection, connection pool lifecycle, transaction commit/rollback, disposable database teardown, TypeScript and package build.
+- GitHub Actions CI run #106, associated with the merged BASE-011 observability change, passed `npm ci` from the committed lockfile, Drizzle migration-journal checks, migration application to the clean PostgreSQL 18.7 CI database, migration-status inspection, unit tests, PostgreSQL integration tests, and package builds.
+- The repository's normal CI therefore verifies the migration and integration-test path against a disposable PostgreSQL database; it is not a production backup/restore or load test.
+- Production backup/restore drills, operational rollback exercises, and workload-specific performance measurements remain outstanding before production operations.
 
 ## Consequences
 
