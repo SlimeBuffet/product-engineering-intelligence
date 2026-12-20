@@ -10,6 +10,8 @@ import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import Type from "typebox";
 
 import type { RuntimeEnvironment } from "./config.js";
+import { registerWorkspaceProjectRoutes, type ResolveActor } from "./workspace-routes.js";
+import type { WorkspaceProjectService } from "@pei/domain";
 
 export const LOGGER_REDACT_PATHS = [
   "req.headers.authorization",
@@ -33,6 +35,8 @@ export interface BuildAppOptions {
   logger?: FastifyServerOptions["logger"];
   logLevel?: string;
   readinessChecks?: readonly ReadinessCheck[];
+  workspaceProjectService?: WorkspaceProjectService;
+  resolveActor?: ResolveActor;
 }
 
 const LivenessResponseSchema = Type.Object(
@@ -271,6 +275,15 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       async () => app.swagger(),
     );
   });
+
+  if (options.workspaceProjectService) {
+    app.register(async (instance) => {
+      registerWorkspaceProjectRoutes(instance, {
+        service: options.workspaceProjectService!,
+        resolveActor: options.resolveActor ?? (async () => null),
+      });
+    });
+  }
 
   return app;
 }
