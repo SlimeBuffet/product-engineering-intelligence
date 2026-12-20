@@ -1,0 +1,302 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import {
+  closeDatabase,
+  createDatabase,
+  createOutboxRelayStore,
+  migrateDatabase,
+  processMessageOnce,
+} from "../dist/index.js";
+import { createIsolatedTestDatabase } from "../dist/testing.js";
+import { WorkspaceProjectService } from "@pei/domain";
+import { createWorkspaceProjectStore } from "../dist/workspace-project-store.js";
+
+async function createHarness(t) {
+  const isolated = await createIsolatedTestDatabase();
+  const connection = createDatabase({
+    connectionString: isolated.connectionString,
+    poolMax: 4,
+  });
+
+  try {
+    await migrateDatabase(connection.db);
+  } catch (error) {
+    await closeDatabase(connection);
+    await isolated.destroy();
+    throw error;
+  }
+
+  t.after(async () => {
+    await closeDatabase(connection);
+    await isolated.destroy();
+  });
+
+  const service = new WorkspaceProjectService(
+    createWorkspaceProjectStore(connection.db),
+  );
+  return { connection, service };
+}
+
+async function createProjectWithEvent(service) {
+  const workspace = await service.createWorkspace("event_owner", {
+    name: "Event Workspace",
+    slug: "event-workspace",
+  });
+  const project = await service.createProject("event_owner", workspace.id, {
+    name: "Event Project",
+    slug: "event-project",
+  });
+  return { workspace, project };
+}
+
+test("project changes write append-only event records and matching outbox envelopes in the same transaction", async (t) => {
+  const { connection, service } = await createHarness(t);
+  const { workspace, project } = await createProjectWithEvent(service);
+
+  await service.updateProject("event_owner", workspace.id, project.id, {
+    name: "Renamed Project",
+  });
+  await service.linkRepository("event_owner", workspace.id, project.id, {
+    repositoryUrl: "https://github.com/example/project",
+    defaultBranch: "main",
+  });
+
+  const events = await connection.pool.query(
+    `select id, event_type, payload, occurred_at
+     from pei.project_events
+     where workspace_id = $1 and project_id = $2
+     order by occurred_at asc`,
+    [workspace.id, project.id],
+  );
+  assert.deepEqual(
+    events.rows.map((row) => row.event_type),
+    ["project.created", "project.updated", "project.repository_linked"],
+  );
+  assert.deepEqual(events.rows[0].payload, {
+    workspaceId: workspace.id,
+    projectId: project.id,
+  });
+  assert.deepEqual(events.rows[1].payload, {
+    workspaceId: workspace.id,
+    projectId: project.id,
+    changedFields: ["name"],
+  });
+  assert.equal("name" in events.rows[0].payload, false);
+  assert.equal("repositoryUrl" in events.rows[2].payload, false);
+
+  const messages = await connection.pool.query(
+    `select id, event_id, status, attempts, envelope
+     from pei.outbox_messages
+     where workspace_id = $1
+     order by created_at asc`,
+    [workspace.id],
+  );
+  assert.equal(messages.rowCount, events.rowCount);
+  assert.deepEqual(
+    messages.rows.map((row) => row.event_id).sort(),
+    events.rows.map((row) => row.id).sort(),
+  );
+  assert.ok(messages.rows.every((row) => row.status === "pending"));
+  assert.ok(messages.rows.every((row) => row.attempts === 0));
+  assert.ok(messages.rows.every((row) => row.envelope.event.eventId === row.event_id));
+});
+
+test("project event rows reject update and delete attempts", async (t) => {
+  const { connection, service } = await createHarness(t);
+  const { workspace, project } = await createProjectWithEvent(service);
+  const event = await connection.pool.query(
+    "select id from pei.project_events where workspace_id = $1 and project_id = $2 limit 1",
+    [workspace.id, project.id],
+  );
+  const eventId = event.rows[0].id;
+
+  await assert.rejects(
+    connection.pool.query(
+      "update pei.project_events set event_type = 'project.updated' where id = $1",
+      [eventId],
+    ),
+    (error) => error.code === "55000",
+  );
+  await assert.rejects(
+    connection.pool.query("delete from pei.project_events where id = $1", [
+      eventId,
+    ]),
+    (error) => error.code === "55000",
+  );
+
+  const count = await connection.pool.query(
+    "select count(*)::int as count from pei.project_events where id = $1",
+    [eventId],
+  );
+  assert.equal(count.rows[0].count, 1);
+});
+
+test("outbox claim leases prevent concurrent workers from claiming the same message", async (t) => {
+  const { connection, service } = await createHarness(t);
+  const { workspace } = await createProjectWithEvent(service);
+  const relayStore = createOutboxRelayStore(connection.pool);
+  const now = new Date();
+  const [first, second] = await Promise.all([
+    relayStore.claimAvailableMessages({ now, limit: 1, leaseMs: 30_000 }),
+    relayStore.claimAvailableMessages({ now, limit: 1, leaseMs: 30_000 }),
+  ]);
+
+  const claimedIds = [...first, ...second].map((item) => item.messageId);
+  assert.equal(new Set(claimedIds).size, claimedIds.length);
+  assert.ok(claimedIds.length >= 1);
+  assert.ok(claimedIds.length <= 2);
+
+  const pending = await connection.pool.query(
+    "select count(*)::int as count from pei.outbox_messages where workspace_id = $1 and status = 'pending'",
+    [workspace.id],
+  );
+  assert.equal(pending.rows[0].count, 1 - claimedIds.length);
+});
+
+test("outbox messages can be acknowledged, retried, and dead-lettered only by the current claim", async (t) => {
+  const { connection, service } = await createHarness(t);
+  const { workspace } = await createProjectWithEvent(service);
+  const store = createOutboxRelayStore(connection.pool);
+  const firstClaim = await store.claimAvailableMessages({
+    now: new Date(),
+    limit: 1,
+    leaseMs: 30_000,
+  });
+  assert.equal(firstClaim.length, 1);
+
+  const lease = firstClaim[0];
+  const published = await store.markPublished(
+    lease.messageId,
+    lease.claimToken,
+    new Date(),
+  );
+  assert.equal(published, true);
+  assert.equal(
+    await store.markPublished(lease.messageId, lease.claimToken, new Date()),
+    false,
+  );
+
+  const nextClaim = await store.claimAvailableMessages({
+    now: new Date(Date.now() + 60_000),
+    limit: 1,
+    leaseMs: 30_000,
+  });
+  assert.equal(nextClaim.length, 1);
+  const next = nextClaim[0];
+  assert.equal(
+    await store.scheduleRetry({
+      messageId: next.messageId,
+      claimToken: "stale-claim",
+      availableAt: new Date(),
+      deadLetter: false,
+      errorCode: "NETWORK_ERROR",
+    }),
+    false,
+  );
+  assert.equal(
+    await store.scheduleRetry({
+      messageId: next.messageId,
+      claimToken: next.claimToken,
+      availableAt: new Date(),
+      deadLetter: true,
+      errorCode: "NETWORK_ERROR",
+    }),
+    true,
+  );
+
+  const dead = await connection.pool.query(
+    "select status, last_error from pei.outbox_messages where id = $1",
+    [next.messageId],
+  );
+  assert.equal(dead.rows[0].status, "dead");
+  assert.equal(dead.rows[0].last_error, "NETWORK_ERROR");
+  assert.ok(workspace.id);
+});
+
+test("consumer processing markers and database effects commit exactly once per consumer and message", async (t) => {
+  const { connection, service } = await createHarness(t);
+  const { workspace } = await createProjectWithEvent(service);
+  const messageResult = await connection.pool.query(
+    "select id from pei.outbox_messages where workspace_id = $1 limit 1",
+    [workspace.id],
+  );
+  const messageId = messageResult.rows[0].id;
+  let calls = 0;
+
+  const first = await processMessageOnce(
+    connection.pool,
+    "project-search-index",
+    messageId,
+    async (client) => {
+      calls += 1;
+      await client.query(
+        `insert into pei.platform_metadata (key, value)
+         values ($1, $2::jsonb)
+         on conflict (key) do update set value = excluded.value`,
+        [`indexed:${messageId}`, JSON.stringify({ indexed: true })],
+      );
+      return "indexed";
+    },
+  );
+  const duplicate = await processMessageOnce(
+    connection.pool,
+    "project-search-index",
+    messageId,
+    async () => {
+      calls += 1;
+      return "should-not-run";
+    },
+  );
+
+  assert.deepEqual(first, { processed: true, result: "indexed" });
+  assert.deepEqual(duplicate, { processed: false });
+  assert.equal(calls, 1);
+
+  const marker = await connection.pool.query(
+    "select count(*)::int as count from pei.processed_messages where consumer_name = $1 and message_id = $2",
+    ["project-search-index", messageId],
+  );
+  assert.equal(marker.rows[0].count, 1);
+});
+
+test("failed consumer transaction rolls back its processed marker and can be retried", async (t) => {
+  const { connection, service } = await createHarness(t);
+  const { workspace } = await createProjectWithEvent(service);
+  const messageResult = await connection.pool.query(
+    "select id from pei.outbox_messages where workspace_id = $1 limit 1",
+    [workspace.id],
+  );
+  const messageId = messageResult.rows[0].id;
+
+  await assert.rejects(
+    processMessageOnce(
+      connection.pool,
+      "project-analytics",
+      messageId,
+      async (client) => {
+        await client.query(
+          "insert into pei.platform_metadata (key, value) values ($1, $2::jsonb)",
+          [`analytics:${messageId}`, JSON.stringify({ processed: true })],
+        );
+        throw new Error("simulated consumer failure");
+      },
+    ),
+    /simulated consumer failure/,
+  );
+
+  const retry = await processMessageOnce(
+    connection.pool,
+    "project-analytics",
+    messageId,
+    async (client) => {
+      await client.query(
+        "insert into pei.platform_metadata (key, value) values ($1, $2::jsonb)",
+        [`analytics:${messageId}`, JSON.stringify({ processed: true })],
+      );
+      return "complete";
+    },
+  );
+
+  assert.deepEqual(retry, { processed: true, result: "complete" });
+});
