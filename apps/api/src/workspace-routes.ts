@@ -1,4 +1,4 @@
-import type { FastifyInstance, FastifyRequest } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import Type from "typebox";
 
@@ -151,7 +151,7 @@ export function registerWorkspaceProjectRoutes(
 
   const actorFor = async (
     request: FastifyRequest,
-    reply: Parameters<Parameters<typeof routes.get>[2]>[1],
+    reply: FastifyReply,
   ): Promise<AuthenticatedActor | null> => {
     const actor = await options.resolveActor(request);
     if (!actor?.actorId?.trim()) {
@@ -179,10 +179,7 @@ export function registerWorkspaceProjectRoutes(
       const workspaces = await options.service.listWorkspaces(actor.actorId);
       return {
         schemaVersion: CONTRACT_VERSION,
-        workspaces: workspaces.map(serializeWorkspace).map(({ schemaVersion: _v, ...workspace }) => ({
-          schemaVersion: _v,
-          ...workspace,
-        })),
+        workspaces: workspaces.map(serializeWorkspace),
       };
     },
   );
