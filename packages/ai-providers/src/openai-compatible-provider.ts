@@ -464,7 +464,7 @@ export class OpenAiCompatibleProvider implements AiProvider {
     context: RequestContext,
   ): Promise<Response> {
     const headers = new Headers(init.headers);
-    headers.set("Authorization", `***;
+    headers.set("Authorization", `Bearer ${this.#apiKey}`);
     headers.set("Accept", "application/json");
     if (init.body !== undefined) {
       headers.set("Content-Type", "application/json");

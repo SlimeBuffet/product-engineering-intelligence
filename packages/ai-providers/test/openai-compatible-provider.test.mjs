@@ -51,7 +51,7 @@ test("lists models through the configured endpoint and allowlist", async () => {
       assert.equal(request.url, "/v1/models");
       assert.equal(
         request.headers.authorization,
-        "***",
+        "Bearer test-secret-not-for-logs",
       );
       response.writeHead(200, { "content-type": "application/json" });
       response.end(
