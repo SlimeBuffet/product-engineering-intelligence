@@ -32,7 +32,7 @@ No AI provider key, database, paid service, or production credential is required
 | npm run format:check | Verify formatting without changing files |
 | npm run lint | Enforce workspace dependency boundaries |
 | npm run typecheck | Run strict TypeScript checks |
-| npm test | Build contracts and run contract tests |
+| npm test | Build workspaces and run contract plus API tests |
 | npm run build | Compile contracts and API workspaces |
 | npm run dev:api | Build and run the API in watch mode |
 | npm run check | Run the complete local quality sequence |
