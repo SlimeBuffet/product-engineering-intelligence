@@ -97,6 +97,7 @@ test("traceparent is propagated into Fastify spans and the response header", asy
     { traceExporter: exporter },
   );
   const app = buildApp({ environment: "test" });
+  app.get("/__test/trace/:recordId", async () => ({ ok: true }));
   t.after(async () => {
     await app.close();
     await runtime.shutdown();
@@ -105,7 +106,7 @@ test("traceparent is propagated into Fastify spans and the response header", asy
   const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
   const response = await app.inject({
     method: "GET",
-    url: "/health/live",
+    url: "/__test/trace/sensitive-record?access_token=query-secret-must-not-be-recorded",
     headers: {
       traceparent: `00-${traceId}-00f067aa0ba902b7-01`,
     },
@@ -123,7 +124,14 @@ test("traceparent is propagated into Fastify spans and the response header", asy
     spans.some(
       (span) =>
         span.spanContext().traceId === traceId &&
-        span.attributes["pei.request.id"] === response.headers["x-request-id"],
+        span.attributes["pei.request.id"] === response.headers["x-request-id"] &&
+        span.attributes["url.path"] === "/__test/trace/:recordId",
     ),
+  );
+  assert.equal(
+    spans.some((span) =>
+      JSON.stringify(span.attributes).includes("query-secret-must-not-be-recorded"),
+    ),
+    false,
   );
 });
