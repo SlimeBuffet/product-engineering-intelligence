@@ -20,14 +20,11 @@ import {
   createHttpMetrics,
   createStructuredLoggerOptions,
   getActiveTraceContext,
-  LOGGER_REDACT_PATHS,
   setActiveSpanAttribute,
   type HttpMetrics,
 } from "@pei/observability";
 
 export { LOGGER_REDACT_PATHS } from "@pei/observability";
-
-
 
 export interface ReadinessCheck {
   name: string;
