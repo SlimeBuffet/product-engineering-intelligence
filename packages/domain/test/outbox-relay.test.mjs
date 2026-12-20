@@ -73,7 +73,9 @@ test("publishes outbox messages and acknowledges only the current claim", async 
   assert.equal(calls[0].type, "claim");
   assert.equal(calls[0].options.limit, 10);
   assert.deepEqual(
-    calls.filter((call) => call.type === "publish").map((call) => call.messageId),
+    calls
+      .filter((call) => call.type === "publish")
+      .map((call) => call.messageId),
     ["one", "two"],
   );
 });
@@ -81,10 +83,7 @@ test("publishes outbox messages and acknowledges only the current claim", async 
 test("uses bounded exponential retry and dead-letters after the attempt limit", async () => {
   const schedules = [];
   const store = {
-    claimAvailableMessages: async () => [
-      lease("retry", 2),
-      lease("dead", 3),
-    ],
+    claimAvailableMessages: async () => [lease("retry", 2), lease("dead", 3)],
     markPublished: async () => false,
     scheduleRetry: async (options) => {
       schedules.push(options);
@@ -114,14 +113,23 @@ test("uses bounded exponential retry and dead-letters after the attempt limit", 
   });
   assert.equal(schedules[0].messageId, "retry");
   assert.equal(schedules[0].deadLetter, false);
-  assert.equal(schedules[0].availableAt.toISOString(), "2026-12-20T05:00:02.000Z");
+  assert.equal(
+    schedules[0].availableAt.toISOString(),
+    "2026-12-20T05:00:02.000Z",
+  );
   assert.equal(schedules[0].errorCode, "Error");
   assert.equal(schedules[1].messageId, "dead");
   assert.equal(schedules[1].deadLetter, true);
-  assert.equal(schedules[1].availableAt.toISOString(), "2026-12-20T05:00:04.000Z");
-  assert.equal(schedules.some((entry) =>
-    JSON.stringify(entry).includes("raw upstream response secret")
-  ), false);
+  assert.equal(
+    schedules[1].availableAt.toISOString(),
+    "2026-12-20T05:00:04.000Z",
+  );
+  assert.equal(
+    schedules.some((entry) =>
+      JSON.stringify(entry).includes("raw upstream response secret"),
+    ),
+    false,
+  );
 });
 
 test("caps exponential delay at the configured maximum", async () => {
@@ -136,7 +144,11 @@ test("caps exponential delay at the configured maximum", async () => {
   };
   const relay = new OutboxRelay(
     store,
-    { publish: async () => { throw new Error("retry"); } },
+    {
+      publish: async () => {
+        throw new Error("retry");
+      },
+    },
     {
       now: () => new Date("2026-12-20T05:00:00.000Z"),
       maxAttempts: 25,

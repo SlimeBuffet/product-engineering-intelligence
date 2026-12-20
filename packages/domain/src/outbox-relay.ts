@@ -23,9 +23,7 @@ export interface RetryOutboxOptions {
 }
 
 export interface OutboxRelayStore {
-  claimAvailableMessages(
-    options: ClaimOutboxOptions,
-  ): Promise<OutboxLease[]>;
+  claimAvailableMessages(options: ClaimOutboxOptions): Promise<OutboxLease[]>;
   markPublished(
     messageId: string,
     claimToken: string,
@@ -62,9 +60,7 @@ export interface OutboxRelayResult {
 
 function normalizeErrorCode(error: unknown): string {
   const raw =
-    error instanceof Error && error.name.trim()
-      ? error.name
-      : "PUBLISH_FAILED";
+    error instanceof Error && error.name.trim() ? error.name : "PUBLISH_FAILED";
   return raw.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 80) || "PUBLISH_FAILED";
 }
 
@@ -88,20 +84,42 @@ export class OutboxRelay {
     this.baseBackoffMs = options.baseBackoffMs ?? 1_000;
     this.maxBackoffMs = options.maxBackoffMs ?? 300_000;
 
-    if (!Number.isInteger(this.batchSize) || this.batchSize < 1 || this.batchSize > 500) {
+    if (
+      !Number.isInteger(this.batchSize) ||
+      this.batchSize < 1 ||
+      this.batchSize > 500
+    ) {
       throw new Error("batchSize must be an integer between 1 and 500.");
     }
-    if (!Number.isInteger(this.leaseMs) || this.leaseMs < 1_000 || this.leaseMs > 600_000) {
+    if (
+      !Number.isInteger(this.leaseMs) ||
+      this.leaseMs < 1_000 ||
+      this.leaseMs > 600_000
+    ) {
       throw new Error("leaseMs must be an integer between 1000 and 600000.");
     }
-    if (!Number.isInteger(this.maxAttempts) || this.maxAttempts < 1 || this.maxAttempts > 100) {
+    if (
+      !Number.isInteger(this.maxAttempts) ||
+      this.maxAttempts < 1 ||
+      this.maxAttempts > 100
+    ) {
       throw new Error("maxAttempts must be an integer between 1 and 100.");
     }
-    if (!Number.isInteger(this.baseBackoffMs) || this.baseBackoffMs < 1 || this.baseBackoffMs > 300_000) {
+    if (
+      !Number.isInteger(this.baseBackoffMs) ||
+      this.baseBackoffMs < 1 ||
+      this.baseBackoffMs > 300_000
+    ) {
       throw new Error("baseBackoffMs must be an integer between 1 and 300000.");
     }
-    if (!Number.isInteger(this.maxBackoffMs) || this.maxBackoffMs < this.baseBackoffMs || this.maxBackoffMs > 3_600_000) {
-      throw new Error("maxBackoffMs must be between baseBackoffMs and 3600000.");
+    if (
+      !Number.isInteger(this.maxBackoffMs) ||
+      this.maxBackoffMs < this.baseBackoffMs ||
+      this.maxBackoffMs > 3_600_000
+    ) {
+      throw new Error(
+        "maxBackoffMs must be between baseBackoffMs and 3600000.",
+      );
     }
   }
 

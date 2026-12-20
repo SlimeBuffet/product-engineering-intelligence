@@ -66,7 +66,9 @@ function createTransactionAdapter(
   return {
     appendProjectEvent: async (event: DomainEventEnvelope): Promise<void> => {
       if (!event.project) {
-        throw new Error("Project events must contain a workspace-scoped project reference.");
+        throw new Error(
+          "Project events must contain a workspace-scoped project reference.",
+        );
       }
       await transaction.insert(projectEvents).values({
         id: event.eventId,

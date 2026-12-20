@@ -16,9 +16,7 @@ export type WorkspaceRole = "owner" | "admin" | "member";
 export type WorkspaceStatus = "active" | "suspended";
 export type ProjectStatus = "active" | "archived";
 export type ProjectEventType =
-  | "project.created"
-  | "project.updated"
-  | "project.repository_linked";
+  "project.created" | "project.updated" | "project.repository_linked";
 
 export interface WorkspaceRecord {
   id: string;

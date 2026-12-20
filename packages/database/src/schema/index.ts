@@ -153,8 +153,6 @@ export const projectRepositories = peiSchema.table(
   ],
 );
 
-
-
 export const projectEvents = peiSchema.table(
   "project_events",
   {
@@ -179,10 +177,7 @@ export const projectEvents = peiSchema.table(
       columns: [table.workspaceId, table.projectId],
       foreignColumns: [projects.workspaceId, projects.id],
     }).onDelete("restrict"),
-    unique("project_events_workspace_id_id_uq").on(
-      table.workspaceId,
-      table.id,
-    ),
+    unique("project_events_workspace_id_id_uq").on(table.workspaceId, table.id),
     index("project_events_workspace_project_occurred_idx").on(
       table.workspaceId,
       table.projectId,
@@ -253,10 +248,7 @@ export const outboxMessages = peiSchema.table(
       "outbox_messages_status_check",
       sql`${table.status} in ('pending', 'processing', 'published', 'dead')`,
     ),
-    check(
-      "outbox_messages_attempts_check",
-      sql`${table.attempts} >= 0`,
-    ),
+    check("outbox_messages_attempts_check", sql`${table.attempts} >= 0`),
   ],
 );
 

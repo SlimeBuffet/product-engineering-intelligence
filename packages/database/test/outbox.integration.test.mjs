@@ -99,7 +99,9 @@ test("project changes write append-only event records and matching outbox envelo
   );
   assert.ok(messages.rows.every((row) => row.status === "pending"));
   assert.ok(messages.rows.every((row) => row.attempts === 0));
-  assert.ok(messages.rows.every((row) => row.envelope.event.eventId === row.event_id));
+  assert.ok(
+    messages.rows.every((row) => row.envelope.event.eventId === row.event_id),
+  );
 });
 
 test("failed project mutation rolls back its project, event, and outbox atomically", async (t) => {
@@ -197,12 +199,17 @@ test("outbox claim leases prevent concurrent workers from claiming the same mess
 test("outbox messages can be acknowledged, retried, and dead-lettered only by the current claim", async (t) => {
   const { connection, service } = await createHarness(t);
   const { workspace } = await createProjectWithEvent(service);
-  await service.updateProject("event_owner", workspace.id, (
-    await connection.pool.query(
-      "select id from pei.projects where workspace_id = $1 limit 1",
-      [workspace.id],
-    )
-  ).rows[0].id, { name: "Second Event Project" });
+  await service.updateProject(
+    "event_owner",
+    workspace.id,
+    (
+      await connection.pool.query(
+        "select id from pei.projects where workspace_id = $1 limit 1",
+        [workspace.id],
+      )
+    ).rows[0].id,
+    { name: "Second Event Project" },
+  );
   const store = createOutboxRelayStore(connection.pool);
   const firstClaim = await store.claimAvailableMessages({
     now: new Date(),

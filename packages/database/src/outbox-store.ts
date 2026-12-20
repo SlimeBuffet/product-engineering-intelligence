@@ -63,7 +63,9 @@ export function createOutboxRelayStore(pool: Pool): OutboxRelayStore {
             );
             const claimed = updated.rows[0];
             if (!claimed) {
-              throw new Error("Claimed outbox row disappeared during its transaction.");
+              throw new Error(
+                "Claimed outbox row disappeared during its transaction.",
+              );
             }
             leases.push({
               messageId: row.id,

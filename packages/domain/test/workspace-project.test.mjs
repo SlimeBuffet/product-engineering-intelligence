@@ -254,7 +254,6 @@ test("repository metadata rejects non-GitHub URLs and embedded credentials", asy
   );
 });
 
-
 test("project mutations append reference-only events and matching outbox envelopes", async () => {
   const { memory, service } = createService();
   const workspace = await service.createWorkspace("owner_1", {
