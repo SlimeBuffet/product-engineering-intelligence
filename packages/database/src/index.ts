@@ -88,3 +88,5 @@ export {
   type DatabaseMigrationStatus,
   type MigrationEntryStatus,
 } from "./migrations.js";
+
+export { createWorkspaceProjectStore } from "./workspace-project-store.js";
