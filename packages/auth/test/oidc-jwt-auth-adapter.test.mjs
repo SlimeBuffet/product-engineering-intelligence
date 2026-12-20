@@ -155,12 +155,12 @@ test("accepts a correctly signed ES256 access token", async () => {
   });
 });
 
-test("accepts overlapping RSA signing keys during a JWKS key rollover", async () => {
+test("refreshes the active adapter's JWKS when a new signing key appears during rollover", async () => {
   const oldKeys = await makeRsaKeys("rotation-old-key");
   const newKeys = await makeRsaKeys("rotation-new-key");
   await withJwksServer(
-    [oldKeys.publicJwk, newKeys.publicJwk],
-    async ({ issuer, jwksUrl }) => {
+    oldKeys.publicJwk,
+    async ({ issuer, jwksUrl, rotate }) => {
       const adapter = new OidcJwtAuthAdapter({
         issuer,
         audience,
@@ -177,14 +177,30 @@ test("accepts overlapping RSA signing keys during a JWKS key rollover", async ()
       const oldIdentity = await adapter.authenticate({
         authorizationHeader: `Bearer ${oldToken}`,
       });
-      const newIdentity = await adapter.authenticate({
-        authorizationHeader: `Bearer ${newToken}`,
-      });
-
       assert.ok(oldIdentity);
+
+      // Publish an overlapping key set after the adapter has cached the old
+      // set. Advance the clock past jose's 30-second refresh cooldown so an
+      // unknown kid causes the same adapter to retrieve the updated JWKS.
+      rotate([oldKeys.publicJwk, newKeys.publicJwk]);
+      const originalDateNow = Date.now;
+      Date.now = () => originalDateNow() + 31_000;
+      let newIdentity;
+      try {
+        newIdentity = await adapter.authenticate({
+          authorizationHeader: `Bearer ${newToken}`,
+        });
+      } finally {
+        Date.now = originalDateNow;
+      }
+
+      const overlappingOldIdentity = await adapter.authenticate({
+        authorizationHeader: `Bearer ${oldToken}`,
+      });
       assert.ok(newIdentity);
-      assert.equal(oldIdentity.subject, "external-user-123");
+      assert.ok(overlappingOldIdentity);
       assert.equal(newIdentity.subject, "external-user-123");
+      assert.equal(overlappingOldIdentity.subject, "external-user-123");
     },
   );
 });
@@ -495,6 +511,54 @@ test("development configuration permits no auth adapter but validates complete c
   });
 
   assert.ok(adapter instanceof OidcJwtAuthAdapter);
+});
+
+test("rejects invalid authentication environment policy values before startup", () => {
+  const baseEnvironment = {
+    NODE_ENV: "test",
+    AUTH_ISSUER: "https://identity.example/issuer",
+    AUTH_AUDIENCE: "pei-api",
+    AUTH_JWKS_URL: "https://identity.example/jwks",
+  };
+  const invalidPolicies = [
+    {
+      field: "AUTH_ALLOWED_ALGORITHMS",
+      value: "HS256",
+      message: /must include RS256/,
+    },
+    {
+      field: "AUTH_MAX_TOKEN_AGE_SECONDS",
+      value: "59",
+      message: /AUTH_MAX_TOKEN_AGE_SECONDS must be an integer between 60 and 86400/,
+    },
+    {
+      field: "AUTH_CLOCK_TOLERANCE_SECONDS",
+      value: "61",
+      message: /AUTH_CLOCK_TOLERANCE_SECONDS must be an integer between 0 and 60/,
+    },
+    {
+      field: "AUTH_JWKS_TIMEOUT_MS",
+      value: "499",
+      message: /AUTH_JWKS_TIMEOUT_MS must be an integer between 500 and 30000/,
+    },
+    {
+      field: "AUTH_JWKS_CACHE_MAX_AGE_MS",
+      value: "29999",
+      message: /AUTH_JWKS_CACHE_MAX_AGE_MS must be an integer between 30000 and 3600000/,
+    },
+  ];
+
+  for (const policy of invalidPolicies) {
+    assert.throws(
+      () =>
+        createAuthAdapterFromEnvironment({
+          ...baseEnvironment,
+          [policy.field]: policy.value,
+        }),
+      policy.message,
+      `expected ${policy.field}=${policy.value} to be rejected`,
+    );
+  }
 });
 
 test("surfaces identity-provider key-fetch failures as a safe service-unavailable error", async () => {
