@@ -10,7 +10,10 @@ import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import Type from "typebox";
 
 import type { RuntimeEnvironment } from "./config.js";
-import { registerWorkspaceProjectRoutes, type ResolveActor } from "./workspace-routes.js";
+import {
+  registerWorkspaceProjectRoutes,
+  type ResolveActor,
+} from "./workspace-routes.js";
 import type { WorkspaceProjectService } from "@pei/domain";
 
 export const LOGGER_REDACT_PATHS = [
