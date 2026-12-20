@@ -66,8 +66,7 @@ async function signAccessToken(privateKey, kid, overrides = {}) {
     overrides.jti === null
       ? undefined
       : (overrides.jti ?? "test-access-token-id");
-  const typ =
-    overrides.typ === null ? undefined : (overrides.typ ?? "at+jwt");
+  const typ = overrides.typ === null ? undefined : (overrides.typ ?? "at+jwt");
   const claims = {
     iss: overrides.iss ?? issuer,
     aud: overrides.aud ?? audience,
