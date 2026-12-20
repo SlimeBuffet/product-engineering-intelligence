@@ -14,13 +14,13 @@ const issuer = "http://127.0.0.1:32189/issuer";
 const audience = "pei-api";
 
 async function withJwksServer(publicJwk, run) {
-  let currentJwk = publicJwk;
+  let currentJwks = Array.isArray(publicJwk) ? publicJwk : [publicJwk];
   const server = createServer((_request, response) => {
     response.writeHead(200, {
       "content-type": "application/json",
       "cache-control": "public, max-age=300",
     });
-    response.end(JSON.stringify({ keys: [currentJwk] }));
+    response.end(JSON.stringify({ keys: currentJwks }));
   });
 
   await new Promise((resolve, reject) => {
@@ -37,7 +37,7 @@ async function withJwksServer(publicJwk, run) {
       issuer: `${baseUrl}/issuer`,
       jwksUrl: `${baseUrl}/jwks`,
       rotate: (nextJwk) => {
-        currentJwk = nextJwk;
+        currentJwks = Array.isArray(nextJwk) ? nextJwk : [nextJwk];
       },
     });
   } finally {
@@ -53,6 +53,15 @@ async function makeRsaKeys(kid = "test-key") {
   publicJwk.kid = kid;
   publicJwk.use = "sig";
   publicJwk.alg = "RS256";
+  return { publicJwk, privateKey, kid };
+}
+
+async function makeEs256Keys(kid = "ec-test-key") {
+  const { publicKey, privateKey } = await generateKeyPair("ES256");
+  const publicJwk = await exportJWK(publicKey);
+  publicJwk.kid = kid;
+  publicJwk.use = "sig";
+  publicJwk.alg = "ES256";
   return { publicJwk, privateKey, kid };
 }
 
@@ -81,7 +90,7 @@ async function signAccessToken(privateKey, kid, overrides = {}) {
     ...(clientId ? { client_id: clientId } : {}),
   })
     .setProtectedHeader({
-      alg: "RS256",
+      alg: overrides.alg ?? "RS256",
       kid,
       ...(typ ? { typ } : {}),
     })
@@ -120,6 +129,68 @@ test("accepts a correctly signed access token and derives an issuer-scoped opaqu
     assert.deepEqual(identity.scopes, ["workspace:read", "project:write"]);
     assert.ok(identity.expiresAt > identity.issuedAt);
   });
+});
+
+test("accepts a correctly signed ES256 access token", async () => {
+  const keys = await makeEs256Keys();
+  await withJwksServer(keys.publicJwk, async ({ issuer, jwksUrl }) => {
+    const adapter = new OidcJwtAuthAdapter({
+      issuer,
+      audience,
+      jwksUrl,
+      allowInsecureLoopback: true,
+    });
+    const token = await signAccessToken(keys.privateKey, keys.kid, {
+      iss: issuer,
+      alg: "ES256",
+    });
+
+    const identity = await adapter.authenticate({
+      authorizationHeader: `Bearer ${token}`,
+    });
+
+    assert.ok(identity);
+    assert.equal(identity.issuer, issuer);
+    assert.equal(identity.subject, "external-user-123");
+  });
+});
+
+test("accepts overlapping RSA signing keys during a JWKS key rollover", async () => {
+  const oldKeys = await makeRsaKeys("rotation-old-key");
+  const newKeys = await makeRsaKeys("rotation-new-key");
+  await withJwksServer(
+    [oldKeys.publicJwk, newKeys.publicJwk],
+    async ({ issuer, jwksUrl }) => {
+      const adapter = new OidcJwtAuthAdapter({
+        issuer,
+        audience,
+        jwksUrl,
+        allowInsecureLoopback: true,
+      });
+      const oldToken = await signAccessToken(
+        oldKeys.privateKey,
+        oldKeys.kid,
+        { iss: issuer },
+      );
+      const newToken = await signAccessToken(
+        newKeys.privateKey,
+        newKeys.kid,
+        { iss: issuer },
+      );
+
+      const oldIdentity = await adapter.authenticate({
+        authorizationHeader: `Bearer ${oldToken}`,
+      });
+      const newIdentity = await adapter.authenticate({
+        authorizationHeader: `Bearer ${newToken}`,
+      });
+
+      assert.ok(oldIdentity);
+      assert.ok(newIdentity);
+      assert.equal(oldIdentity.subject, "external-user-123");
+      assert.equal(newIdentity.subject, "external-user-123");
+    },
+  );
 });
 
 test("rejects missing, malformed, and non-Bearer credentials without trusting alternate headers", async () => {
