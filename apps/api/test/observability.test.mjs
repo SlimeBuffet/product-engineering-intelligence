@@ -149,7 +149,7 @@ test("traceparent is propagated into Fastify spans and the response header", asy
   assert.equal(exporterProbe.traceFlags & 1, 1);
   exporterProbe.end(204);
 
-  await runtime.shutdown();
+  await runtime.flush();
   const spans = exporter.getFinishedSpans();
   assert.ok(spans.some((span) => span.name === "GET /__test/export-probe"));
   assert.ok(spans.length > 0);
@@ -168,4 +168,6 @@ test("traceparent is propagated into Fastify spans and the response header", asy
     ),
     false,
   );
+
+  await runtime.shutdown();
 });
