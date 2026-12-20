@@ -155,3 +155,13 @@ Define retention per data class:
 - Temporary sandbox files.
 
 Support deletion/export policies while preserving required audit integrity. Redact secrets and sensitive values before model calls and telemetry.
+
+ 
+## Workspace and project identity model
+
+- `workspaces` define the tenant boundary and have globally unique slugs.
+- `workspace_memberships` maps an authenticated external actor subject to a workspace role (`owner`, `admin`, or `member`). The actor subject is opaque; account identity mapping belongs to the authentication subsystem.
+- `projects` are owned by exactly one workspace and use a unique slug within that workspace. Every project query or mutation includes both `workspace_id` and `project_id`.
+- `project_repositories` stores repository metadata with a composite foreign key to (`workspace_id`, `project_id`). GitHub is the first supported provider; no credentials are stored.
+- Creating a workspace and its owner membership is atomic.
+- Membership is checked in the same database transaction as workspace/project mutations. A client-supplied workspace ID is a selector, never proof of authorization.
