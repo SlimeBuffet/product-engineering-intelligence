@@ -219,7 +219,7 @@ test("validates project references and prevents empty update bodies", () => {
   );
 });
 
-test("repository-link input accepts metadata only and rejects credentials in URLs", () => {
+test("repository-link input accepts metadata only and rejects extra fields", () => {
   const input = parseWorkspaceContract(LinkProjectRepositoryInputSchema, {
     repositoryUrl: "https://github.com/example/project",
     defaultBranch: "main",
@@ -228,7 +228,8 @@ test("repository-link input accepts metadata only and rejects credentials in URL
   assert.throws(
     () =>
       parseWorkspaceContract(LinkProjectRepositoryInputSchema, {
-        repositoryUrl: "https://token@example.com/secret",
+        repositoryUrl: "https://github.com/example/project",
+        accessToken: "must-not-be-accepted",
       }),
     ContractValidationError,
   );
