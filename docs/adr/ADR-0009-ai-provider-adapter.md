@@ -3,7 +3,8 @@
 - Status: Proposed pending a green CI run and maintainer review
 - Date: 2026-12-20
 - Decision owners: Project maintainers
-- Scope: Provider-neutral model adapter contract and OpenAI-compatible HTTP transport
+- Scope: Provider-neutral model adapter contract and OpenAI-compatible HTTP
+  transport
 - Related task: BASE-012
 
 ## Context
