@@ -36,6 +36,14 @@ export const LOGGER_REDACT_PATHS = [
   "refreshToken",
   "clientSecret",
   "privateKey",
+  "prompt",
+  "messages",
+  "input",
+  "instructions",
+  "code",
+  "content",
+  "diff",
+  "repositoryContent",
 ] as const;
 
 export interface TraceCorrelation {
