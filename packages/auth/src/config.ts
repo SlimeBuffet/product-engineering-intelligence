@@ -64,15 +64,17 @@ export function createAuthAdapterFromEnvironment(
       (algorithm) => algorithm !== "RS256" && algorithm !== "ES256",
     )
   ) {
-    throw new Error("AUTH_ALLOWED_ALGORITHMS may contain only RS256 and ES256.");
+    throw new Error(
+      "AUTH_ALLOWED_ALGORITHMS may contain only RS256 and ES256.",
+    );
   }
 
   const runtime = environment.NODE_ENV ?? "development";
 
   return new OidcJwtAuthAdapter({
     issuer: issuer!,
-    audience: audience!,
-    jwksUrl: jwksUrl!,
+    audience: audience,
+    jwksUrl: jwksUrl,
     allowedAlgorithms: allowedAlgorithms as ("RS256" | "ES256")[],
     maxTokenAgeSeconds: boundedInteger(
       environment.AUTH_MAX_TOKEN_AGE_SECONDS,
