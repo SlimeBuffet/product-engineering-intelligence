@@ -137,7 +137,11 @@ test("rejects duplicate ADR numbers and mismatched headings", async () => {
       ].join("\n");
     await write(root, "docs/adr/ADR-0008-first.md", adr("ADR-0008: First"));
     await write(root, "docs/adr/ADR-0008-second.md", adr("ADR-0008: Second"));
-    await write(root, "docs/adr/ADR-0009-wrong-heading.md", adr("ADR-0010: Wrong"));
+    await write(
+      root,
+      "docs/adr/ADR-0009-wrong-heading.md",
+      adr("ADR-0010: Wrong"),
+    );
 
     const result = await checkAdrStandards(root, [
       "docs/adr/ADR-0008-first.md",
@@ -171,7 +175,10 @@ test("requires every numbered ADR to appear in the ADR index", async () => {
     ]);
 
     assert.deepEqual(result.findings, [
-      "docs/adr/README.md: ADR is missing from the index: docs/adr/ADR-0009-missing.md",
+      [
+        "docs/adr/README.md: ADR is missing from the index:",
+        "docs/adr/ADR-0009-missing.md",
+      ].join(" "),
     ]);
   });
 });
