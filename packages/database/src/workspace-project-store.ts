@@ -1,5 +1,7 @@
 import { and, asc, eq } from "drizzle-orm";
 
+import type { DomainEventEnvelope, OutboxEnvelope } from "@pei/contracts";
+
 import {
   WorkspaceProjectError,
   type MembershipInsert,
@@ -17,6 +19,8 @@ import {
 
 import type { AppDatabase, DatabaseTransaction } from "./index.js";
 import {
+  outboxMessages,
+  projectEvents,
   projectRepositories,
   projects,
   workspaceMemberships,
@@ -60,6 +64,37 @@ function createTransactionAdapter(
   transaction: DatabaseTransaction,
 ): WorkspaceProjectTransaction {
   return {
+    appendProjectEvent: async (event: DomainEventEnvelope): Promise<void> => {
+      if (!event.project) {
+        throw new Error("Project events must contain a workspace-scoped project reference.");
+      }
+      await transaction.insert(projectEvents).values({
+        id: event.eventId,
+        workspaceId: event.workspace.workspaceId,
+        projectId: event.project.projectId,
+        eventType: event.eventType,
+        aggregateType: event.aggregateType,
+        aggregateId: event.aggregateId,
+        correlationId: event.correlationId,
+        causationId: event.causationId ?? null,
+        schemaVersion: event.schemaVersion,
+        payload: event.payload,
+        occurredAt: new Date(event.occurredAt),
+      });
+    },
+
+    enqueueOutboxMessage: async (message: OutboxEnvelope): Promise<void> => {
+      await transaction.insert(outboxMessages).values({
+        id: message.messageId,
+        workspaceId: message.event.workspace.workspaceId,
+        eventId: message.event.eventId,
+        envelope: message,
+        status: "pending",
+        attempts: 0,
+        availableAt: new Date(message.enqueuedAt),
+      });
+    },
+
     insertWorkspace: async (input: WorkspaceInsert): Promise<WorkspaceRecord> =>
       translateUniqueViolation(async () =>
         first(
