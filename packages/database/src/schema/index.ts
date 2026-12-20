@@ -4,6 +4,7 @@ import {
   index,
   jsonb,
   pgSchema,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -151,10 +152,143 @@ export const projectRepositories = peiSchema.table(
   ],
 );
 
+
+
+export const projectEvents = peiSchema.table(
+  "project_events",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id").notNull(),
+    projectId: text("project_id").notNull(),
+    eventType: text("event_type").notNull(),
+    aggregateType: text("aggregate_type").notNull(),
+    aggregateId: text("aggregate_id").notNull(),
+    correlationId: text("correlation_id").notNull(),
+    causationId: text("causation_id"),
+    schemaVersion: text("schema_version").notNull(),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+    occurredAt: timestamp("occurred_at", {
+      withTimezone: true,
+      mode: "date",
+    }).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      name: "project_events_workspace_project_fk",
+      columns: [table.workspaceId, table.projectId],
+      foreignColumns: [projects.workspaceId, projects.id],
+    }).onDelete("restrict"),
+    uniqueIndex("project_events_workspace_id_id_uq").on(
+      table.workspaceId,
+      table.id,
+    ),
+    index("project_events_workspace_project_occurred_idx").on(
+      table.workspaceId,
+      table.projectId,
+      table.occurredAt,
+    ),
+    index("project_events_correlation_idx").on(table.correlationId),
+    check(
+      "project_events_event_type_check",
+      sql`${table.eventType} in ('project.created', 'project.updated', 'project.repository_linked')`,
+    ),
+  ],
+);
+
+export const outboxMessages = peiSchema.table(
+  "outbox_messages",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id").notNull(),
+    eventId: text("event_id").notNull(),
+    envelope: jsonb("envelope")
+      .$type<import("@pei/contracts").OutboxEnvelope>()
+      .notNull(),
+    status: text("status")
+      .$type<"pending" | "processing" | "published" | "dead">()
+      .default("pending")
+      .notNull(),
+    attempts: integer("attempts").default(0).notNull(),
+    availableAt: timestamp("available_at", {
+      withTimezone: true,
+      mode: "date",
+    }).notNull(),
+    lockedAt: timestamp("locked_at", { withTimezone: true, mode: "date" }),
+    leaseExpiresAt: timestamp("lease_expires_at", {
+      withTimezone: true,
+      mode: "date",
+    }),
+    claimToken: text("claim_token"),
+    lastError: text("last_error"),
+    publishedAt: timestamp("published_at", {
+      withTimezone: true,
+      mode: "date",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    foreignKey({
+      name: "outbox_messages_workspace_event_fk",
+      columns: [table.workspaceId, table.eventId],
+      foreignColumns: [projectEvents.workspaceId, projectEvents.id],
+    }).onDelete("cascade"),
+    uniqueIndex("outbox_messages_event_uq").on(table.eventId),
+    index("outbox_messages_pending_idx").on(
+      table.status,
+      table.availableAt,
+      table.createdAt,
+    ),
+    index("outbox_messages_workspace_status_idx").on(
+      table.workspaceId,
+      table.status,
+      table.createdAt,
+    ),
+    check(
+      "outbox_messages_status_check",
+      sql`${table.status} in ('pending', 'processing', 'published', 'dead')`,
+    ),
+    check(
+      "outbox_messages_attempts_check",
+      sql`${table.attempts} >= 0`,
+    ),
+  ],
+);
+
+export const processedMessages = peiSchema.table(
+  "processed_messages",
+  {
+    consumerName: text("consumer_name").notNull(),
+    messageId: text("message_id")
+      .notNull()
+      .references(() => outboxMessages.id, { onDelete: "cascade" }),
+    processedAt: timestamp("processed_at", {
+      withTimezone: true,
+      mode: "date",
+    })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({
+      name: "processed_messages_consumer_message_pk",
+      columns: [table.consumerName, table.messageId],
+    }),
+    index("processed_messages_message_idx").on(table.messageId),
+  ],
+);
+
 export const schema = {
   platformMetadata,
   workspaces,
   workspaceMemberships,
   projects,
   projectRepositories,
+  projectEvents,
+  outboxMessages,
+  processedMessages,
 };
