@@ -175,7 +175,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     };
 
     if (statusCode >= 500) {
-      request.log.error({ err: error }, "API request failed");
+      request.log.error({ errorName: error.name, statusCode }, "API request failed");
     }
 
     reply.code(statusCode).send(payload);
