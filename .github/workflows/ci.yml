@@ -42,14 +42,6 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --fund=false
 
-      - name: Print formatter output for contract sources
-        run: |
-          for file in packages/contracts/src/index.ts packages/contracts/test/contracts.test.mjs packages/contracts/tsconfig.json; do
-            echo "::group::$file"
-            ./node_modules/.bin/prettier "$file"
-            echo "::endgroup::"
-          done
-
       - name: Check formatting
         run: npm run format:check
 
