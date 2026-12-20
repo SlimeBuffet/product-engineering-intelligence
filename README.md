@@ -69,8 +69,10 @@ The baseline checks run with:
     npm ci
     npm run check
 
-The repository pins Node.js 26.15.1 and npm 11.21.3. The initial shared contract package is packages/contracts.
+The repository pins Node.js 26.15.1 and npm 11.21.3. The shared contract package is `packages/contracts`.
+
+The Fastify API runs with `npm run dev:api` and exposes `GET /health/live`, `GET /health/ready`, and `GET /openapi.json`. It currently contains operational endpoints only; no product workflow endpoints or database integration have been introduced.
 
 ## Status
 
-Repository standards, architectural decisions, dependency-boundary checks, the TypeScript workspace, and the initial versioned contracts are tracked in implementation PRs. CI is configured to run formatting, architecture, type, test, and build checks. API, database, authentication, and user-facing application behavior are not yet implemented.
+Repository standards, architectural decisions, dependency-boundary checks, the TypeScript workspace, versioned runtime contracts, and the initial Fastify API skeleton are implemented. CI runs a clean install followed by formatting, architecture, TypeScript, unit-test, and build checks. Product endpoints, database persistence, authentication, conversational UI, agent integrations, and orchestration are not yet implemented.
