@@ -1,9 +1,6 @@
 import { createDatabase, closeDatabase, loadDatabaseConfig } from "./index.js";
 import { pathToFileURL } from "node:url";
-import {
-  getMigrationStatus,
-  migrateDatabase,
-} from "./migrations.js";
+import { getMigrationStatus, migrateDatabase } from "./migrations.js";
 
 async function main(): Promise<void> {
   const command = process.argv[2];
