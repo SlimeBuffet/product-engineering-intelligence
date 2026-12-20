@@ -42,15 +42,6 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --fund=false
 
-      - name: Diagnose formatter diff
-        run: |
-          for file in packages/contracts/src/index.ts packages/contracts/test/contracts.test.mjs packages/contracts/tsconfig.json; do
-            ./node_modules/.bin/prettier "$file" > /tmp/pei-formatted
-            echo "FILE: $file"
-            sha256sum "$file" /tmp/pei-formatted
-            diff -u "$file" /tmp/pei-formatted || true
-          done
-
       - name: Check formatting
         run: npm run format:check
 
