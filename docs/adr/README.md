@@ -21,6 +21,7 @@ ADRs record decisions that affect system structure, technology, contracts, or op
 | [0006](ADR-0006-workspace-project-identity.md)       | Tenant boundary, membership roles, and project scoping | Accepted for the initial identity model         |
 | [0007](ADR-0007-observability-baseline.md)           | API logs, metrics, request correlation, and tracing    | Accepted for the initial API baseline           |
 
+| [0008](ADR-0008-authentication-and-authorization.md) | Replaceable OIDC JWT resource-server adapter           | Proposed pending CI and security review         |
 ## Required ADR sections
 
 Each ADR must include context, decision, alternatives, consequences, status, and evidence. A decision that depends on an unrun benchmark, integration test, security review, or operational exercise must remain Proposed until that evidence is recorded.
@@ -28,16 +29,5 @@ Each ADR must include context, decision, alternatives, consequences, status, and
 ## ADR template and required structure
 
 Create new decisions from [ADR-TEMPLATE.md](ADR-TEMPLATE.md). Keep one decision per ADR and record the current status, date, owners, scope, context, decision, alternatives considered, consequences, and evidence or validation.
-
-CI checks these required sections and validates internal Markdown links. Update the index whenever an ADR is added, superseded, or deprecated.
-| [0008](ADR-0008-authentication-and-authorization.md) | Replaceable OIDC JWT resource-server adapter           | Proposed pending CI and security review         |
-
-## Required ADR sections
-
-Each ADR must include context, decision, alternatives, consequences, status, and evidence. A decision that depends on an unrun benchmark, integration test, security review, or operational exercise must remain Proposed until the evidence is recorded.
-
-## ADR template and required structure
-
-Create new decisions from [ADR-TEMPLATE.md](ADR-TEMPLATE.md). Keep one decision per ADR and record the current status, date, owners, scope, context, decision, alternatives, consequences, and evidence or validation.
 
 CI checks these required sections and validates internal Markdown links. Update the index whenever an ADR is added, superseded, or deprecated.
