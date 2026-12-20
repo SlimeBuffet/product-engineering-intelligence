@@ -6,6 +6,7 @@ import { InMemorySpanExporter } from "@opentelemetry/sdk-trace";
 import { buildApp } from "../dist/app.js";
 import {
   createStructuredLoggerOptions,
+  getActiveTraceContext,
   loadObservabilityConfig,
   startObservability,
 } from "@pei/observability";
@@ -96,11 +97,11 @@ test("traceparent is propagated into Fastify spans and the response header", asy
     loadObservabilityConfig({ OTEL_ENABLED: "true" }),
     { traceExporter: exporter },
   );
-  const app = buildApp({
-    environment: "test",
-    fastifyOtelPlugin: runtime.fastifyPlugin,
-  });
-  app.get("/__test/trace/:recordId", async () => ({ ok: true }));
+  const app = buildApp({ environment: "test" });
+  app.get("/__test/trace/:recordId", async () => ({
+    ok: true,
+    activeTraceId: getActiveTraceContext()?.traceId,
+  }));
   t.after(async () => {
     await app.close();
     await runtime.shutdown();
@@ -118,6 +119,7 @@ test("traceparent is propagated into Fastify spans and the response header", asy
   assert.equal(response.statusCode, 200);
   assert.equal(response.headers["x-trace-id"], traceId);
   assert.ok(response.headers["x-request-id"]);
+  assert.equal(response.json().activeTraceId, traceId);
 
   await runtime.shutdown();
   const spans = exporter.getFinishedSpans();
