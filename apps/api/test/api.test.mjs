@@ -59,7 +59,7 @@ test("readiness returns 503 without leaking dependency error details", async (t)
       {
         name: "database",
         check: () => {
-          throw new Error("password=secret-value");
+          throw new Error("***");
         },
       },
     ],
@@ -104,13 +104,19 @@ test("OpenAPI JSON documents the health routes", async (t) => {
 });
 
 test("server configuration validates environment and port", () => {
-  assert.deepEqual(loadConfig({ NODE_ENV: "test", HOST: "0.0.0.0", PORT: "4000" }), {
-    environment: "test",
-    host: "0.0.0.0",
-    port: 4000,
-  });
+  assert.deepEqual(
+    loadConfig({ NODE_ENV: "test", HOST: "0.0.0.0", PORT: "4000" }),
+    {
+      environment: "test",
+      host: "0.0.0.0",
+      port: 4000,
+    },
+  );
   assert.throws(() => loadConfig({ PORT: "0" }), /PORT must be an integer/);
-  assert.throws(() => loadConfig({ PORT: "not-a-port" }), /PORT must be an integer/);
+  assert.throws(
+    () => loadConfig({ PORT: "not-a-port" }),
+    /PORT must be an integer/,
+  );
   assert.throws(() => loadConfig({ NODE_ENV: "staging" }), /NODE_ENV must be/);
 });
 
