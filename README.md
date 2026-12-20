@@ -71,8 +71,8 @@ The baseline checks run with:
 
 The repository pins Node.js 26.15.1 and npm 11.21.3. The shared contract package is `packages/contracts`.
 
-The Fastify API runs with `npm run dev:api` and exposes `GET /health/live`, `GET /health/ready`, and `GET /openapi.json`. It currently contains operational endpoints only; no product workflow endpoints or database integration have been introduced.
+The Fastify API runs with `npm run dev:api` and exposes `GET /health/live`, `GET /health/ready`, and `GET /openapi.json`. PostgreSQL persistence is implemented behind `packages/database`; start local PostgreSQL with `docker compose up -d db`, then run `npm run db:migrate` and `npm run db:status`.
 
 ## Status
 
-Repository standards, architectural decisions, dependency-boundary checks, the TypeScript workspace, versioned runtime contracts, and the initial Fastify API skeleton are implemented. CI runs a clean install followed by formatting, architecture, TypeScript, unit-test, and build checks. Product endpoints, database persistence, authentication, conversational UI, agent integrations, and orchestration are not yet implemented.
+Repository standards, architectural decisions, dependency-boundary checks, the TypeScript workspace, versioned runtime contracts, Fastify API skeleton, and PostgreSQL/Drizzle persistence foundation are implemented. CI runs clean installs, formatting, architecture, TypeScript, unit and PostgreSQL integration tests, migration checks, and builds. Product endpoints, authentication, conversational UI, CPM domain tables, agent integrations, and orchestration remain future work.

@@ -17,7 +17,24 @@ jobs:
   quality:
     name: Quality gates
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgresql://pei:pei-test-only@127.0.0.1:5432/pei
+      TEST_DATABASE_ADMIN_URL: postgresql://pei:pei-test-only@127.0.0.1:5432/postgres
+    services:
+      postgres:
+        image: postgres:18.7
+        env:
+          POSTGRES_USER: pei
+          POSTGRES_PASSWORD: pei-test-only
+          POSTGRES_DB: pei
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pei -d pei"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
 
     steps:
       - name: Checkout
@@ -51,8 +68,20 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Check migration journal
+        run: npm run db:check
+
+      - name: Apply migrations to the CI database
+        run: npm run db:migrate
+
+      - name: Inspect migration status
+        run: npm run db:status
+
       - name: Unit tests
         run: npm test
+
+      - name: PostgreSQL integration tests
+        run: npm run test:integration
 
       - name: Build packages
         run: npm run build

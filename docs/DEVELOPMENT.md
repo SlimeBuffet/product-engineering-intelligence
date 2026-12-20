@@ -19,10 +19,13 @@ Node.js 26.15.1 is pinned in .nvmrc. The matching npm version is declared in pac
 1. Install Node.js 26.15.1.
 2. Verify Node and npm versions.
 3. From the repository root, run npm ci.
-4. Run npm run check.
-5. To run the API locally, copy apps/api/.env.example to apps/api/.env and run npm run dev:api.
+4. Copy .env.example to .env and change the local-only PostgreSQL password.
+5. Start PostgreSQL with docker compose up -d db.
+6. Run npm run db:migrate, then npm run db:status.
+7. Run npm run check.
+8. To run the API locally, copy apps/api/.env.example to apps/api/.env and run npm run dev:api.
 
-No AI provider key, database, paid service, or production credential is required for the baseline checks. The API has no mandatory external dependency in this phase.
+The unit checks require no external service. PostgreSQL integration tests require the local database service and TEST_DATABASE_ADMIN_URL.
 
 ## Common commands
 
@@ -33,7 +36,12 @@ No AI provider key, database, paid service, or production credential is required
 | npm run lint | Enforce workspace dependency boundaries |
 | npm run typecheck | Run strict TypeScript checks |
 | npm test | Build workspaces and run contract plus API tests |
-| npm run build | Compile contracts and API workspaces |
+| npm run build | Compile contracts, database and API workspaces |
+| npm run db:generate | Generate versioned SQL migrations from the Drizzle schema |
+| npm run db:check | Check migration journal consistency |
+| npm run db:migrate | Apply pending migrations to DATABASE_URL |
+| npm run db:status | Print applied, pending and drifted migrations |
+| npm run test:integration | Run PostgreSQL tests using disposable databases |
 | npm run dev:api | Build and run the API in watch mode |
 | npm run check | Run the complete local quality sequence |
 
@@ -42,6 +50,7 @@ No AI provider key, database, paid service, or production credential is required
 - apps/* contains deployable application entry points.
 - packages/* contains reusable capabilities with explicit module boundaries.
 - packages/contracts is the shared versioned runtime-contract package.
+- packages/database is the PostgreSQL/Drizzle persistence boundary.
 - apps/api is the Fastify transport boundary; it must depend on domain packages only through public workspace entry points.
 
 A workspace package must expose only its intended public entry point. Do not import another package's private source through relative paths. The architecture guard is executed by npm run lint.
@@ -67,3 +76,19 @@ A workspace package must expose only its intended public entry point. Do not imp
 - Pino structured logs redact authorization, cookie, API-key, password, access-token, refresh-token, and secret paths.
 - OpenAPI is available at /openapi.json.
 - SIGINT and SIGTERM trigger Fastify's graceful close sequence.
+
+ 
+## PostgreSQL and migrations
+
+The local Compose service uses the PostgreSQL 18.7 official image. The package pins stable Drizzle ORM 0.45.4, Drizzle Kit 0.31.11, and node-postgres 8.23.1.
+
+- Keep DATABASE_URL and TEST_DATABASE_ADMIN_URL in the ignored root .env file only.
+- The Drizzle schema source is packages/database/src/schema.
+- Generated SQL, journal and snapshots live under packages/database/drizzle and must be committed with schema changes.
+- Use npm run db:generate followed by npm run db:check when changing schema.
+- Apply changes with npm run db:migrate; do not use drizzle-kit push for shared or production databases.
+- npm run db:status reports pending migrations and detects modified applied migrations.
+- Integration tests create uniquely named pei_test_* databases using TEST_DATABASE_ADMIN_URL, then terminate and drop only those generated databases.
+- The test harness never drops DATABASE_URL's database.
+
+The first migration creates only the pei schema and platform_metadata table. Workspace, project, conversation, requirement and task tables will be introduced with their owning domain tasks.
