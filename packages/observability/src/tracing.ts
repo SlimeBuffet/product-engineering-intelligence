@@ -6,7 +6,7 @@ import {
   trace,
 } from "@opentelemetry/api";
 import { HttpInstrumentation } from "@opentelemetry/instrumentation-http";
-import { BatchSpanProcessor } from "@opentelemetry/sdk-trace";
+import { SimpleSpanProcessor } from "@opentelemetry/sdk-trace";
 import { NodeSDK } from "@opentelemetry/sdk-node";
 import type { Sampler, SpanExporter } from "@opentelemetry/sdk-trace";
 
@@ -99,7 +99,7 @@ export async function startObservability(
   const sdk = new NodeSDK({
     serviceName: config.serviceName,
     ...(options.sampler ? { sampler: options.sampler } : {}),
-    spanProcessors: [new BatchSpanProcessor({ exporter })],
+    spanProcessors: [new SimpleSpanProcessor({ exporter })],
     instrumentations: [
       new HttpInstrumentation({
         // The Fastify request hook creates the server span with a sanitized
