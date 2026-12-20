@@ -14,7 +14,8 @@
     "@fastify/type-provider-typebox": "6.3.0",
     "@pei/contracts": "0.1.0",
     "fastify": "5.12.10",
-    "typebox": "1.4.9"
+    "typebox": "1.4.9",
+    "@pei/domain": "0.1.0"
   },
   "devDependencies": {
     "@types/node": "26.6.12"
