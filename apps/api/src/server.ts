@@ -58,8 +58,8 @@ export async function startServer(): Promise<void> {
   let removeShutdownHandlers: (() => void) | undefined;
 
   try {
-    // Initialize OpenTelemetry before importing Fastify so auto-instrumentation
-    // can patch the framework before it is loaded.
+    // Initialize OpenTelemetry HTTP client instrumentation before loading
+    // the API application and its framework modules.
     const { buildApp } = await import("./app.js");
     database = createDatabase();
     const workspaceProjectService = new WorkspaceProjectService(
