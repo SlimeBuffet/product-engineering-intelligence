@@ -128,10 +128,7 @@ export class WorkspaceProjectError extends Error {
   readonly code: WorkspaceErrorCode;
   readonly statusCode: number;
 
-  constructor(
-    code: WorkspaceErrorCode,
-    message: string,
-  ) {
+  constructor(code: WorkspaceErrorCode, message: string) {
     super(message);
     this.name = "WorkspaceProjectError";
     this.code = code;
@@ -140,7 +137,11 @@ export class WorkspaceProjectError extends Error {
   }
 }
 
-function requireNonBlank(value: string, field: string, maxLength: number): string {
+function requireNonBlank(
+  value: string,
+  field: string,
+  maxLength: number,
+): string {
   const normalized = value.trim();
   if (!normalized || normalized.length > maxLength) {
     throw new WorkspaceProjectError(
@@ -168,7 +169,10 @@ function requireSlug(value: string): string {
 function requireActorId(actorId: string): string {
   const normalized = actorId.trim();
   if (!normalized || normalized.length > 128) {
-    throw new WorkspaceProjectError("FORBIDDEN", "An authenticated actor is required.");
+    throw new WorkspaceProjectError(
+      "FORBIDDEN",
+      "An authenticated actor is required.",
+    );
   }
   return normalized;
 }
@@ -182,7 +186,10 @@ function requireGitHubRepositoryUrl(value: string): string {
   try {
     url = new URL(value);
   } catch {
-    throw new WorkspaceProjectError("CONFLICT", "Repository URL must be valid.");
+    throw new WorkspaceProjectError(
+      "CONFLICT",
+      "Repository URL must be valid.",
+    );
   }
 
   if (
@@ -210,7 +217,10 @@ function requireGitHubRepositoryUrl(value: string): string {
   const owner = segments[0];
   const repository = segments[1]?.replace(/\.git$/i, "");
   if (!owner || !repository) {
-    throw new WorkspaceProjectError("CONFLICT", "GitHub repository URL is incomplete.");
+    throw new WorkspaceProjectError(
+      "CONFLICT",
+      "GitHub repository URL is incomplete.",
+    );
   }
 
   return `https://github.com/${owner}/${repository}`;
@@ -231,8 +241,7 @@ export class WorkspaceProjectService {
   ) {
     this.now = options.now ?? (() => new Date());
     this.createId =
-      options.createId ??
-      ((prefix) => `${prefix}_${randomUUID()}`);
+      options.createId ?? ((prefix) => `${prefix}_${randomUUID()}`);
   }
 
   async createWorkspace(
@@ -293,7 +302,10 @@ export class WorkspaceProjectService {
     const slug = requireSlug(input.slug);
     const description = input.description?.trim() || null;
     if (description && description.length > 2000) {
-      throw new WorkspaceProjectError("CONFLICT", "Project description is too long.");
+      throw new WorkspaceProjectError(
+        "CONFLICT",
+        "Project description is too long.",
+      );
     }
     const now = this.now();
 
@@ -346,7 +358,11 @@ export class WorkspaceProjectService {
     actorId: string,
     workspaceId: string,
     projectId: string,
-    input: { name?: string; description?: string; status?: "active" | "archived" },
+    input: {
+      name?: string;
+      description?: string;
+      status?: "active" | "archived";
+    },
   ): Promise<ProjectRecord> {
     const actor = requireActorId(actorId);
     const changes: ProjectUpdate = { updatedAt: this.now() };
@@ -357,19 +373,33 @@ export class WorkspaceProjectService {
     if (input.description !== undefined) {
       const description = input.description.trim();
       if (description.length > 2000) {
-        throw new WorkspaceProjectError("CONFLICT", "Project description is too long.");
+        throw new WorkspaceProjectError(
+          "CONFLICT",
+          "Project description is too long.",
+        );
       }
       changes.description = description || null;
     }
     if (input.status !== undefined) changes.status = input.status;
     if (Object.keys(input).length === 0) {
-      throw new WorkspaceProjectError("CONFLICT", "At least one project field is required.");
+      throw new WorkspaceProjectError(
+        "CONFLICT",
+        "At least one project field is required.",
+      );
     }
 
     return this.store.transaction(async (transaction) => {
-      const membership = await this.requireMembership(transaction, workspaceId, actor);
+      const membership = await this.requireMembership(
+        transaction,
+        workspaceId,
+        actor,
+      );
       this.requireManager(membership.role);
-      const project = await transaction.updateProject(workspaceId, projectId, changes);
+      const project = await transaction.updateProject(
+        workspaceId,
+        projectId,
+        changes,
+      );
       if (!project) this.notFound();
       return project;
     });
@@ -390,7 +420,11 @@ export class WorkspaceProjectService {
     const now = this.now();
 
     return this.store.transaction(async (transaction) => {
-      const membership = await this.requireMembership(transaction, workspaceId, actor);
+      const membership = await this.requireMembership(
+        transaction,
+        workspaceId,
+        actor,
+      );
       this.requireManager(membership.role);
       const project = await transaction.findProject(workspaceId, projectId);
       if (!project) this.notFound();
@@ -442,6 +476,9 @@ export class WorkspaceProjectService {
   }
 
   private notFound(): never {
-    throw new WorkspaceProjectError("NOT_FOUND", "Workspace or project was not found.");
+    throw new WorkspaceProjectError(
+      "NOT_FOUND",
+      "Workspace or project was not found.",
+    );
   }
 }
