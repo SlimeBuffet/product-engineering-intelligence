@@ -226,7 +226,7 @@ export async function checkAdrStandards(root, files) {
       } else {
         seenNumbers.set(adrId, file);
       }
-      const headingMatch = source.match(/^#\s+(ADR-\d{4})\\b/im);
+      const headingMatch = source.match(/^#\s+(ADR-\d{4})\b/im);
       if (!headingMatch || headingMatch[1].toUpperCase() !== adrId) {
         findings.push(
           file + ": ADR heading must use the filename identifier " + adrId,
