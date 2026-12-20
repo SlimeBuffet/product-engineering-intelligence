@@ -33,6 +33,47 @@ This document is the planning source for the initial Epic and Task set. GitHub I
 | EPIC-14 | Model Provider, Cost & Observability Intelligence | 0–11 |
 | EPIC-15 | Web Workspace & Developer Experience | 0–6 |
 
+## GitHub Epic issue index
+
+| Epic | GitHub Issue |
+|---|---|
+| EPIC-00 | [#1](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/1) |
+| EPIC-01 | [#2](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/2) |
+| EPIC-02 | [#3](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/3) |
+| EPIC-03 | [#4](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/4) |
+| EPIC-04 | [#5](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/5) |
+| EPIC-05 | [#6](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/6) |
+| EPIC-06 | [#7](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/7) |
+| EPIC-07 | [#8](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/8) |
+| EPIC-08 | [#9](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/9) |
+| EPIC-09 | [#10](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/10) |
+| EPIC-10 | [#11](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/11) |
+| EPIC-11 | [#12](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/12) |
+| EPIC-12 | [#13](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/13) |
+| EPIC-13 | [#14](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/14) |
+| EPIC-14 | [#15](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/15) |
+| EPIC-15 | [#16](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/16) |
+
+## Phase 0 GitHub task issue index
+
+| Task | GitHub Issue |
+|---|---|
+| BASE-001 | [#17](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/17) |
+| BASE-002 | [#18](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/18) |
+| BASE-003 | [#19](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/19) |
+| BASE-004 | [#20](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/20) |
+| BASE-005 | [#21](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/21) |
+| BASE-006 | [#22](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/22) |
+| BASE-007 | [#23](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/23) |
+| BASE-008 | [#24](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/24) |
+| BASE-009 | [#25](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/25) |
+| BASE-010 | [#26](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/26) |
+| BASE-011 | [#27](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/27) |
+| BASE-012 | [#28](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/28) |
+| BASE-013 | [#29](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/29) |
+| BASE-014 | [#30](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/30) |
+| BASE-015 | [#31](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/31) |
+
 ## Phase 0 — executable foundation tasks
 
 ### BASE-001 — Define repository engineering standards
