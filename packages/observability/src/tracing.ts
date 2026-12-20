@@ -1,5 +1,5 @@
 import { HttpInstrumentation } from "@opentelemetry/instrumentation-http";
-import FastifyOtelInstrumentation from "@fastify/otel";
+import { FastifyOtelInstrumentation } from "@fastify/otel";
 import { NodeSDK } from "@opentelemetry/sdk-node";
 import type { SpanExporter } from "@opentelemetry/sdk-trace";
 
@@ -32,7 +32,7 @@ export async function startObservability(
   const instrumentation = new FastifyOtelInstrumentation({
     registerOnInitialization: true,
     instrumentHooks: false,
-    ignorePaths: ({ url }) => url === "/metrics" || url.startsWith("/health/"),
+    ignorePaths: ({ url }: { url: string; method: string }) =>\n      url === "/metrics" || url.startsWith("/health/"),
   });
   const sdk = new NodeSDK({
     serviceName: config.serviceName,
