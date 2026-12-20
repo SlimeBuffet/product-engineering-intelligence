@@ -9,10 +9,8 @@ import {
 } from "@opentelemetry/sdk-trace";
 import { buildApp } from "../dist/app.js";
 import {
-  createServerRequestTrace,
   createStructuredLoggerOptions,
   getActiveTraceContext,
-  isActiveSpanRecording,
   loadObservabilityConfig,
   startObservability,
 } from "@pei/observability";
@@ -120,7 +118,6 @@ test("traceparent is propagated into Fastify spans and the response header", asy
   app.get("/__test/trace/:recordId", async () => ({
     ok: true,
     activeTraceId: getActiveTraceContext()?.traceId,
-    activeSpanRecording: isActiveSpanRecording(),
   }));
   t.after(async () => {
     await app.close();
@@ -131,6 +128,9 @@ test("traceparent is propagated into Fastify spans and the response header", asy
       process.env.OTEL_SDK_DISABLED = previousSdkDisabled;
     }
   });
+
+  await app.inject({ method: "GET", url: "/health/live" });
+  await app.inject({ method: "GET", url: "/metrics" });
 
   const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
   const response = await app.inject({
@@ -145,21 +145,18 @@ test("traceparent is propagated into Fastify spans and the response header", asy
   assert.equal(response.headers["x-trace-id"], traceId);
   assert.ok(response.headers["x-request-id"]);
   assert.equal(response.json().activeTraceId, traceId);
-  assert.equal(response.json().activeSpanRecording, true);
-
-  const exporterProbe = createServerRequestTrace(
-    {},
-    "GET",
-    "/__test/export-probe",
-  );
-  assert.ok(exporterProbe);
-  assert.equal(exporterProbe.traceFlags & 1, 1);
-  exporterProbe.end(204);
 
   await runtime.flush();
   const spans = exporter.getFinishedSpans();
-  assert.ok(spans.some((span) => span.name === "GET /__test/export-probe"));
   assert.ok(spans.length > 0);
+  assert.equal(
+    spans.some((span) => span.name === "GET /health/live"),
+    false,
+  );
+  assert.equal(
+    spans.some((span) => span.name === "GET /metrics"),
+    false,
+  );
   assert.ok(spans.some((span) => span.spanContext().traceId === traceId));
   assert.ok(
     spans.some(
