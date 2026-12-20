@@ -90,7 +90,9 @@ const RepositoryListResponseSchema = Type.Object(
   { additionalProperties: false },
 );
 
-function serializeWorkspace(workspace: Awaited<ReturnType<WorkspaceProjectService["createWorkspace"]>>) {
+function serializeWorkspace(
+  workspace: Awaited<ReturnType<WorkspaceProjectService["createWorkspace"]>>,
+) {
   return {
     schemaVersion: CONTRACT_VERSION,
     workspaceId: workspace.id,
@@ -102,7 +104,9 @@ function serializeWorkspace(workspace: Awaited<ReturnType<WorkspaceProjectServic
   };
 }
 
-function serializeProject(project: Awaited<ReturnType<WorkspaceProjectService["createProject"]>>) {
+function serializeProject(
+  project: Awaited<ReturnType<WorkspaceProjectService["createProject"]>>,
+) {
   return {
     schemaVersion: CONTRACT_VERSION,
     workspaceId: project.workspaceId,
@@ -127,7 +131,9 @@ function serializeRepository(
     provider: repository.provider,
     repositoryUrl: repository.repositoryUrl,
     ...(repository.externalId ? { externalId: repository.externalId } : {}),
-    ...(repository.defaultBranch ? { defaultBranch: repository.defaultBranch } : {}),
+    ...(repository.defaultBranch
+      ? { defaultBranch: repository.defaultBranch }
+      : {}),
     createdAt: repository.createdAt.toISOString(),
   };
 }
@@ -200,7 +206,10 @@ export function registerWorkspaceProjectRoutes(
     async (request, reply) => {
       const actor = await actorFor(request, reply);
       if (!actor) return;
-      const workspace = await options.service.createWorkspace(actor.actorId, request.body);
+      const workspace = await options.service.createWorkspace(
+        actor.actorId,
+        request.body,
+      );
       return reply.code(201).send({
         schemaVersion: CONTRACT_VERSION,
         workspace: serializeWorkspace(workspace),
