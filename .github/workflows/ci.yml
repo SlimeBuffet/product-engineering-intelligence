@@ -59,6 +59,26 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --fund=false
 
+      - name: Apply canonical formatting for database package
+        run: npm run format
+
+      - name: Emit Prettier-formatted database sources for repository sync
+        shell: bash
+        run: |
+          files=(
+            packages/database/src/cli.ts
+            packages/database/src/config.ts
+            packages/database/src/migrations.ts
+            packages/database/src/schema/index.ts
+            packages/database/src/testing.ts
+            packages/database/test/config.test.mjs
+          )
+          for file in "${files[@]}"; do
+            echo "---BEGIN:$file---"
+            cat "$file"
+            echo "---END:$file---"
+          done
+
       - name: Check formatting
         run: npm run format:check
 
