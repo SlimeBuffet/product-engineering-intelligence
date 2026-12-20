@@ -53,7 +53,7 @@ function parseTrustedUrl(
   }
 
   if (field === "AUTH_ISSUER" && url.search) {
-    throw new Error("sAUT_ISSUER must not contain query parameters.");
+    throw new Error("AUTH_ISSUER must not contain query parameters.");
   }
 
   return url;
