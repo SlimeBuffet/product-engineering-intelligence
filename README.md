@@ -1,0 +1,54 @@
+# Product Engineering Intelligence
+
+A conversational, specification-driven platform that turns human product intent into validated product artifacts and coordinated AI-assisted software delivery.
+
+## Vision
+
+Users describe what they want in ordinary language. The platform incrementally discovers intent, maintains a canonical product model, compiles PRD/UX/design/task artifacts, and coordinates external AI builders through bounded, verifiable workflows.
+
+This repository is the implementation home for the platform. It is not a fork or bundle of every referenced open-source project. It adopts compatible components selectively and keeps the product's canonical data model, integration contracts, policy boundaries, and orchestration semantics under this repository's control.
+
+## Core capabilities
+
+1. Conversational product discovery and requirements elicitation.
+2. Persistent project context, decisions, provenance, and version history.
+3. Canonical Product Model with traceability across requirements, design, tasks, tests, and releases.
+4. PRD, architecture, UX, design-system, and Google Stitch prompt compilation.
+5. Repository/codebase intelligence for existing projects.
+6. Dependency-aware task decomposition and technical task packages.
+7. Multi-agent gateway for OpenCode, Muse, Qoder, and compatible agents.
+8. Durable orchestration, isolated execution, evidence collection, and quality gates.
+9. Release/operations feedback and controlled continuous improvement.
+10. Security, governance, auditability, and cost controls.
+
+## Architecture principles
+
+- Conversation is the primary user interface; structured artifacts are maintained in the background.
+- The Canonical Product Model (CPM) is the source of truth. Markdown documents are projections, not independent authorities.
+- Every requirement and decision has identity, status, provenance, and revision history.
+- Every generated task traces to approved requirements and includes dependencies and acceptance criteria.
+- Agents are replaceable execution providers; no single model or coding agent is a platform dependency.
+- Orchestration is explicit and durable. A model response is not workflow state.
+- Build and verification responsibilities are separated. An agent must not self-certify consequential work.
+- High-impact and irreversible actions require policy checks and human approval.
+- Adopt open-source components only after source, license, security, maintenance, and compatibility review.
+
+## Initial implementation strategy
+
+Start as a modular TypeScript platform with a deterministic core and provider adapters. Introduce separate workers and durable orchestration as the workflows require them. Do not begin with a distributed microservice architecture.
+
+See:
+
+- [Master Architecture](docs/00-MASTER-ARCHITECTURE.md)
+- [Intelligence Catalog](docs/01-INTELLIGENCE-CATALOG.md)
+- [Canonical Data Model](docs/02-CANONICAL-DATA-MODEL.md)
+- [Agent Task Contract](docs/03-AGENT-TASK-CONTRACT.md)
+- [Repository Adoption Plan](docs/04-REPOSITORY-ADOPTION-PLAN.md)
+- [Implementation Roadmap](docs/05-IMPLEMENTATION-ROADMAP.md)
+- [Security and Governance](docs/06-SECURITY-GOVERNANCE.md)
+- [Quality Strategy](docs/07-QUALITY-STRATEGY.md)
+- [Implementation Backlog](backlog/IMPLEMENTATION-BACKLOG.md)
+
+## Status
+
+Architecture and planning baseline. No production implementation is claimed yet. GitHub Issues track approved implementation work; issue status is authoritative for task execution, while this repository's specifications govern expected behavior.
