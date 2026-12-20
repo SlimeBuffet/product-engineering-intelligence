@@ -12,13 +12,14 @@
     "packages/*"
   ],
   "scripts": {
-    "format": "prettier --write \"packages/contracts/**/*.{ts,mjs,json}\" \"*.json\" \".github/workflows/*.yml\"",
-    "format:check": "prettier --check \"packages/contracts/**/*.{ts,mjs,json}\" \"*.json\" \".github/workflows/*.yml\"",
+    "format": "prettier --write \"apps/api/**/*.{ts,mjs,json}\" \"packages/contracts/**/*.{ts,mjs,json}\" \"*.json\" \".github/workflows/*.yml\"",
+    "format:check": "prettier --check \"apps/api/**/*.{ts,mjs,json}\" \"packages/contracts/**/*.{ts,mjs,json}\" \"*.json\" \".github/workflows/*.yml\"",
     "lint": "node scripts/check-architecture.mjs",
-    "typecheck": "tsc -p packages/contracts/tsconfig.json --noEmit",
-    "test": "npm run build && node --test packages/contracts/test/*.test.mjs",
-    "build": "tsc -p packages/contracts/tsconfig.json",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build"
+    "typecheck": "npm run build --workspace=@pei/contracts && tsc -p apps/api/tsconfig.json --noEmit",
+    "test": "npm run build && node --test packages/contracts/test/*.test.mjs apps/api/test/*.test.mjs",
+    "build": "npm run build --workspace=@pei/contracts && npm run build --workspace=@pei/api",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
+    "dev:api": "npm run dev --workspace=@pei/api"
   },
   "devDependencies": {
     "prettier": "3.10.3",
