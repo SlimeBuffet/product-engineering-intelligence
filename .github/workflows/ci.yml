@@ -133,6 +133,22 @@ jobs:
             echo "---END-BASE64:${file}---"
           done
 
+      - name: Emit generated lockfile and migration artifacts as base64 for repository sync
+        shell: bash
+        run: |
+          files=(
+            package-lock.json
+            packages/database/drizzle/*.sql
+            packages/database/drizzle/meta/*.json
+          )
+          for file in "${files[@]}"; do
+            test -f "$file" || continue
+            echo "---BEGIN-BASE64:${file}---"
+            base64 -w0 "$file"
+            echo
+            echo "---END-BASE64:${file}---"
+          done
+
       - name: Check formatting
         run: npm run format:check
 
