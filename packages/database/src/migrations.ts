@@ -134,7 +134,9 @@ export async function getMigrationStatus(
     });
   }
 
-  const journalTimestamps = new Set(journal.entries.map((entry) => entry.when));
+  const journalTimestamps = new Set(
+    journal.entries.map((entry) => entry.when),
+  );
   const unknownAppliedCount = appliedRecords.filter(
     (record) => !journalTimestamps.has(Number(record.created_at)),
   ).length;
