@@ -6,7 +6,6 @@ import test from "node:test";
 import {
   AlwaysOnSampler,
   InMemorySpanExporter,
-  ParentBasedSampler,
 } from "@opentelemetry/sdk-trace";
 import { buildApp } from "../dist/app.js";
 import {
@@ -111,7 +110,7 @@ test("traceparent is propagated into Fastify spans and the response header", asy
     loadObservabilityConfig({ OTEL_ENABLED: "true" }),
     {
       traceExporter: exporter,
-      sampler: new ParentBasedSampler({ root: new AlwaysOnSampler() }),
+      sampler: new AlwaysOnSampler(),
     },
   );
   const app = buildApp({ environment: "test" });
