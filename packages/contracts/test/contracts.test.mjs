@@ -41,8 +41,14 @@ test("rejects unknown fields at the API boundary", () => {
 });
 
 test("rejects invalid pagination bounds and types", () => {
-  assert.throws(() => parseContract(PaginationQuerySchema, { limit: 0 }), ContractValidationError);
-  assert.throws(() => parseContract(PaginationQuerySchema, { limit: "25" }), ContractValidationError);
+  assert.throws(
+    () => parseContract(PaginationQuerySchema, { limit: 0 }),
+    ContractValidationError,
+  );
+  assert.throws(
+    () => parseContract(PaginationQuerySchema, { limit: "25" }),
+    ContractValidationError,
+  );
   assert.throws(
     () => parseContract(PaginationQuerySchema, { limit: 101 }),
     ContractValidationError,
@@ -51,7 +57,10 @@ test("rejects invalid pagination bounds and types", () => {
 
 test("rejects malformed and impossible UTC timestamps", () => {
   assert.equal(parseContract(UtcTimestampSchema, timestamp), timestamp);
-  assert.throws(() => parseContract(UtcTimestampSchema, "yesterday"), ContractValidationError);
+  assert.throws(
+    () => parseContract(UtcTimestampSchema, "yesterday"),
+    ContractValidationError,
+  );
   assert.throws(
     () => parseContract(UtcTimestampSchema, "2026-02-31T05:00:00.000Z"),
     ContractValidationError,
@@ -141,3 +150,4 @@ test("rejects an unrecognized agent execution status", () => {
     ContractValidationError,
   );
 });
+2026-12-20T06:13:18.4369130Z
