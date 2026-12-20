@@ -90,3 +90,7 @@ export {
 } from "./migrations.js";
 
 export { createWorkspaceProjectStore } from "./workspace-project-store.js";
+export {
+  createOutboxRelayStore,
+  processMessageOnce,
+} from "./outbox-store.js";
