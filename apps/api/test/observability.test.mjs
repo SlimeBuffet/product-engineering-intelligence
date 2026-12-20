@@ -96,6 +96,8 @@ test("structured logger redacts credentials and sensitive product content", asyn
 });
 
 test("traceparent is propagated into Fastify spans and the response header", async (t) => {
+  const previousSdkDisabled = process.env.OTEL_SDK_DISABLED;
+  process.env.OTEL_SDK_DISABLED = "false";
   const exporter = new InMemorySpanExporter();
   const runtime = await startObservability(
     loadObservabilityConfig({ OTEL_ENABLED: "true" }),
@@ -112,6 +114,11 @@ test("traceparent is propagated into Fastify spans and the response header", asy
   t.after(async () => {
     await app.close();
     await runtime.shutdown();
+    if (previousSdkDisabled === undefined) {
+      delete process.env.OTEL_SDK_DISABLED;
+    } else {
+      process.env.OTEL_SDK_DISABLED = previousSdkDisabled;
+    }
   });
 
   const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
