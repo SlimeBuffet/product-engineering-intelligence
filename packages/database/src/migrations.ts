@@ -10,10 +10,7 @@ import type { AppDatabase } from "./index.js";
 
 const packageDirectory = fileURLToPath(new URL("../", import.meta.url));
 
-export const DEFAULT_MIGRATIONS_FOLDER = path.join(
-  packageDirectory,
-  "drizzle",
-);
+export const DEFAULT_MIGRATIONS_FOLDER = path.join(packageDirectory, "drizzle");
 
 interface MigrationJournalEntry {
   idx: number;
@@ -134,9 +131,7 @@ export async function getMigrationStatus(
     });
   }
 
-  const journalTimestamps = new Set(
-    journal.entries.map((entry) => entry.when),
-  );
+  const journalTimestamps = new Set(journal.entries.map((entry) => entry.when));
   const unknownAppliedCount = appliedRecords.filter(
     (record) => !journalTimestamps.has(Number(record.created_at)),
   ).length;
@@ -157,8 +152,6 @@ export async function getMigrationStatus(
     driftedCount,
     unknownAppliedCount,
     isCurrent:
-      pendingCount === 0 &&
-      driftedCount === 0 &&
-      unknownAppliedCount === 0,
+      pendingCount === 0 && driftedCount === 0 && unknownAppliedCount === 0,
   };
 }
