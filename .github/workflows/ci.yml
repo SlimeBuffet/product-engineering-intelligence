@@ -17,7 +17,7 @@ jobs:
   quality:
     name: Quality gates
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       DATABASE_URL: postgresql://pei:pei-test-only@127.0.0.1:5432/pei
       TEST_DATABASE_ADMIN_URL: postgresql://pei:pei-test-only@127.0.0.1:5432/postgres
@@ -56,90 +56,9 @@ jobs:
           test "$(node --version)" = "v26.15.1"
           test "$(npm --version)" = "11.21.3"
 
-      - name: Resolve npm workspace lockfile
-        run: npm install --package-lock-only --ignore-scripts --no-audit --fund=false
-
-      - name: Export resolved npm lockfile
-        uses: actions/upload-artifact@v4
-        with:
-          name: workspace-identity-package-lock
-          path: package-lock.json
-          retention-days: 1
-
-      - name: Resolve npm workspace lockfile
-        run: npm install --package-lock-only --ignore-scripts --no-audit --fund=false
-
-      - name: Export npm workspace lockfile
-        uses: actions/upload-artifact@v4
-        with:
-          name: base-008-package-lock
-          path: package-lock.json
-          retention-days: 1
-
       - name: Install dependencies
         run: npm ci --no-audit --fund=false
 
-      - name: Generate Drizzle workspace migration
-        run: npm run db:generate
-
-      - name: Apply canonical formatting in CI workspace
-        run: npm run format
-
-      - name: Export CI-generated migration and formatted identity sources
-        shell: bash
-        run: |
-          files=(
-            package-lock.json
-            packages/database/drizzle/0001_workspace_identity.sql
-            packages/database/drizzle/meta/_journal.json
-            packages/database/drizzle/meta/0002_snapshot.json
-            packages/contracts/src/index.ts
-            packages/contracts/test/contracts.test.mjs
-            packages/database/src/index.ts
-            packages/database/src/schema/index.ts
-            packages/database/src/workspace-project-store.ts
-            packages/database/test/workspace-project.integration.test.mjs
-            packages/domain/src/index.ts
-            packages/domain/src/workspace-project.ts
-            packages/domain/test/workspace-project.test.mjs
-            apps/api/src/app.ts
-            apps/api/src/server.ts
-            apps/api/src/workspace-routes.ts
-            apps/api/test/workspace-routes.test.mjs
-            package.json
-            apps/api/package.json
-            packages/database/package.json
-          )
-          for file in "${files[@]}"; do
-            if [ -f "$file" ]; then
-              echo "---BEGIN:$file---"
-              cat "$file"
-              echo "---END:$file---"
-            fi
-          done
-
-      - name: Generate workspace identity migration
-        run: npm run db:generate
-
-      - name: Apply canonical source formatting for sync
-        run: npm run format
-
-      - name: Export generated migrations and formatted workspace files
-        shell: bash
-        run: |
-          files=(package-lock.json)
-          while IFS= read -r file; do
-            files+=("$file")
-          done < <(find packages/database/drizzle -type f -print | sort)
-          while IFS= read -r file; do
-            files+=("$file")
-          done < <(find packages/contracts/src packages/contracts/test packages/database/src packages/database/test packages/domain/src packages/domain/test apps/api/src apps/api/test -type f \( -name '*.ts' -o -name '*.mjs' \) -print | sort)
-          files+=(package.json apps/api/package.json packages/database/package.json packages/domain/package.json)
-          for file in "${files[@]}"; do
-            echo "---BEGIN:$file---"
-            cat "$file"
-            echo "---END:$file---"
-          done
       - name: Check formatting
         run: npm run format:check
 
