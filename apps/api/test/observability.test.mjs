@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { PassThrough } from "node:stream";
 import test from "node:test";
 
-import { InMemorySpanExporter } from "@opentelemetry/sdk-trace";
+import {
+  AlwaysOnSampler,
+  InMemorySpanExporter,
+  ParentBasedSampler,
+} from "@opentelemetry/sdk-trace";
 import { buildApp } from "../dist/app.js";
 import {
   createStructuredLoggerOptions,
@@ -95,7 +99,10 @@ test("traceparent is propagated into Fastify spans and the response header", asy
   const exporter = new InMemorySpanExporter();
   const runtime = await startObservability(
     loadObservabilityConfig({ OTEL_ENABLED: "true" }),
-    { traceExporter: exporter },
+    {
+      traceExporter: exporter,
+      sampler: new ParentBasedSampler({ root: new AlwaysOnSampler() }),
+    },
   );
   const app = buildApp({ environment: "test" });
   app.get("/__test/trace/:recordId", async () => ({
