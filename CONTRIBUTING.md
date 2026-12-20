@@ -25,15 +25,15 @@ Thanks for helping build Product Engineering Intelligence. This repository is de
 
 Create a branch from the current `main` branch. Use one of these prefixes:
 
-| Prefix | Use |
-|---|---|
-| `feat/` | New user-visible capability |
-| `fix/` | Bug fix |
-| `refactor/` | Behavior-preserving restructuring |
-| `docs/` | Documentation-only change |
-| `test/` | Test-only change |
-| `chore/` | Tooling, maintenance, or repository configuration |
-| `spike/` | Time-boxed technical validation |
+| Prefix      | Use                                               |
+| ----------- | ------------------------------------------------- |
+| `feat/`     | New user-visible capability                       |
+| `fix/`      | Bug fix                                           |
+| `refactor/` | Behavior-preserving restructuring                 |
+| `docs/`     | Documentation-only change                         |
+| `test/`     | Test-only change                                  |
+| `chore/`    | Tooling, maintenance, or repository configuration |
+| `spike/`    | Time-boxed technical validation                   |
 
 Use a short, lowercase, hyphenated description and include an issue number when useful, for example `feat/conv-001-message-storage` or `docs/17-engineering-standards`.
 

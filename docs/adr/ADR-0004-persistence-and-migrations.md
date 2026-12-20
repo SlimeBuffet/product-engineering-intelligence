@@ -28,6 +28,7 @@ Drizzle ORM 0.45.4 is the stable npm release; the 1.0 line is still marked relea
 The official Drizzle PostgreSQL guide supports both its newer built-in driver and node-postgres. This project uses node-postgres so pool lifecycle, dedicated admin connections for isolated tests, and native PostgreSQL client operations remain explicit.
 
 Sources:
+
 - https://orm.drizzle.team/docs/latest-releases
 - https://orm.drizzle.team/docs/get-started-postgresql
 - https://orm.drizzle.team/docs/drizzle-kit-migrate

@@ -23,7 +23,9 @@ async function writeJson(root, name, value) {
 
 test("accepts packages whose manifests match their workspace owner", async () => {
   await withFixture(async (root) => {
-    await writeJson(root, "package.json", { workspaces: ["apps/*", "packages/*"] });
+    await writeJson(root, "package.json", {
+      workspaces: ["apps/*", "packages/*"],
+    });
     await writeJson(root, "packages/contracts/package.json", {
       name: "@pei/contracts",
       version: "0.1.0",
@@ -43,7 +45,9 @@ test("accepts packages whose manifests match their workspace owner", async () =>
 
 test("rejects ownership, privacy, missing dependency, and export violations", async () => {
   await withFixture(async (root) => {
-    await writeJson(root, "package.json", { workspaces: ["apps/*", "packages/*"] });
+    await writeJson(root, "package.json", {
+      workspaces: ["apps/*", "packages/*"],
+    });
     await writeJson(root, "packages/contracts/package.json", {
       name: "@vendor/contracts",
       version: "latest",
@@ -57,9 +61,21 @@ test("rejects ownership, privacy, missing dependency, and export violations", as
       dependencies: { "@pei/missing": "0.1.0" },
     });
     const result = await checkPackageOwnership(root);
-    assert.ok(result.findings.some((finding) => finding.includes("expected package name")));
-    assert.ok(result.findings.some((finding) => finding.includes("must be private")));
-    assert.ok(result.findings.some((finding) => finding.includes("unowned package")));
-    assert.ok(result.findings.some((finding) => finding.includes("escapes package boundary")));
+    assert.ok(
+      result.findings.some((finding) =>
+        finding.includes("expected package name"),
+      ),
+    );
+    assert.ok(
+      result.findings.some((finding) => finding.includes("must be private")),
+    );
+    assert.ok(
+      result.findings.some((finding) => finding.includes("unowned package")),
+    );
+    assert.ok(
+      result.findings.some((finding) =>
+        finding.includes("escapes package boundary"),
+      ),
+    );
   });
 });

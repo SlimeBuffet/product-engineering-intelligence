@@ -35,14 +35,16 @@ test("extracts inline and reference links but ignores fenced examples", () => {
     "[ignored](missing.md)",
     "```",
   ].join("\n");
-  assert.deepEqual(extractMarkdownLinks(source).map((link) => link.target), [
-    "docs/guide.md",
-    "docs/api.md",
-  ]);
+  assert.deepEqual(
+    extractMarkdownLinks(source).map((link) => link.target),
+    ["docs/guide.md", "docs/api.md"],
+  );
 });
 
 test("generates heading anchors with duplicate suffixes", () => {
-  const anchors = headingAnchors("# Getting Started\n## API Contracts\n## API Contracts\n");
+  const anchors = headingAnchors(
+    "# Getting Started\n## API Contracts\n## API Contracts\n",
+  );
   assert.ok(anchors.has("getting-started"));
   assert.ok(anchors.has("api-contracts"));
   assert.ok(anchors.has("api-contracts-1"));
@@ -50,12 +52,16 @@ test("generates heading anchors with duplicate suffixes", () => {
 
 test("reports missing Markdown targets and fragments", async () => {
   await withFixture(async (root) => {
-    await write(root, "README.md", [
-      "[guide](docs/guide.md#usage)",
-      "[missing](docs/missing.md)",
-      "[bad anchor](docs/guide.md#absent)",
-      "[external](https://example.com)",
-    ].join("\n"));
+    await write(
+      root,
+      "README.md",
+      [
+        "[guide](docs/guide.md#usage)",
+        "[missing](docs/missing.md)",
+        "[bad anchor](docs/guide.md#absent)",
+        "[external](https://example.com)",
+      ].join("\n"),
+    );
     await write(root, "docs/guide.md", "# Guide\n\n## Usage\n");
     const result = await checkMarkdownLinks(root);
     assert.equal(result.findings.length, 2);
@@ -90,12 +96,24 @@ test("enforces ADR metadata and required sections", async () => {
     const good = await checkAdrStandards(root, ["docs/adr/ADR-0001-sample.md"]);
     assert.deepEqual(good.findings, []);
 
-    await write(root, "docs/adr/ADR-0002-incomplete.md", "# ADR-0002: Incomplete\n");
+    await write(
+      root,
+      "docs/adr/ADR-0002-incomplete.md",
+      "# ADR-0002: Incomplete\n",
+    );
     const bad = await checkAdrStandards(root, [
       "docs/adr/ADR-0001-sample.md",
       "docs/adr/ADR-0002-incomplete.md",
     ]);
-    assert.ok(bad.findings.some((finding) => finding.includes("missing ADR metadata: Status")));
-    assert.ok(bad.findings.some((finding) => finding.includes("missing ADR section: Context")));
+    assert.ok(
+      bad.findings.some((finding) =>
+        finding.includes("missing ADR metadata: Status"),
+      ),
+    );
+    assert.ok(
+      bad.findings.some((finding) =>
+        finding.includes("missing ADR section: Context"),
+      ),
+    );
   });
 });

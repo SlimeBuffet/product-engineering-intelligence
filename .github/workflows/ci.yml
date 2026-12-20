@@ -62,15 +62,6 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --fund=false
 
-      - name: Export Prettier formatting patch (temporary)
-        run: |
-          ./node_modules/.bin/prettier --write "CONTRIBUTING.md" "README.md" "docs/**/*.md" ".github/PULL_REQUEST_TEMPLATE.md" "scripts/check-docs*.mjs" "scripts/check-package-ownership*.mjs" "scripts/check-doc-impact*.mjs"
-          git diff --binary > /tmp/prettier.patch
-          echo "PRETTIER_PATCH_BASE64_START"
-          base64 -w0 /tmp/prettier.patch
-          echo
-          echo "PRETTIER_PATCH_BASE64_END"
-
       - name: Check Markdown links, ADR structure, and required documentation
         run: npm run check:docs
 
