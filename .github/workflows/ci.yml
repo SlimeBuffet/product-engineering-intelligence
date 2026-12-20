@@ -56,6 +56,17 @@ jobs:
           test "$(node --version)" = "v26.15.1"
           test "$(npm --version)" = "11.21.3"
 
+      - name: Resolve observability workspace dependencies
+        run: npm install --package-lock-only --ignore-scripts --no-audit --fund=false
+
+      - name: Export generated lockfile for branch sync
+        shell: bash
+        run: |
+          echo "---BEGIN-BASE64:package-lock.json---"
+          base64 -w0 package-lock.json
+          echo
+          echo "---END-BASE64:package-lock.json---"
+
       - name: Install dependencies
         run: npm ci --no-audit --fund=false
 
