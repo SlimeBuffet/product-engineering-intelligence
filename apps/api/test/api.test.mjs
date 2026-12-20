@@ -152,7 +152,7 @@ test("server configuration validates environment and port", () => {
 test("logger redaction covers credentials and secret-bearing request fields", () => {
   assert.ok(LOGGER_REDACT_PATHS.includes("req.headers.authorization"));
   assert.ok(LOGGER_REDACT_PATHS.includes("req.headers.cookie"));
-  assert.ok(LOGGER_REDACT_PATHS.includes("req.headers.x-api-key"));
+  assert.ok(LOGGER_REDACT_PATHS.includes("req.headers['x-api-key']"));
   assert.ok(LOGGER_REDACT_PATHS.includes("req.body.password"));
   assert.ok(LOGGER_REDACT_PATHS.includes("req.body.secret"));
 });
