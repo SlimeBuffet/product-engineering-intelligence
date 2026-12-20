@@ -33,9 +33,15 @@ async function main(): Promise<void> {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
   await main().catch((error: unknown) => {
-    const message = error instanceof Error ? error.message : "Unknown database command error.";
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Unknown database command error.";
     console.error(message);
     process.exitCode = 1;
   });
