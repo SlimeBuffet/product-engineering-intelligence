@@ -36,7 +36,10 @@ export const workspaces = peiSchema.table(
     id: text("id").primaryKey(),
     name: text("name").notNull(),
     slug: text("slug").notNull(),
-    status: text("status").$type<"active" | "suspended">().default("active").notNull(),
+    status: text("status")
+      .$type<"active" | "suspended">()
+      .default("active")
+      .notNull(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
       .defaultNow()
       .notNull(),
@@ -46,7 +49,10 @@ export const workspaces = peiSchema.table(
   },
   (table) => [
     uniqueIndex("workspaces_slug_uq").on(table.slug),
-    check("workspaces_status_check", sql`${table.status} in ('active', 'suspended')`),
+    check(
+      "workspaces_status_check",
+      sql`${table.status} in ('active', 'suspended')`,
+    ),
   ],
 );
 
@@ -86,7 +92,10 @@ export const projects = peiSchema.table(
     name: text("name").notNull(),
     slug: text("slug").notNull(),
     description: text("description"),
-    status: text("status").$type<"active" | "archived">().default("active").notNull(),
+    status: text("status")
+      .$type<"active" | "archived">()
+      .default("active")
+      .notNull(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
       .defaultNow()
       .notNull(),
@@ -98,7 +107,10 @@ export const projects = peiSchema.table(
     uniqueIndex("projects_workspace_slug_uq").on(table.workspaceId, table.slug),
     unique("projects_workspace_id_id_uq").on(table.workspaceId, table.id),
     index("projects_workspace_status_idx").on(table.workspaceId, table.status),
-    check("projects_status_check", sql`${table.status} in ('active', 'archived')`),
+    check(
+      "projects_status_check",
+      sql`${table.status} in ('active', 'archived')`,
+    ),
   ],
 );
 
@@ -132,7 +144,10 @@ export const projectRepositories = peiSchema.table(
       table.workspaceId,
       table.projectId,
     ),
-    check("project_repositories_provider_check", sql`${table.provider} = 'github'`),
+    check(
+      "project_repositories_provider_check",
+      sql`${table.provider} = 'github'`,
+    ),
   ],
 );
 
