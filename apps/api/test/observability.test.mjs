@@ -9,6 +9,7 @@ import {
 } from "@opentelemetry/sdk-trace";
 import { buildApp } from "../dist/app.js";
 import {
+  createServerRequestTrace,
   createStructuredLoggerOptions,
   getActiveTraceContext,
   isActiveSpanRecording,
@@ -138,8 +139,13 @@ test("traceparent is propagated into Fastify spans and the response header", asy
   assert.equal(response.json().activeTraceId, traceId);
   assert.equal(response.json().activeSpanRecording, true);
 
+  const exporterProbe = createServerRequestTrace({}, "GET", "/__test/export-probe");
+  assert.ok(exporterProbe);
+  exporterProbe.end(204);
+
   await runtime.shutdown();
   const spans = exporter.getFinishedSpans();
+  assert.ok(spans.some((span) => span.name === "GET /__test/export-probe"));
   assert.ok(spans.length > 0);
   assert.ok(spans.some((span) => span.spanContext().traceId === traceId));
   assert.ok(
