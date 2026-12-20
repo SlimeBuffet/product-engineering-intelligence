@@ -17,7 +17,24 @@ jobs:
   quality:
     name: Quality gates
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgresql://pei:pei-test-only@127.0.0.1:5432/pei
+      TEST_DATABASE_ADMIN_URL: postgresql://pei:pei-test-only@127.0.0.1:5432/postgres
+    services:
+      postgres:
+        image: postgres:18.7
+        env:
+          POSTGRES_USER: pei
+          POSTGRES_PASSWORD: pei-test-only
+          POSTGRES_DB: pei
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pei -d pei"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
 
     steps:
       - name: Checkout
@@ -39,8 +56,28 @@ jobs:
           test "$(node --version)" = "v26.15.1"
           test "$(npm --version)" = "11.21.3"
 
+      - name: Resolve dependencies for the new database workspace
+        run: npm install --package-lock-only --ignore-scripts --no-audit --fund=false
+
+      - name: Export resolved lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: database-workspace-lockfile
+          path: package-lock.json
+          retention-days: 1
+
       - name: Install dependencies
         run: npm ci --no-audit --fund=false
+
+      - name: Generate the initial Drizzle migration
+        run: npm run db:generate
+
+      - name: Export generated Drizzle migration files
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-database-migrations
+          path: packages/database/drizzle/
+          retention-days: 1
 
       - name: Check formatting
         run: npm run format:check
@@ -51,8 +88,20 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Check migration journal
+        run: npm run db:check
+
+      - name: Apply migrations to the CI database
+        run: npm run db:migrate
+
+      - name: Inspect migration status
+        run: npm run db:status
+
       - name: Unit tests
         run: npm test
+
+      - name: PostgreSQL integration tests
+        run: npm run test:integration
 
       - name: Build packages
         run: npm run build
