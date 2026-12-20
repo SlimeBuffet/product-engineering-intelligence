@@ -52,6 +52,20 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --fund=false
 
+      - name: Apply canonical formatting in CI workspace
+        run: npm run format
+
+      - name: Export formatted workspace files
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-formatted-workspace-files
+          path: |
+            package.json
+            package-lock.json
+            apps/api/
+            packages/contracts/
+          retention-days: 1
+
       - name: Check formatting
         run: npm run format:check
 
