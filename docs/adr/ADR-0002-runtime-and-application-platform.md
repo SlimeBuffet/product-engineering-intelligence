@@ -21,7 +21,7 @@ Exact package patch versions must be recorded in the lockfile when the applicati
 
 ## Initial pinned toolchain
 
-The repository bootstrap pins Node.js 26.15.1 LTS and npm 11.21.3. The initial development toolchain pins TypeScript 7.1.2, TypeBox 1.4.9, and Prettier 3.10.3. The web and API framework dependencies will be pinned when their respective application workspaces are introduced.
+The repository bootstrap pins Node.js 26.15.1 LTS and npm 11.21.3. The initial development toolchain pins TypeScript 7.1.2, TypeBox 1.4.9, and Prettier 3.10.3. TypeScript 7 uses platform-specific compiler packages; the lockfile explicitly includes Linux x64, Windows x64, and macOS x64/ARM64 binaries so clean installs work across supported developer and CI environments. The web and API framework dependencies will be pinned when their respective application workspaces are introduced.
 
 ## Alternatives considered
 
