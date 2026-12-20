@@ -24,6 +24,10 @@ export interface ObservabilityRuntime {
   shutdown(): Promise<void>;
 }
 
+export function isActiveSpanRecording(): boolean {
+  return trace.getSpan(context.active())?.isRecording() ?? false;
+}
+
 export interface ServerRequestTrace {
   traceId: string;
   spanId: string;
