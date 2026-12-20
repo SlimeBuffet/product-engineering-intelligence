@@ -134,7 +134,7 @@ test("rejects duplicate ADR numbers and mismatched headings", async () => {
         "## Alternatives considered",
         "## Consequences",
         "## Validation",
-      ].join("\\n");
+      ].join("\n");
     await write(root, "docs/adr/ADR-0008-first.md", adr("ADR-0008: First"));
     await write(root, "docs/adr/ADR-0008-second.md", adr("ADR-0008: Second"));
     await write(root, "docs/adr/ADR-0009-wrong-heading.md", adr("ADR-0010: Wrong"));
@@ -152,9 +152,9 @@ test("rejects duplicate ADR numbers and mismatched headings", async () => {
 
 test("requires every numbered ADR to appear in the ADR index", async () => {
   await withFixture(async (root) => {
-    await write(root, "docs/adr/README.md", "[ADR 0008](ADR-0008-sample.md)\\n");
-    await write(root, "docs/adr/ADR-0008-sample.md", "# ADR-0008: Sample\\n");
-    await write(root, "docs/adr/ADR-0009-missing.md", "# ADR-0009: Missing\\n");
+    await write(root, "docs/adr/README.md", "[ADR 0008](ADR-0008-sample.md)\n");
+    await write(root, "docs/adr/ADR-0008-sample.md", "# ADR-0008: Sample\n");
+    await write(root, "docs/adr/ADR-0009-missing.md", "# ADR-0009: Missing\n");
 
     const result = await checkAdrIndex(root, [
       "docs/adr/README.md",
