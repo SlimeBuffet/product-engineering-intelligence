@@ -20,13 +20,18 @@ test("liveness is independent of dependency readiness and returns a request ID",
   });
   t.after(() => app.close());
 
-  const response = await app.inject({ method: "GET", url: "/health/live" });
+  const response = await app.inject({
+    method: "GET",
+    url: "/health/live",
+    headers: { "x-request-id": "caller-supplied-id" },
+  });
   const body = response.json();
 
   assert.equal(response.statusCode, 200);
   assert.equal(body.status, "live");
   assert.equal(body.requestId, response.headers["x-request-id"]);
   assert.match(body.requestId, /^[0-9a-f-]{36}$/i);
+  assert.notEqual(body.requestId, "caller-supplied-id");
   assert.equal(typeof body.uptimeSeconds, "number");
 });
 
@@ -87,6 +92,24 @@ test("unknown routes return the versioned error envelope without stack traces", 
   assert.equal(body.error.code, "NOT_FOUND");
   assert.equal(body.error.requestId, response.headers["x-request-id"]);
   assert.equal("stack" in body, false);
+  assert.equal("stack" in body.error, false);
+});
+
+test("internal errors return a generic envelope without leaking messages or stacks", async (t) => {
+  const app = buildApp({ environment: "test" });
+  app.get("/__test/failure", async () => {
+    throw new Error("private-token=must-not-leak");
+  });
+  t.after(() => app.close());
+
+  const response = await app.inject({ method: "GET", url: "/__test/failure" });
+  const body = response.json();
+
+  assert.equal(response.statusCode, 500);
+  assert.equal(body.schemaVersion, "v1");
+  assert.equal(body.error.code, "INTERNAL_ERROR");
+  assert.equal(body.error.message, "An unexpected server error occurred.");
+  assert.equal(JSON.stringify(body).includes("private-token"), false);
   assert.equal("stack" in body.error, false);
 });
 
