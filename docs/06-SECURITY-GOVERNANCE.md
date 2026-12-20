@@ -18,7 +18,11 @@ Key threats:
 
 ## 2. Identity and authorization
 
-- Every request has authenticated actor and workspace context.
+- Every protected request has an authenticated actor derived from a verified credential and an explicit workspace context.
+- The API resource server accepts OIDC JWT access tokens in the Authorization Bearer header. It verifies signature, issuer, audience, expiry, issued-at/max-age, and an explicit asymmetric algorithm allowlist against a configured JWKS endpoint.
+- Never accept actor IDs, roles, workspace membership, or permissions from arbitrary headers, query parameters, request bodies, or prompt content.
+- Authentication adapters are replaceable. Identity-provider issuer/subject pairs map to opaque internal actor IDs; provider-specific claims are not used as workspace roles.
+- Cookie-backed browser sessions are not enabled by this initial API baseline. A future web-session adapter must define HttpOnly/Secure/SameSite, rotation, logout/revocation, CSRF, and origin policies before use.
 - Every database query is scoped to authorized workspace/project IDs.
 - Apply least privilege to users, agents, tools, and workers.
 - Define role and resource permissions; consider ABAC/ReBAC only where needed.
@@ -37,7 +41,11 @@ Key threats:
 
 ## 4. Secrets
 
-- Store provider and repository credentials in a secret manager or encrypted secret store.
+- Store OIDC client secrets, signing keys, provider and repository credentials in a secret manager or encrypted secret store.
+- Keep AUTH_ISSUER, AUTH_AUDIENCE, and AUTH_JWKS_URL in environment configuration; protect issuer/JWKS changes as security-sensitive configuration.
+- Require HTTPS for non-loopback issuer and JWKS endpoints. Permit HTTP only for loopback development/test endpoints.
+- Restrict accepted token signing algorithms explicitly; reject unsigned and symmetric tokens for the remote-JWKS resource-server profile.
+- Do not log Authorization headers, cookies, bearer tokens, raw JWT claims, or upstream identity-provider error bodies.
 - Never place secrets in model context, task markdown, source code, logs, traces, or artifacts.
 - Inject only the credential needed for the bounded operation.
 - Redact known secret patterns at ingestion and output.
