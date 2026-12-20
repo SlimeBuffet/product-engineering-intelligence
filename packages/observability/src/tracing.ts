@@ -1,10 +1,17 @@
+import {
+  context,
+  propagation,
+  SpanKind,
+  SpanStatusCode,
+  trace,
+} from "@opentelemetry/api";
 import { HttpInstrumentation } from "@opentelemetry/instrumentation-http";
-import { FastifyOtelInstrumentation } from "@fastify/otel";
 import { NodeSDK } from "@opentelemetry/sdk-node";
-import type { SpanExporter } from "@opentelemetry/sdk-trace";
-import type { FastifyPluginCallback } from "fastify";
+import type { SpanExporter, SpanContext } from "@opentelemetry/sdk-trace";
 
 import type { ObservabilityConfig } from "./config.js";
+
+const INVALID_TRACE_ID = "00000000000000000000000000000000";
 
 export interface StartObservabilityOptions {
   traceExporter?: SpanExporter;
@@ -12,8 +19,58 @@ export interface StartObservabilityOptions {
 
 export interface ObservabilityRuntime {
   enabled: boolean;
-  fastifyPlugin?: FastifyPluginCallback;
   shutdown(): Promise<void>;
+}
+
+export interface ServerRequestTrace {
+  traceId: string;
+  spanId: string;
+  run<T>(callback: () => T): T;
+  setAttribute(name: string, value: string): void;
+  end(statusCode: number): void;
+}
+
+export function createServerRequestTrace(
+  headers: Record<string, string | string[] | undefined>,
+  method: string,
+  route: string,
+): ServerRequestTrace | undefined {
+  const parentContext = propagation.extract(context.active(), headers);
+  const span = trace.getTracer("pei-api").startSpan(
+    `${method} ${route}`,
+    {
+      kind: SpanKind.SERVER,
+      attributes: {
+        "http.request.method": method,
+        "url.path": route,
+        ...(route !== "unmatched" ? { "http.route": route } : {}),
+      },
+    },
+    parentContext,
+  );
+
+  const spanContext: SpanContext = span.spanContext();
+  if (spanContext.traceId === INVALID_TRACE_ID) {
+    span.end();
+    return undefined;
+  }
+
+  const requestContext = trace.setSpan(parentContext, span);
+
+  return {
+    traceId: spanContext.traceId,
+    spanId: spanContext.spanId,
+    run: <T>(callback: () => T): T =>
+      context.with(requestContext, callback),
+    setAttribute: (name, value) => span.setAttribute(name, value),
+    end: (statusCode) => {
+      span.setAttribute("http.response.status_code", statusCode);
+      if (statusCode >= 500) {
+        span.setStatus({ code: SpanStatusCode.ERROR });
+      }
+      span.end();
+    },
+  };
 }
 
 export async function startObservability(
@@ -31,38 +88,28 @@ export async function startObservability(
     throw new Error("An OTLP trace endpoint is required when observability is enabled.");
   }
 
-  const instrumentation = new FastifyOtelInstrumentation({
-    instrumentHooks: false,
-    ignorePaths: ({ url }: { url: string; method: string }) => {
-      const path = url.split("?")[0] ?? "";
-      return path === "/metrics" || path.startsWith("/health/");
-    },
-  });
   const sdk = new NodeSDK({
     serviceName: config.serviceName,
     traceExporter:
       options.traceExporter ??
-      // The endpoint is validated by loadObservabilityConfig before SDK startup.
       new (await import("@opentelemetry/exporter-trace-otlp-http")).OTLPTraceExporter({
         url: config.tracesEndpoint!,
         headers: config.headers,
       }),
     instrumentations: [
       new HttpInstrumentation({
-        // Fastify instrumentation creates the server span and extracts traceparent.
-        // Skip the duplicate HTTP server span; keep HTTP client instrumentation.
+        // The Fastify request hook creates the server span with a sanitized
+        // route template. Keep HTTP client instrumentation for outgoing calls.
         ignoreIncomingRequestHook: () => true,
       }),
-      instrumentation,
     ],
   });
 
-  await sdk.start();
+  sdk.start();
   let closed = false;
 
   return {
     enabled: true,
-    fastifyPlugin: instrumentation.plugin(),
     shutdown: async () => {
       if (closed) return;
       closed = true;
