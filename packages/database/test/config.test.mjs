@@ -33,11 +33,19 @@ test("rejects a missing or invalid PostgreSQL URL", () => {
 test("rejects unreasonable pool sizes", () => {
   const connection = "postgresql://pei:local@127.0.0.1:5432/pei";
   assert.throws(
-    () => loadDatabaseConfig({ DATABASE_URL: connection, DATABASE_POOL_MAX: "0" }),
+    () =>
+      loadDatabaseConfig({
+        DATABASE_URL: connection,
+        DATABASE_POOL_MAX: "0",
+      }),
     /DATABASE_POOL_MAX must be an integer/,
   );
   assert.throws(
-    () => loadDatabaseConfig({ DATABASE_URL: connection, DATABASE_POOL_MAX: "101" }),
+    () =>
+      loadDatabaseConfig({
+        DATABASE_URL: connection,
+        DATABASE_POOL_MAX: "101",
+      }),
     /DATABASE_POOL_MAX must be an integer/,
   );
 });
