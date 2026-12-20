@@ -53,7 +53,7 @@ function parseTrustedUrl(
   }
 
   if (field === "AUTH_ISSUER" && url.search) {
-    throw new Error("AUTH_ISSUER must not contain query parameters.");
+    throw new Error("sAUT_ISSUER must not contain query parameters.");
   }
 
   return url;
@@ -69,9 +69,10 @@ function parseBearerToken(
     return null;
   }
 
-  const match = /^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/i.exec(
-    authorizationHeader.trim(),
-  );
+  const match =
+    /^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/i.exec(
+      authorizationHeader.trim(),
+    );
   return match?.[1] ?? null;
 }
 
@@ -102,9 +103,7 @@ export class OidcJwtAuthAdapter implements AuthAdapter {
     if (
       algorithms.length === 0 ||
       algorithms.some(
-        (algorithm) =>
-          algorithm !== "RS256" &&
-          algorithm !== "ES256",
+        (algorithm) => algorithm !== "RS256" && algorithm !== "ES256",
       )
     ) {
       throw new Error("Only RS256 and ES256 token signatures are supported.");
@@ -154,7 +153,9 @@ export class OidcJwtAuthAdapter implements AuthAdapter {
       jwksTimeoutMs < 500 ||
       jwksTimeoutMs > 30_000
     ) {
-      throw new Error("jwksTimeoutMs must be an integer between 500 and 30000.");
+      throw new Error(
+        "jwksTimeoutMs must be an integer between 500 and 30000.",
+      );
     }
 
     this.#issuer = issuerUrl.toString();
@@ -169,9 +170,9 @@ export class OidcJwtAuthAdapter implements AuthAdapter {
     });
   }
 
-  async authenticate(
-    request: { authorizationHeader?: string },
-  ): Promise<AuthenticatedIdentity | null> {
+  async authenticate(request: {
+    authorizationHeader?: string;
+  }): Promise<AuthenticatedIdentity | null> {
     const token = parseBearerToken(request.authorizationHeader);
     if (!token) return null;
 
@@ -204,10 +205,7 @@ export class OidcJwtAuthAdapter implements AuthAdapter {
         expiresAt: payload.exp,
       };
     } catch (error) {
-      if (
-        error instanceof Error &&
-        INVALID_TOKEN_ERROR_NAMES.has(error.name)
-      ) {
+      if (error instanceof Error && INVALID_TOKEN_ERROR_NAMES.has(error.name)) {
         return null;
       }
 
