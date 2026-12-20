@@ -74,6 +74,12 @@ export function withTransaction<TResult>(
 
 export { loadDatabaseConfig } from "./config.js";
 export {
+  authAccount,
+  authSchema,
+  authSchemaTables,
+  authSession,
+  authUser,
+  authVerification,
   peiSchema,
   platformMetadata,
   authAccount,
