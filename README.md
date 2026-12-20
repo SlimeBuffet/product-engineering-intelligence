@@ -60,6 +60,17 @@ node --test scripts/check-architecture.test.mjs
 node scripts/check-architecture.mjs
 ```
 
+## Development
+
+Requirements and commands are documented in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
+The baseline checks run with:
+
+    npm ci
+    npm run check
+
+The repository pins Node.js 26.15.1 and npm 11.21.3. The initial shared contract package is packages/contracts.
+
 ## Status
 
-Repository engineering standards and initial platform decisions are in place. Application runtime implementation is the next delivery step; no production application behavior is claimed yet. GitHub Issues track approved implementation work, while architecture decisions and contracts govern expected behavior.
+Repository standards, architectural decisions, dependency-boundary checks, the TypeScript workspace, and the initial versioned contracts are tracked in implementation PRs. CI is configured to run formatting, architecture, type, test, and build checks. API, database, authentication, and user-facing application behavior are not yet implemented.
