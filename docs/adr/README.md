@@ -19,6 +19,7 @@ ADRs record decisions that affect system structure, technology, contracts, or op
 | [0004](ADR-0004-persistence-and-migrations.md) | PostgreSQL and data-access strategy | PostgreSQL accepted; ORM proposed |
 | [0005](ADR-0005-workflow-and-event-processing.md) | Event processing and durable workflow boundary | Accepted for Phase 0–1; Temporal deferred |
 | [0006](ADR-0006-workspace-project-identity.md) | Tenant boundary, membership roles, and project scoping | Accepted for the initial identity model |
+| [0007](ADR-0007-observability-baseline.md) | API logging, metrics, and distributed tracing | Accepted for the initial API baseline |
 
 ## Required ADR sections
 
