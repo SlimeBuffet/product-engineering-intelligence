@@ -212,8 +212,27 @@ export async function checkAdrStandards(root, files) {
   const adrs = files.filter((file) =>
     /ADR-\d{4}-.+\.md$/i.test(path.basename(file)),
   );
+  const seenNumbers = new Map();
   for (const file of adrs) {
     const source = await readFile(path.join(root, file), "utf8");
+    const filenameMatch = path.basename(file).match(/^(ADR-(\\d{4}))-/i);
+    if (filenameMatch) {
+      const adrId = filenameMatch[1].toUpperCase();
+      const previous = seenNumbers.get(adrId);
+      if (previous) {
+        findings.push(
+          "duplicate ADR number " + adrId + ": " + previous + " and " + file,
+        );
+      } else {
+        seenNumbers.set(adrId, file);
+      }
+      const headingMatch = source.match(/^#\\s+(ADR-\\d{4})\\b/im);
+      if (!headingMatch || headingMatch[1].toUpperCase() !== adrId) {
+        findings.push(
+          file + ": ADR heading must use the filename identifier " + adrId,
+        );
+      }
+    }
     const metadata = [
       ["Status", /^-\s*Status:\s*.+$/im],
       ["Date", /^-\s*Date:\s*\d{4}-\d{2}-\d{2}\s*$/im],
@@ -247,12 +266,49 @@ export async function checkAdrStandards(root, files) {
   return { adrCount: adrs.length, findings };
 }
 
+export async function checkAdrIndex(root, files) {
+  const indexFile = "docs/adr/README.md";
+  const findings = [];
+  const adrs = files.filter((file) =>
+    /^ADR-\\d{4}-.+\\.md$/i.test(path.basename(file)),
+  );
+
+  if (!files.includes(indexFile)) {
+    return {
+      findings: ["required ADR index missing: " + indexFile],
+    };
+  }
+
+  const source = await readFile(path.join(root, indexFile), "utf8");
+  const indexed = new Set();
+  for (const link of extractMarkdownLinks(source)) {
+    const target = link.target.trim();
+    if (!target || /^(?:[a-z][a-z\\d+.-]*:|\\/\\/)/i.test(target)) continue;
+    const resolved = await resolveTarget(root, indexFile, target);
+    if (resolved.error || !resolved.path) continue;
+    const relative = path
+      .relative(root, resolved.path)
+      .split(path.sep)
+      .join("/");
+    indexed.add(relative);
+  }
+
+  for (const adr of adrs) {
+    if (!indexed.has(adr)) {
+      findings.push(indexFile + ": ADR is missing from the index: " + adr);
+    }
+  }
+
+  return { findings };
+}
+
 export async function checkDocs(root) {
   const absoluteRoot = path.resolve(root);
   const links = await checkMarkdownLinks(absoluteRoot);
   const files = await markdownFiles(absoluteRoot);
   const adrs = await checkAdrStandards(absoluteRoot, files);
-  const findings = [...links.findings, ...adrs.findings];
+  const adrIndex = await checkAdrIndex(absoluteRoot, files);
+  const findings = [...links.findings, ...adrs.findings, ...adrIndex.findings];
   for (const required of REQUIRED_DOCUMENTS) {
     try {
       if (!(await stat(path.join(absoluteRoot, required))).isFile())
