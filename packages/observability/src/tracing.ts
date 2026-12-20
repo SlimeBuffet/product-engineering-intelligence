@@ -21,6 +21,7 @@ export interface StartObservabilityOptions {
 
 export interface ObservabilityRuntime {
   enabled: boolean;
+  flush(): Promise<void>;
   shutdown(): Promise<void>;
 }
 
@@ -88,6 +89,7 @@ export async function startObservability(
   if (!config.enabled) {
     return {
       enabled: false,
+      flush: async () => undefined,
       shutdown: async () => undefined,
     };
   }
@@ -121,10 +123,14 @@ export async function startObservability(
 
   return {
     enabled: true,
+    flush: async () => {
+      if (closed) return;
+      await spanProcessor.forceFlush();
+    },
     shutdown: async () => {
       if (closed) return;
-      closed = true;
       await spanProcessor.forceFlush();
+      closed = true;
       await sdk.shutdown();
     },
   };
