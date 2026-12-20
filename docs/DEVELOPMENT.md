@@ -22,8 +22,9 @@ Node.js 26.15.1 is pinned in .nvmrc. The matching npm version is declared in pac
 4. Copy .env.example to .env and change the local-only PostgreSQL password.
 5. Start PostgreSQL with docker compose up -d db.
 6. Run npm run db:migrate, then npm run db:status.
-7. Run npm run check.
-8. To run the API locally, copy apps/api/.env.example to apps/api/.env and run npm run dev:api.
+7. For API development, copy apps/api/.env.example to apps/api/.env or set DATABASE_URL in the API process environment.
+8. Run npm run check.
+9. Run the API with npm run dev:api.
 
 The unit checks require no external service. PostgreSQL integration tests require the local database service and TEST_DATABASE_ADMIN_URL.
 
@@ -52,6 +53,7 @@ The unit checks require no external service. PostgreSQL integration tests requir
 - packages/contracts is the shared versioned runtime-contract package.
 - packages/database is the PostgreSQL/Drizzle persistence boundary.
 - apps/api is the Fastify transport boundary; it must depend on domain packages only through public workspace entry points.
+- Workspace/project identity rules live in packages/domain; PostgreSQL adapters live in packages/database.
 
 A workspace package must expose only its intended public entry point. Do not import another package's private source through relative paths. The architecture guard is executed by npm run lint.
 
@@ -92,3 +94,15 @@ The local Compose service uses the PostgreSQL 18.7 official image. The package p
 - The test harness never drops DATABASE_URL's database.
 
 The first migration creates only the pei schema and platform_metadata table. Workspace, project, conversation, requirement and task tables will be introduced with their owning domain tasks.
+
+ 
+## Workspace and project identity
+
+- A workspace is the tenant boundary. Every project belongs to exactly one workspace.
+- A workspace creator receives an owner membership in the same transaction as workspace creation.
+- The actor ID is supplied by the authentication resolver; a workspace ID supplied by a client does not grant access.
+- Workspace and project reads are scoped by both actor membership and workspace ID. Unauthorized cross-workspace lookups return NOT_FOUND to avoid resource enumeration.
+- Members may read/create projects. Only owner/admin roles may update projects or link repository metadata.
+- Repository links store credential-free HTTPS GitHub URL metadata only; OAuth tokens and installation secrets belong in the auth/integration secret store, not this table.
+- Composite database constraints prevent a repository link from pairing a project ID with a different workspace ID.
+- API identity routes are registered behind an injected actor resolver. Until BASE-009 integrates authentication, the default resolver denies all identity API requests with 401.
