@@ -57,7 +57,7 @@ function visibleLines(source) {
     }
     if (fence) {
       const closing = new RegExp(
-        "^\\s{0,3}" + fence.char + "{" + fence.length + ",}\\s*$",
+        "^\s{0,3}" + fence.char + "{" + fence.length + ",}\s*$",
       );
       if (closing.test(line)) fence = null;
       return "";
@@ -215,7 +215,7 @@ export async function checkAdrStandards(root, files) {
   const seenNumbers = new Map();
   for (const file of adrs) {
     const source = await readFile(path.join(root, file), "utf8");
-    const filenameMatch = path.basename(file).match(/^(ADR-(\\d{4}))-/i);
+    const filenameMatch = path.basename(file).match(/^(ADR-(\d{4}))-/i);
     if (filenameMatch) {
       const adrId = filenameMatch[1].toUpperCase();
       const previous = seenNumbers.get(adrId);
@@ -226,7 +226,7 @@ export async function checkAdrStandards(root, files) {
       } else {
         seenNumbers.set(adrId, file);
       }
-      const headingMatch = source.match(/^#\\s+(ADR-\\d{4})\\b/im);
+      const headingMatch = source.match(/^#\s+(ADR-\d{4})\\b/im);
       if (!headingMatch || headingMatch[1].toUpperCase() !== adrId) {
         findings.push(
           file + ": ADR heading must use the filename identifier " + adrId,
@@ -270,7 +270,7 @@ export async function checkAdrIndex(root, files) {
   const indexFile = "docs/adr/README.md";
   const findings = [];
   const adrs = files.filter((file) =>
-    /^ADR-\\d{4}-.+\\.md$/i.test(path.basename(file)),
+    /^ADR-\d{4}-.+\.md$/i.test(path.basename(file)),
   );
 
   if (!files.includes(indexFile)) {
@@ -283,7 +283,7 @@ export async function checkAdrIndex(root, files) {
   const indexed = new Set();
   for (const link of extractMarkdownLinks(source)) {
     const target = link.target.trim();
-    if (!target || /^(?:[a-z][a-z\\d+.-]*:|\\/\\/)/i.test(target)) continue;
+    if (!target || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(target)) continue;
     const resolved = await resolveTarget(root, indexFile, target);
     if (resolved.error || !resolved.path) continue;
     const relative = path
