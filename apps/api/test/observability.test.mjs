@@ -96,7 +96,10 @@ test("traceparent is propagated into Fastify spans and the response header", asy
     loadObservabilityConfig({ OTEL_ENABLED: "true" }),
     { traceExporter: exporter },
   );
-  const app = buildApp({ environment: "test" });
+  const app = buildApp({
+    environment: "test",
+    fastifyOtelPlugin: runtime.fastifyPlugin,
+  });
   app.get("/__test/trace/:recordId", async () => ({ ok: true }));
   t.after(async () => {
     await app.close();
