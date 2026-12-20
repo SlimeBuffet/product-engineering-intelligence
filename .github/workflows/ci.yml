@@ -79,6 +79,31 @@ jobs:
           path: packages/database/drizzle/
           retention-days: 1
 
+      - name: Format initial Drizzle migration artifacts
+        run: npm run format
+
+      - name: Emit CI-resolved lockfile and generated Drizzle files
+        shell: bash
+        run: |
+          files=(package-lock.json)
+          while IFS= read -r file; do
+            files+=("$file")
+          done < <(find packages/database/drizzle -type f -print | sort)
+          for file in "${files[@]}"; do
+            echo "---BEGIN:$file---"
+            cat "$file"
+            echo "---END:$file---"
+          done
+
+      - name: Upload initial database foundation artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: database-bootstrap-artifacts
+          path: |
+            package-lock.json
+            packages/database/drizzle/
+          retention-days: 1
+
       - name: Check formatting
         run: npm run format:check
 
