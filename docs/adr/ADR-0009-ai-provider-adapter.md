@@ -53,6 +53,7 @@ Rejected as the only implementation because it would not validate HTTP behavior,
 ## Consequences
 
 Positive:
+
 - Domain-facing code remains provider-neutral.
 - Unit tests do not require a paid model account or network access.
 - An OpenAI-compatible endpoint can be configured without adding a vendor SDK.
@@ -60,6 +61,7 @@ Positive:
 - Model identity and available token usage can be recorded for later observability and cost analysis.
 
 Limitations:
+
 - The first version supports text-only chat completion and JSON-object mode.
 - Tool calling, images/audio, embeddings, batch APIs, fine-tuning, and provider-specific features are intentionally out of scope.
 - OpenAI-compatible services do not all implement identical model listing, token, or streaming semantics. Each additional provider requires adapter-specific compatibility tests.
