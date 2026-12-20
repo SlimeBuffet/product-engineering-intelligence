@@ -157,7 +157,7 @@ export class OidcJwtAuthAdapter implements AuthAdapter {
       throw new Error("jwksTimeoutMs must be an integer between 500 and 30000.");
     }
 
-    this.#issuer = issuerUrl.toString().replace(/\/$/, "");
+    this.#issuer = issuerUrl.toString();
     this.#audience = options.audience;
     this.#allowedAlgorithms = [...new Set(algorithms)];
     this.#clockToleranceSeconds = clockToleranceSeconds;
