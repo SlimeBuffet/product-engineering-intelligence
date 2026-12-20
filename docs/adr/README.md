@@ -18,6 +18,7 @@ ADRs record decisions that affect system structure, technology, contracts, or op
 | [0003](ADR-0003-contract-validation.md) | Runtime contract validation | Proposed pending implementation spike |
 | [0004](ADR-0004-persistence-and-migrations.md) | PostgreSQL and data-access strategy | PostgreSQL accepted; ORM proposed |
 | [0005](ADR-0005-workflow-and-event-processing.md) | Event processing and durable workflow boundary | Accepted for Phase 0–1; Temporal deferred |
+| [0006](ADR-0006-ai-provider-adapter.md) | Provider-neutral AI adapter and OpenAI-compatible transport | Accepted for the initial text-generation adapter |
 
 ## Required ADR sections
 
