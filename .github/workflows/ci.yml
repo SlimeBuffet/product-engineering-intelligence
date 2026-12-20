@@ -72,6 +72,13 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npm run check:doc-impact -- "origin/${{ github.base_ref }}"
 
+      - name: Temporary Prettier format diagnostic (Provider)
+        run: |
+          npx prettier --write docs/adr/ADR-0009-ai-provider-adapter.md
+          echo "=== FORMATTED ADR OUTPUT BEGIN ==="
+          cat docs/adr/ADR-0009-ai-provider-adapter.md
+          echo "=== FORMATTED ADR OUTPUT END ==="
+
       - name: Check formatting
         run: npm run format:check
 
