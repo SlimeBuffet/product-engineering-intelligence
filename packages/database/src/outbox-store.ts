@@ -70,7 +70,7 @@ export function createOutboxRelayStore(pool: Pool): OutboxRelayStore {
               claimToken,
               attempt: claimed.attempts,
               leaseExpiresAt,
-              envelope: claimed.envelope,
+              envelope: { ...claimed.envelope, attempt: claimed.attempts },
             });
           }
 
