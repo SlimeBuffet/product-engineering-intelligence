@@ -183,6 +183,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     reply.header("x-request-id", request.id);
     const traceContext = requestTraceContexts.get(request);
     if (traceContext) reply.header("x-trace-id", traceContext.traceId);
+    requestSpans.get(request)?.end(reply.statusCode);
     return payload;
   });
 
@@ -201,7 +202,6 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       durationMs,
     });
 
-    requestSpans.get(request)?.end(statusCode);
     const traceContext = requestTraceContexts.get(request);
     request.log.info(
       {
