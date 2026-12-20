@@ -82,12 +82,12 @@ jobs:
           CREATE OR REPLACE FUNCTION pei.reject_project_event_mutation()
           RETURNS trigger
           LANGUAGE plpgsql
-          AS $
+          AS $function$
           BEGIN
             RAISE EXCEPTION 'project_events is append-only'
               USING ERRCODE = '55000';
           END;
-          $;
+          $function$;
           --> statement-breakpoint
           CREATE TRIGGER project_events_no_update_or_delete
           BEFORE UPDATE OR DELETE ON pei.project_events
