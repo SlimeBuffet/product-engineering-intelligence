@@ -9,8 +9,6 @@ import Fastify, {
 import { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import Type from "typebox";
 
-import { ApiErrorEnvelopeSchema } from "@pei/contracts";
-
 import type { RuntimeEnvironment } from "./config.js";
 
 export const LOGGER_REDACT_PATHS = [
@@ -252,14 +250,11 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     {
       schema: {
         hide: true,
-        response: { 200: Type.Object({}, { additionalProperties: true }) },
       },
     },
     async () => app.swagger(),
   );
 
-  // Keep the shared error contract part of the generated API schema vocabulary.
-  app.addSchema(ApiErrorEnvelopeSchema);
 
   return app;
 }
