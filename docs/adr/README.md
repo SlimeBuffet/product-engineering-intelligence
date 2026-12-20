@@ -11,16 +11,21 @@ ADRs record decisions that affect system structure, technology, contracts, or op
 
 ## Decision index
 
-| ADR | Decision | Status |
-|---|---|---|
-| [0001](../08-ADR-0001-INITIAL-TECHNICAL-BASELINE.md) | Initial technical baseline overview | Proposed |
-| [0002](ADR-0002-runtime-and-application-platform.md) | Node.js, web, API, and workspace platform | Accepted with version pinning at implementation |
-| [0003](ADR-0003-contract-validation.md) | Runtime contract validation | Proposed pending implementation spike |
-| [0004](ADR-0004-persistence-and-migrations.md) | PostgreSQL and data-access strategy | PostgreSQL accepted; ORM proposed |
-| [0005](ADR-0005-workflow-and-event-processing.md) | Event processing and durable workflow boundary | Accepted for Phase 0–1; Temporal deferred |
-| [0007](ADR-0007-authentication-and-authorization.md) | Replaceable OIDC JWT resource-server adapter | Proposed pending CI and security review |
-| [0006](ADR-0006-workspace-project-identity.md) | Tenant boundary, membership roles, and project scoping | Accepted for the initial identity model |
+| ADR                                                  | Decision                                               | Status                                          |
+| ---------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------- |
+| [0001](../08-ADR-0001-INITIAL-TECHNICAL-BASELINE.md) | Initial technical baseline overview                    | Proposed                                        |
+| [0002](ADR-0002-runtime-and-application-platform.md) | Node.js, web, API, and workspace platform              | Accepted with version pinning at implementation |
+| [0003](ADR-0003-contract-validation.md)              | Runtime contract validation                            | Proposed pending implementation spike           |
+| [0004](ADR-0004-persistence-and-migrations.md)       | PostgreSQL and data-access strategy                    | PostgreSQL accepted; ORM proposed               |
+| [0005](ADR-0005-workflow-and-event-processing.md)    | Event processing and durable workflow boundary         | Accepted for Phase 0–1; Temporal deferred       |
+| [0006](ADR-0006-workspace-project-identity.md)       | Tenant boundary, membership roles, and project scoping | Accepted for the initial identity model         |
 
 ## Required ADR sections
 
 Each ADR must include context, decision, alternatives, consequences, status, and evidence. A decision that depends on an unrun benchmark, integration test, security review, or operational exercise must remain Proposed until that evidence is recorded.
+
+## ADR template and required structure
+
+Create new decisions from [ADR-TEMPLATE.md](ADR-TEMPLATE.md). Keep one decision per ADR and record the current status, date, owners, scope, context, decision, alternatives considered, consequences, and evidence or validation.
+
+CI checks these required sections and validates internal Markdown links. Update the index whenever an ADR is added, superseded, or deprecated.
