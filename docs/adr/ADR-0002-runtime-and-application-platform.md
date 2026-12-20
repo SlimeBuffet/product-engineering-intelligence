@@ -54,3 +54,7 @@ This is a documentation-level compatibility check. The Node/npm bootstrap is pin
 - BASE-005 must prove a clean install, typecheck, tests, and production build in CI.
 - BASE-006 must prove API startup, health endpoints, and graceful shutdown.
 - Node 26 compatibility must be exercised in CI; local developers may use another supported runtime only if the CI baseline remains authoritative.
+
+## Validation evidence and current status
+
+BASE-005 and BASE-006 are complete on `main`. Their runtime and application-platform boundaries are now exercised by the repository's normal CI gates, including formatting, architecture checks, TypeScript, unit tests, PostgreSQL integration tests, and package builds. The initial local-development and deployment assumptions remain subject to revalidation when a production hosting target is selected.
