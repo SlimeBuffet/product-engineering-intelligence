@@ -146,6 +146,7 @@ test("traceparent is propagated into Fastify spans and the response header", asy
 
   const exporterProbe = createServerRequestTrace({}, "GET", "/__test/export-probe");
   assert.ok(exporterProbe);
+  assert.equal(exporterProbe.traceFlags & 1, 1);
   exporterProbe.end(204);
 
   await runtime.shutdown();
