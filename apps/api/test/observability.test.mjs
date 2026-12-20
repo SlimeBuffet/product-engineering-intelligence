@@ -11,6 +11,7 @@ import { buildApp } from "../dist/app.js";
 import {
   createStructuredLoggerOptions,
   getActiveTraceContext,
+  isActiveSpanRecording,
   loadObservabilityConfig,
   startObservability,
 } from "@pei/observability";
@@ -110,6 +111,7 @@ test("traceparent is propagated into Fastify spans and the response header", asy
   app.get("/__test/trace/:recordId", async () => ({
     ok: true,
     activeTraceId: getActiveTraceContext()?.traceId,
+    activeSpanRecording: isActiveSpanRecording(),
   }));
   t.after(async () => {
     await app.close();
@@ -134,6 +136,7 @@ test("traceparent is propagated into Fastify spans and the response header", asy
   assert.equal(response.headers["x-trace-id"], traceId);
   assert.ok(response.headers["x-request-id"]);
   assert.equal(response.json().activeTraceId, traceId);
+  assert.equal(response.json().activeSpanRecording, true);
 
   await runtime.shutdown();
   const spans = exporter.getFinishedSpans();
