@@ -1,8 +1,8 @@
 import { ProviderError } from "./errors.js";
 import { throwIfAborted, validateGenerationRequest } from "./validation.js";
-import {
-  MAX_GENERATION_TEXT_CHARACTERS,
-  type AiGenerationRequest,
+import { MAX_GENERATION_TEXT_CHARACTERS } from "./types.js";
+import type {
+  AiGenerationRequest,
   AiProvider,
   GenerationEvent,
   GenerationResult,
