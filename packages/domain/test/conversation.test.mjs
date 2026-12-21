@@ -1,0 +1,337 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { ConversationError, ConversationService } from "../dist/index.js";
+
+function createMemoryStore() {
+  const workspaces = new Map([["ws_1", { id: "ws_1", status: "active" }]]);
+  const memberships = new Map([
+    [
+      "ws_1:actor_1",
+      { workspaceId: "ws_1", actorId: "actor_1", role: "owner" },
+    ],
+  ]);
+  const projects = new Map([
+    ["ws_1:prj_1", { id: "prj_1", workspaceId: "ws_1", status: "active" }],
+  ]);
+  const conversations = new Map();
+  const messages = new Map();
+
+  const key = (...parts) => parts.join(":");
+  const tx = {
+    findMembership: async (workspaceId, actorId) =>
+      memberships.get(key(workspaceId, actorId)) ?? null,
+    findWorkspace: async (workspaceId) => workspaces.get(workspaceId) ?? null,
+    findProject: async (workspaceId, projectId) =>
+      projects.get(key(workspaceId, projectId)) ?? null,
+    insertConversation: async (input) => {
+      const value = { ...input };
+      conversations.set(value.id, value);
+      return value;
+    },
+    listConversations: async (workspaceId, projectId) =>
+      [...conversations.values()].filter(
+        (item) =>
+          item.workspaceId === workspaceId && item.projectId === projectId,
+      ),
+    findConversation: async (workspaceId, projectId, conversationId) => {
+      const value = conversations.get(conversationId);
+      return value &&
+        value.workspaceId === workspaceId &&
+        value.projectId === projectId
+        ? value
+        : null;
+    },
+    updateConversation: async (
+      workspaceId,
+      projectId,
+      conversationId,
+      input,
+    ) => {
+      const value = await tx.findConversation(
+        workspaceId,
+        projectId,
+        conversationId,
+      );
+      if (!value) return null;
+      const updated = { ...value, ...input };
+      conversations.set(conversationId, updated);
+      return updated;
+    },
+    findMessageByClientId: async (
+      workspaceId,
+      projectId,
+      conversationId,
+      clientMessageId,
+    ) =>
+      [...messages.values()].find(
+        (item) =>
+          item.workspaceId === workspaceId &&
+          item.projectId === projectId &&
+          item.conversationId === conversationId &&
+          item.clientMessageId === clientMessageId,
+      ) ?? null,
+    insertMessage: async (input) => {
+      const value = { ...input };
+      messages.set(value.id, value);
+      return value;
+    },
+    listMessages: async (workspaceId, projectId, conversationId, limit) =>
+      [...messages.values()]
+        .filter(
+          (item) =>
+            item.workspaceId === workspaceId &&
+            item.projectId === projectId &&
+            item.conversationId === conversationId,
+        )
+        .sort(
+          (left, right) =>
+            left.createdAt.getTime() - right.createdAt.getTime() ||
+            left.id.localeCompare(right.id),
+        )
+        .slice(0, limit),
+  };
+
+  return {
+    store: { transaction: (operation) => operation(tx) },
+    workspaces,
+    memberships,
+    projects,
+    conversations,
+    messages,
+  };
+}
+
+function createService() {
+  const memory = createMemoryStore();
+  let sequence = 0;
+  let clock = 0;
+  const service = new ConversationService(memory.store, {
+    now: () => new Date(Date.UTC(2026, 11, 21, 0, 0, clock++)),
+    createId: (prefix) => prefix + "_" + ++sequence,
+  });
+  return { memory, service };
+}
+
+test("creates and lists conversations within an authorized workspace project", async () => {
+  const { service } = createService();
+  const conversation = await service.createConversation(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+    { title: "  Product discovery  " },
+  );
+
+  assert.equal(conversation.id, "conv_1");
+  assert.equal(conversation.title, "Product discovery");
+  assert.equal(conversation.status, "active");
+  assert.deepEqual(
+    (await service.listConversations("actor_1", "ws_1", "prj_1")).map(
+      (item) => item.id,
+    ),
+    ["conv_1"],
+  );
+});
+
+test("workspace membership and exact project scope are required", async () => {
+  const { service, memory } = createService();
+  const conversation = await service.createConversation(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+  );
+
+  await assert.rejects(
+    service.createConversation("actor_2", "ws_1", "prj_1"),
+    (error) => error instanceof ConversationError && error.statusCode === 404,
+  );
+  await assert.rejects(
+    service.getConversation("actor_1", "ws_1", "prj_other", conversation.id),
+    (error) => error instanceof ConversationError && error.statusCode === 404,
+  );
+  memory.projects.set("ws_2:prj_1", {
+    id: "prj_1",
+    workspaceId: "ws_2",
+    status: "active",
+  });
+  await assert.rejects(
+    service.createConversation("actor_1", "ws_2", "prj_1"),
+    (error) => error instanceof ConversationError && error.statusCode === 404,
+  );
+});
+
+test("rejects suspended workspaces and archived projects for new conversations", async () => {
+  const { service, memory } = createService();
+  memory.workspaces.set("ws_1", { id: "ws_1", status: "suspended" });
+  await assert.rejects(
+    service.createConversation("actor_1", "ws_1", "prj_1"),
+    (error) => error instanceof ConversationError && error.statusCode === 404,
+  );
+
+  memory.workspaces.set("ws_1", { id: "ws_1", status: "active" });
+  memory.projects.set("ws_1:prj_1", {
+    id: "prj_1",
+    workspaceId: "ws_1",
+    status: "archived",
+  });
+  await assert.rejects(
+    service.createConversation("actor_1", "ws_1", "prj_1"),
+    (error) => error instanceof ConversationError && error.statusCode === 409,
+  );
+});
+
+test("renames active conversations and rejects blank titles", async () => {
+  const { service } = createService();
+  const conversation = await service.createConversation(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+  );
+  const renamed = await service.renameConversation(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+    conversation.id,
+    "  New title  ",
+  );
+
+  assert.equal(renamed.title, "New title");
+  await assert.rejects(
+    service.renameConversation(
+      "actor_1",
+      "ws_1",
+      "prj_1",
+      conversation.id,
+      "  ",
+    ),
+    (error) => error instanceof ConversationError && error.statusCode === 400,
+  );
+});
+
+test("client message retries are idempotent and cannot change the original content", async () => {
+  const { service, memory } = createService();
+  const conversation = await service.createConversation(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+  );
+  const first = await service.createUserMessage(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+    conversation.id,
+    { content: "Hello", clientMessageId: "client_1" },
+  );
+  const retry = await service.createUserMessage(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+    conversation.id,
+    { content: "Hello", clientMessageId: "client_1" },
+  );
+
+  assert.equal(first.id, retry.id);
+  assert.equal(first.role, "user");
+  assert.equal(memory.messages.size, 1);
+  await assert.rejects(
+    service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
+      content: "Different content",
+      clientMessageId: "client_1",
+    }),
+    (error) => error instanceof ConversationError && error.statusCode === 409,
+  );
+});
+
+test("rejects blank, oversized, and invalid message content or idempotency keys", async () => {
+  const { service } = createService();
+  const conversation = await service.createConversation(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+  );
+
+  await assert.rejects(
+    service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
+      content: "   ",
+    }),
+    (error) => error instanceof ConversationError && error.statusCode === 400,
+  );
+  await assert.rejects(
+    service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
+      content: "x".repeat(40_001),
+    }),
+    (error) => error instanceof ConversationError && error.statusCode === 400,
+  );
+  await assert.rejects(
+    service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
+      content: "Valid",
+      clientMessageId: "not valid",
+    }),
+    (error) => error instanceof ConversationError && error.statusCode === 400,
+  );
+});
+
+test("archived conversations remain readable but cannot be renamed or receive messages", async () => {
+  const { service, memory } = createService();
+  const conversation = await service.createConversation(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+  );
+  memory.conversations.set(conversation.id, {
+    ...conversation,
+    status: "archived",
+  });
+
+  assert.equal(
+    (await service.getConversation("actor_1", "ws_1", "prj_1", conversation.id))
+      .status,
+    "archived",
+  );
+  await assert.rejects(
+    service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
+      content: "Too late",
+    }),
+    (error) => error instanceof ConversationError && error.statusCode === 409,
+  );
+  await assert.rejects(
+    service.renameConversation(
+      "actor_1",
+      "ws_1",
+      "prj_1",
+      conversation.id,
+      "No",
+    ),
+    (error) => error instanceof ConversationError && error.statusCode === 409,
+  );
+});
+
+test("message listing is bounded and deterministically chronological", async () => {
+  const { service } = createService();
+  const conversation = await service.createConversation(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+  );
+
+  await service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
+    content: "First",
+  });
+  await service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
+    content: "Second",
+  });
+
+  const messages = await service.listMessages(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+    conversation.id,
+    1,
+  );
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].content, "First");
+  await assert.rejects(
+    service.listMessages("actor_1", "ws_1", "prj_1", conversation.id, 101),
+    (error) => error instanceof ConversationError && error.statusCode === 400,
+  );
+});

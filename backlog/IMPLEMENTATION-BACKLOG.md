@@ -216,7 +216,8 @@ Deliverables: documentation CI checks.
 ## Later domain tasks (create after Phase 0 contracts stabilize)
 
 ### Conversation
-- CONV-001: Conversation/thread/message schema and APIs.
+- [CONV-001](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/47): Conversation/thread/message runtime schemas and API input contracts.
+- [CONV-002](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/51): Workspace-scoped conversation/message persistence and domain service.
 - CONV-002: Streaming chat endpoint and cancellation.
 - CONV-003: Intent and entity extraction proposal.
 - CONV-004: Natural clarification policy and conversation state.
