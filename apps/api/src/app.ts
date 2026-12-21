@@ -137,6 +137,16 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     readinessNames.add(name);
   }
 
+  if (
+    environment === "production" &&
+    options.workspaceProjectService &&
+    !options.authAdapter
+  ) {
+    throw new Error(
+      "An OIDC authentication adapter is required before registering protected workspace routes in production.",
+    );
+  }
+
   const logger =
     options.logger ??
     (environment === "test"
