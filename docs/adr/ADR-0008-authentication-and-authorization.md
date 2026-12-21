@@ -24,6 +24,7 @@ The first adapter is an OAuth JWT access-token resource-server verifier implemen
 - Validate the exact issuer string, API audience, and required RFC 9068 claims `sub`, `client_id`, `jti`, `iat`, and `exp`, including expiration, maximum token age, and bounded clock tolerance.
 - Support asymmetric `RS256` and `ES256` signatures, with `RS256` always retained in the verifier allowlist as required by RFC 9068.
 - Cache remote JWKS keys with a configurable freshness window (default five minutes, bounded to 30 seconds–one hour) and bound the network fetch timeout. A removed key may remain trusted until its cached set expires.
+- Fetch JWKS with redirects disabled (`redirect: error`) so the configured trust endpoint cannot silently redirect key retrieval to another host. Deployment must additionally enforce outbound egress allowlists; application URL validation does not prevent DNS rebinding or a misconfigured trusted host from resolving to a private/link-local destination.
 - Derive an opaque internal actor ID from SHA-256(`issuer + NUL + subject`). This scopes subjects to their issuer and avoids using email or arbitrary profile claims as the durable actor identifier.
 - Return normalized identity metadata only. The authentication package does not depend on Fastify, the database, workspace roles, or provider-specific SDKs.
 
@@ -42,7 +43,7 @@ The API composes this adapter. Workspace/project services continue to verify mem
 - Do not accept bearer tokens in cookies, query parameters, request bodies, or custom actor headers.
 - Do not log authorization headers, JWT contents, access/refresh tokens, or raw identity-provider error responses.
 - Tokens with missing or incorrect RFC 9068 type/required claims, invalid, expired, wrong-issuer, wrong-audience, wrong-algorithm, and invalid-signature tokens return an unauthenticated result.
-- An unavailable or unreachable JWKS endpoint raises a safe service-unavailable error. The API fails closed and never falls back to an unverified actor.
+- An unavailable or unreachable JWKS endpoint, including a redirect response, raises a safe service-unavailable error. The API fails closed and never falls back to an unverified actor.
 - The API returns generic error envelopes without token, claim, URL, or upstream response details.
 
 ## Authorization model
@@ -94,7 +95,7 @@ A provider-neutral deployment procedure is maintained in [BASE-009 Identity Prov
 
 ## Validation evidence
 
-- Unit tests cover RFC 9068 token typing and required claims, ID-token rejection, valid signatures, exact issuer/audience/expiry validation, invalid signatures, algorithm rejection, malformed credentials, production configuration, URL policy, JWKS cache-age bounds, and JWKS failure handling.
+- Unit tests cover RFC 9068 token typing and required claims, ID-token rejection, valid signatures, exact issuer/audience/expiry validation, invalid signatures, algorithm rejection, malformed credentials, production configuration, URL policy, JWKS cache-age bounds, JWKS redirect rejection, key removal after cache expiry, and JWKS failure handling.
 - API tests cover Bearer adapter wiring, fail-closed behavior, caller-supplied actor-header rejection, and safe 503 responses.
 - Existing domain and PostgreSQL integration tests cover workspace membership, role permissions, and cross-tenant read/write rejection.
 - CI must pass formatting, architecture boundaries, type checks, tests, migration checks, and builds before this ADR is accepted.
