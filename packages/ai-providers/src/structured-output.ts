@@ -4,9 +4,7 @@ import type { Static, TSchema } from "typebox";
 import type { GenerationResult } from "./types.js";
 
 export type StructuredOutputErrorCode =
-  | "CANCELLED"
-  | "OUTPUT_TOO_LARGE"
-  | "RETRY_EXHAUSTED";
+  "CANCELLED" | "OUTPUT_TOO_LARGE" | "RETRY_EXHAUSTED";
 
 export interface StructuredOutputIssue {
   path: string;
@@ -90,9 +88,7 @@ function validateOptions<TSchemaType extends TSchema>(
     options.schemaVersion.length > 64 ||
     options.schemaVersion !== options.schemaVersion.trim()
   ) {
-    throw new Error(
-      "schemaVersion must contain 1-64 non-padded characters.",
-    );
+    throw new Error("schemaVersion must contain 1-64 non-padded characters.");
   }
 
   const maxAttempts = options.maxAttempts ?? DEFAULT_MAX_ATTEMPTS;
@@ -125,13 +121,72 @@ function toValidationIssues(
   schema: TSchema,
   value: unknown,
 ): StructuredOutputIssue[] {
-  return [...Value.Errors(schema, value)]
-    .slice(0, MAX_VALIDATION_ISSUES)
-    .map((error) => ({
-      path: error.path || "/",
-      code: String(error.type),
-      message: error.message,
-    }));
+  const errors = Value.Errors(schema, value) as unknown as Array<{
+    keyword?: unknown;
+    instancePath?: unknown;
+    params?: unknown;
+    message?: unknown;
+  }>;
+  const issues: StructuredOutputIssue[] = [];
+
+  const appendPath = (basePath: string, property: string): string => {
+    const base = basePath === "/" ? "" : basePath;
+    const escaped = property.replace(/~/g, "~0").replace(/\\//g, "~1");
+    return `${base}/${escaped}`;
+  };
+
+  for (const error of errors) {
+    const keyword =
+      typeof error.keyword === "string"
+        ? error.keyword
+        : "SCHEMA_VALIDATION_FAILED";
+    const instancePath =
+      typeof error.instancePath === "string" && error.instancePath
+        ? error.instancePath
+        : "/";
+    const params =
+      typeof error.params === "object" && error.params !== null
+        ? (error.params as Record<string, unknown>)
+        : {};
+    const message =
+      typeof error.message === "string"
+        ? error.message
+        : "The model response does not satisfy the requested schema.";
+
+    if (
+      keyword === "required" &&
+      Array.isArray(params.requiredProperties)
+    ) {
+      for (const property of params.requiredProperties) {
+        if (typeof property === "string") {
+          issues.push({
+            path: appendPath(instancePath, property),
+            code: keyword,
+            message,
+          });
+        }
+      }
+      continue;
+    }
+
+    if (
+      keyword === "additionalProperties" &&
+      typeof params.additionalProperty === "string"
+    ) {
+      issues.push({
+        path: appendPath(instancePath, params.additionalProperty),
+        code: keyword,
+        message,
+      });
+      continue;
+    }
+
+    issues.push({ path: instancePath, code: keyword, message });
+
+    if (issues.length >= MAX_VALIDATION_ISSUES) break;
+  }
+
+  return issues.slice(0, MAX_VALIDATION_ISSUES);
 }
 
 /**
@@ -215,7 +270,8 @@ export async function generateStructuredOutput<TSchemaType extends TSchema>(
           {
             path: "/",
             code: "SCHEMA_VALIDATION_FAILED",
-            message: "The model response does not satisfy the requested schema.",
+            message:
+              "The model response does not satisfy the requested schema.",
           },
         ];
       }
