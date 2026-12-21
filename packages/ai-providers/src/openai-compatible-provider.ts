@@ -306,6 +306,7 @@ export class OpenAiCompatibleProvider implements AiProvider {
     let usage: GenerationUsage | undefined;
     let finishReason = "stop";
     let responseId: string | undefined;
+    let lineBuffer = "";
     let frameData: string[] = [];
     let receivedDone = false;
 
@@ -375,21 +376,14 @@ export class OpenAiCompatibleProvider implements AiProvider {
           );
         }
 
-        const decoded = decoder.decode(readResult.value, {
+        lineBuffer += decoder.decode(readResult.value, {
           stream: !readResult.done,
         });
-        let buffer = decoded;
-        if (frameData.length > 0) {
-          buffer = frameData.join("\n") + "\n" + buffer;
-          frameData = [];
-        }
-
-        const lines = buffer.split(/\r?\n/);
-        const trailing = lines.pop() ?? "";
+        const lines = lineBuffer.split(/\r?\n/);
         if (readResult.done) {
-          if (trailing) lines.push(trailing);
-        } else if (trailing) {
-          frameData.push(trailing);
+          lineBuffer = "";
+        } else {
+          lineBuffer = lines.pop() ?? "";
         }
 
         for (const line of lines) {
