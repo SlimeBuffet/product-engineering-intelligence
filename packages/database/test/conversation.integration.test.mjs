@@ -59,7 +59,6 @@ async function createHarness(t) {
   return { connection, service, workspaceService, workspace, project };
 }
 
-
 function createRacingConversationService(connection) {
   const store = createConversationStore(connection.db);
   let initialLookupCount = 0;
@@ -286,7 +285,6 @@ test("database checks reject unsupported roles, blank content, and invalid title
     }),
   );
 });
-
 
 test("concurrent retries with the same client message ID persist exactly one message", async (t) => {
   const { connection, workspace, project } = await createHarness(t);
