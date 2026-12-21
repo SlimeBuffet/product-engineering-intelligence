@@ -44,7 +44,9 @@ The unit checks require no external service. PostgreSQL integration tests requir
 | npm run db:status | Print applied, pending and drifted migrations |
 | npm run test:integration | Run PostgreSQL tests using disposable databases |
 | npm run dev:api | Build and run the API in watch mode |
-| npm run check | Run the complete local quality sequence |
+| npm run dev:web | Start the Next.js workspace shell |
+| npm run test:e2e | Run Playwright browser smoke tests for the web workspace |
+| npm run check | Run the complete local quality sequence, including browser smoke tests |
 
 ## Workspace layout
 
@@ -53,6 +55,7 @@ The unit checks require no external service. PostgreSQL integration tests requir
 - packages/contracts is the shared versioned runtime-contract package.
 - packages/database is the PostgreSQL/Drizzle persistence boundary.
 - apps/api is the Fastify transport boundary; it must depend on domain packages only through public workspace entry points.
+- apps/web is the Next.js App Router presentation boundary; it consumes stable API contracts and must not duplicate authentication or domain rules.
 - Workspace/project identity rules live in packages/domain; PostgreSQL adapters live in packages/database.
 
 A workspace package must expose only its intended public entry point. Do not import another package's private source through relative paths. The architecture guard is executed by npm run lint.
