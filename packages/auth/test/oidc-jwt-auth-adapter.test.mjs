@@ -650,16 +650,12 @@ test("rejects a removed signing key after the cached JWKS expires", async () => 
         allowInsecureLoopback: true,
         jwksCacheMaxAgeMs: 30_000,
       });
-      const oldToken = await signAccessToken(
-        oldKeys.privateKey,
-        oldKeys.kid,
-        { iss: issuer },
-      );
-      const newToken = await signAccessToken(
-        newKeys.privateKey,
-        newKeys.kid,
-        { iss: issuer },
-      );
+      const oldToken = await signAccessToken(oldKeys.privateKey, oldKeys.kid, {
+        iss: issuer,
+      });
+      const newToken = await signAccessToken(newKeys.privateKey, newKeys.kid, {
+        iss: issuer,
+      });
 
       assert.ok(
         await adapter.authenticate({
