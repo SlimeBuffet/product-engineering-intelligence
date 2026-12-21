@@ -89,7 +89,8 @@ test("rejects malformed JSON and provides a bounded repair attempt", async () =>
 });
 
 test("rejects missing fields and invalid enum values without coercing model output", async () => {
-  const error = await assert.rejects(
+  let rejectedError;
+  await assert.rejects(
     generateStructuredOutput({
       schema: OutputSchema,
       schemaVersion: "prd.v1",
@@ -103,15 +104,18 @@ test("rejects missing fields and invalid enum values without coercing model outp
           }),
         ),
     }),
-    StructuredOutputError,
+    (error) => {
+      rejectedError = error;
+      return error instanceof StructuredOutputError;
+    },
   );
 
-  assert.equal(error.code, "RETRY_EXHAUSTED");
-  assert.equal(error.attempts, 1);
-  assert.equal(error.schemaVersion, "prd.v1");
-  assert.ok(error.issues.some((issue) => issue.path.includes("status")));
-  assert.ok(error.issues.some((issue) => issue.path.includes("priority")));
-  assert.equal(JSON.stringify(error).includes("Unsupported status"), false);
+  assert.equal(rejectedError.code, "RETRY_EXHAUSTED");
+  assert.equal(rejectedError.attempts, 1);
+  assert.equal(rejectedError.schemaVersion, "prd.v1");
+  assert.ok(rejectedError.issues.some((issue) => issue.path.includes("status")));
+  assert.ok(rejectedError.issues.some((issue) => issue.path.includes("priority")));
+  assert.equal(JSON.stringify(rejectedError).includes("Unsupported status"), false);
 });
 
 test("rejects oversized output before parsing or retrying", async () => {
@@ -130,7 +134,7 @@ test("rejects oversized output before parsing or retrying", async () => {
     (error) => {
       assert.ok(error instanceof StructuredOutputError);
       assert.equal(error.code, "OUTPUT_TOO_LARGE");
-      assert.equal(error.attempts, 1);
+      assert.equal(rejectedError.attempts, 1);
       assert.equal(error.message.includes("x".repeat(21)), false);
       return true;
     },
@@ -152,7 +156,7 @@ test("does not silently strip markdown fences or coerce JSON scalar types", asyn
     (error) =>
       error instanceof StructuredOutputError &&
       error.code === "RETRY_EXHAUSTED" &&
-      error.issues[0].code === "INVALID_JSON",
+      rejectedError.issues[0].code === "INVALID_JSON",
   );
 
   await assert.rejects(
@@ -258,9 +262,9 @@ test("reports missing required and unexpected properties with precise paths", as
     }),
     (error) => {
       assert.ok(error instanceof StructuredOutputError);
-      assert.ok(error.issues.some((issue) => issue.path === "/priority"));
-      assert.ok(error.issues.some((issue) => issue.path === "/unexpected"));
-      assert.ok(error.issues.every((issue) => issue.code.length > 0));
+      assert.ok(rejectedError.issues.some((issue) => issue.path === "/priority"));
+      assert.ok(rejectedError.issues.some((issue) => issue.path === "/unexpected"));
+      assert.ok(rejectedError.issues.every((issue) => issue.code.length > 0));
       return true;
     },
   );
