@@ -72,11 +72,6 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npm run check:doc-impact -- "origin/${{ github.base_ref }}"
 
-      - name: Diagnose OIDC test formatting
-        run: |
-          node_modules/.bin/prettier apps/api/test/conversation-oidc.test.mjs > /tmp/conversation-oidc.formatted.mjs
-          diff -u apps/api/test/conversation-oidc.test.mjs /tmp/conversation-oidc.formatted.mjs || true
-
       - name: Check formatting
         run: npm run format:check
 
