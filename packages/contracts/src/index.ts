@@ -412,6 +412,4 @@ export const UpdateConversationInputSchema = Type.Object(
 );
 
 export type Conversation = Type.Static<typeof ConversationSchema>;
-export type ConversationMessage = Type.Static<
-  typeof ConversationMessageSchema
->;
+export type ConversationMessage = Type.Static<typeof ConversationMessageSchema>;
