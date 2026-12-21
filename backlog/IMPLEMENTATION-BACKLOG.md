@@ -73,6 +73,7 @@ This document is the planning source for the initial Epic and Task set. GitHub I
 | BASE-013 | [#29](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/29) |
 | BASE-014 | [#30](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/30) |
 | BASE-015 | [#31](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/31) |
+| BASE-018 | [#49](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/49) |
 
 ## Phase 0 — executable foundation tasks
 
@@ -340,3 +341,14 @@ Deliverables: documentation CI checks.
 ## Task issue convention
 
 Create one GitHub Issue for each Epic and each ready-to-execute task. Epic issues track domain outcomes; task issues represent bounded deliverables. Cross-link issues and keep this backlog synchronized with current issue numbers.
+
+
+### BASE-018 — Normalize unclassified 4xx API error envelopes
+Priority: P1. Dependencies: BASE-004, BASE-006.
+Scope: ensure every valid client-error HTTP status maps to a client-error envelope, even when it has no dedicated status-specific code.
+Acceptance:
+- Existing dedicated HTTP status mappings remain unchanged.
+- Other 4xx statuses use the existing VALIDATION_ERROR envelope code and a generic client-safe message.
+- Unclassified 5xx statuses remain INTERNAL_ERROR with a generic server-error message.
+- Tests prove that details and stack traces are not exposed.
+Deliverables: API error mapping, regression tests, and documented behavior.
