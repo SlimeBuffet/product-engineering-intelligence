@@ -179,6 +179,46 @@ test("parses server-sent events and emits a normalized completion", async () => 
   );
 });
 
+test("rejects an SSE stream that closes before the completion marker", async () => {
+  await withServer(
+    async (_request, response) => {
+      response.writeHead(200, {
+        "content-type": "text/event-stream",
+        connection: "close",
+        "cache-control": "no-cache",
+      });
+      response.end(
+        'data: {"id":"partial_stream","choices":[{"delta":{"content":"partial"},"finish_reason":null}]}\\n\\n',
+      );
+    },
+    async (baseUrl) => {
+      const adapter = provider(baseUrl);
+      const emitted = [];
+
+      await assert.rejects(
+        async () => {
+          for await (const event of adapter.stream({
+            providerId: "openai-compatible",
+            modelId: "test-model",
+            messages: [{ role: "user", content: "Say hello." }],
+          })) {
+            emitted.push(event);
+          }
+        },
+        (error) =>
+          error instanceof ProviderError &&
+          error.code === "PROTOCOL_ERROR" &&
+          error.message.includes("completion marker"),
+      );
+
+      assert.deepEqual(emitted, [
+        { type: "text_delta", text: "partial" },
+      ]);
+      assert.equal(emitted.some((event) => event.type === "completed"), false);
+    },
+  );
+});
+
 test("normalizes provider HTTP errors without exposing response bodies or credentials", async () => {
   await withServer(
     async (_request, response) => {
