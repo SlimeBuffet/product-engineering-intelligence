@@ -329,7 +329,9 @@ test("archived conversations remain readable, replay idempotent messages, and re
   );
 });
 
-test("archived projects remain readable but reject conversation mutations", async () => {
+test(
+  "archived projects remain readable but reject conversation mutations",
+  async () => {
   const { service, memory } = createService();
   const conversation = await service.createConversation(
     "actor_1",
@@ -377,8 +379,9 @@ test("archived projects remain readable but reject conversation mutations", asyn
     ),
     (error) => error instanceof ConversationError && error.statusCode === 409,
   );
-  assert.equal(memory.messages.size, 0);
-});
+    assert.equal(memory.messages.size, 0);
+  },
+);
 
 test("message listing is bounded and deterministically chronological", async () => {
   const { service } = createService();
