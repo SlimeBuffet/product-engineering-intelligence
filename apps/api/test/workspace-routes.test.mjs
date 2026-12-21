@@ -18,6 +18,18 @@ function stubWorkspaceService() {
   };
 }
 
+test("production workspace routes refuse to start without the OIDC authentication adapter", () => {
+  assert.throws(
+    () =>
+      buildApp({
+        environment: "production",
+        logger: false,
+        workspaceProjectService: stubWorkspaceService(),
+      }),
+    /OIDC authentication adapter is required/,
+  );
+});
+
 test("workspace routes fail closed without an authenticated actor", async (t) => {
   const app = buildApp({
     environment: "test",
