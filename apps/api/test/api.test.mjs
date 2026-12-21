@@ -95,7 +95,6 @@ test("unknown routes return the versioned error envelope without stack traces", 
   assert.equal("stack" in body.error, false);
 });
 
-
 test("unclassified client errors retain a safe client-error envelope", async (t) => {
   const app = buildApp({ environment: "test" });
   app.get("/__test/unprocessable", async () => {
