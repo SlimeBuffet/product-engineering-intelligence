@@ -569,10 +569,7 @@
       "compositePrimaryKeys": {
         "processed_messages_consumer_message_pk": {
           "name": "processed_messages_consumer_message_pk",
-          "columns": [
-            "consumer_name",
-            "message_id"
-          ]
+          "columns": ["consumer_name", "message_id"]
         }
       },
       "uniqueConstraints": {},
@@ -712,10 +709,7 @@
         "project_events_workspace_id_id_uq": {
           "name": "project_events_workspace_id_id_uq",
           "nullsNotDistinct": false,
-          "columns": [
-            "workspace_id",
-            "id"
-          ]
+          "columns": ["workspace_id", "id"]
         }
       },
       "policies": {},
