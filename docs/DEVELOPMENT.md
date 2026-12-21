@@ -106,3 +106,23 @@ The migration chain creates the pei schema and platform metadata, then the works
 - Repository links store credential-free HTTPS GitHub URL metadata only; OAuth tokens and installation secrets belong in the auth/integration secret store, not this table.
 - Composite database constraints prevent a repository link from pairing a project ID with a different workspace ID.
 - API identity routes are registered behind an injected actor resolver. Until BASE-009 integrates authentication, the default resolver denies all identity API requests with 401.
+
+## Conversation API
+
+The conversation API is registered under the workspace/project namespace:
+
+| Method | Path | Behavior |
+|---|---|---|
+| POST | `/v1/workspaces/:workspaceId/projects/:projectId/conversations` | Create a conversation |
+| GET | `/v1/workspaces/:workspaceId/projects/:projectId/conversations` | List conversations |
+| GET | `/v1/workspaces/:workspaceId/projects/:projectId/conversations/:conversationId` | Read a conversation |
+| PATCH | `/v1/workspaces/:workspaceId/projects/:projectId/conversations/:conversationId` | Rename an active conversation |
+| GET | `/v1/workspaces/:workspaceId/projects/:projectId/conversations/:conversationId/messages` | List messages; optional `limit` is 1–100 and defaults to 50 |
+| POST | `/v1/workspaces/:workspaceId/projects/:projectId/conversations/:conversationId/messages` | Append a user message |
+
+All routes require a trusted actor from the server-side authentication resolver. A missing resolver or unauthenticated request returns 401; caller-supplied actor IDs, workspace/project/conversation scope, and message roles are rejected as unknown input fields. Domain operations re-check workspace membership and resource scope in the persistence transaction.
+
+In production, enabling workspace or conversation services without an injected trusted actor resolver makes application startup fail. This is an intentional deployment guard: the current CONV-003 branch exposes resolver injection but does not yet construct the `@pei/auth` OIDC adapter from environment configuration. Complete and test that composition after BASE-009 / PR #40 is integrated; do not deploy the conversation routes to production before then.
+
+User message submissions may include `clientMessageId` to make retries safe. Reusing the same ID with the same content returns the original message; reusing it with different content returns 409. The API does not invoke a model and does not stream assistant responses yet.
+

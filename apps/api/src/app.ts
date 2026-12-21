@@ -11,11 +11,12 @@ import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import Type from "typebox";
 
 import type { RuntimeEnvironment } from "./config.js";
+import { registerConversationRoutes } from "./conversation-routes.js";
 import {
   registerWorkspaceProjectRoutes,
   type ResolveActor,
 } from "./workspace-routes.js";
-import type { WorkspaceProjectService } from "@pei/domain";
+import type { ConversationService, WorkspaceProjectService } from "@pei/domain";
 import {
   createHttpMetrics,
   createServerRequestTrace,
@@ -38,6 +39,7 @@ export interface BuildAppOptions {
   logLevel?: string;
   readinessChecks?: readonly ReadinessCheck[];
   workspaceProjectService?: WorkspaceProjectService;
+  conversationService?: ConversationService;
   resolveActor?: ResolveActor;
   metricsEnabled?: boolean;
   metrics?: HttpMetrics;
@@ -132,6 +134,19 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       throw new Error(`Duplicate readiness check name: ${name}`);
     }
     readinessNames.add(name);
+  }
+
+  const hasProtectedRoutes = Boolean(
+    options.workspaceProjectService || options.conversationService,
+  );
+  if (
+    environment === "production" &&
+    hasProtectedRoutes &&
+    !options.resolveActor
+  ) {
+    throw new Error(
+      "An authenticated actor resolver must be configured before registering protected routes in production.",
+    );
   }
 
   const logger =
@@ -358,12 +373,24 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     );
   });
 
-  if (options.workspaceProjectService) {
+  if (options.workspaceProjectService || options.conversationService) {
+    const resolveActor: ResolveActor =
+      options.resolveActor ?? (async () => null);
+
     app.register(async (instance) => {
-      registerWorkspaceProjectRoutes(instance, {
-        service: options.workspaceProjectService!,
-        resolveActor: options.resolveActor ?? (async () => null),
-      });
+      if (options.workspaceProjectService) {
+        registerWorkspaceProjectRoutes(instance, {
+          service: options.workspaceProjectService,
+          resolveActor,
+        });
+      }
+
+      if (options.conversationService) {
+        registerConversationRoutes(instance, {
+          service: options.conversationService,
+          resolveActor,
+        });
+      }
     });
   }
 
