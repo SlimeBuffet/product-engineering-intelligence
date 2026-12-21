@@ -59,7 +59,9 @@ async function createHarness(t) {
   return { connection, service, workspaceService, workspace, project };
 }
 
-test("persists a conversation, renames it, and stores idempotent user messages", async (t) => {
+test(
+  "persists a conversation, renames it, and stores idempotent user messages",
+  async (t) => {
   const { service, workspace, project } = await createHarness(t);
   const conversation = await service.createConversation(
     "owner_one",
@@ -131,7 +133,9 @@ test("persists a conversation, renames it, and stores idempotent user messages",
   assert.equal(renamed.title, "Product discovery");
 });
 
-test("conversation membership and workspace/project scope are enforced", async (t) => {
+test(
+  "conversation membership and workspace/project scope are enforced",
+  async (t) => {
   const { service, workspaceService, workspace, project } =
     await createHarness(t);
   const otherWorkspace = await workspaceService.createWorkspace("owner_two", {
@@ -153,7 +157,12 @@ test("conversation membership and workspace/project scope are enforced", async (
   );
 
   await assert.rejects(
-    service.getConversation("owner_two", workspace.id, project.id, conversation.id),
+    service.getConversation(
+      "owner_two",
+      workspace.id,
+      project.id,
+      conversation.id,
+    ),
     (error) => error instanceof ConversationError && error.statusCode === 404,
   );
   await assert.rejects(
@@ -171,7 +180,9 @@ test("conversation membership and workspace/project scope are enforced", async (
   );
 });
 
-test("database composite foreign keys reject cross-project and cross-conversation records", async (t) => {
+test(
+  "database composite foreign keys reject cross-project and cross-conversation records",
+  async (t) => {
   const { connection, workspaceService, workspace, project, service } =
     await createHarness(t);
   const otherWorkspace = await workspaceService.createWorkspace("owner_two", {
@@ -213,7 +224,9 @@ test("database composite foreign keys reject cross-project and cross-conversatio
   );
 });
 
-test("database checks reject unsupported roles, blank content, and invalid titles", async (t) => {
+test(
+  "database checks reject unsupported roles, blank content, and invalid titles",
+  async (t) => {
   const { connection, service, workspace, project } = await createHarness(t);
   const conversation = await service.createConversation(
     "owner_one",
