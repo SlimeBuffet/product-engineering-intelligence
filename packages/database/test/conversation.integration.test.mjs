@@ -349,9 +349,7 @@ test("archived conversations allow idempotent replay but reject new messages", a
   );
 });
 
-test(
-  "archived projects remain readable, allow idempotent replay, and reject mutations",
-  async (t) => {
+test("archived projects are read-only", async (t) => {
     const { service, workspaceService, workspace, project } =
       await createHarness(t);
     const conversation = await service.createConversation(
@@ -433,12 +431,11 @@ test(
       project.id,
       conversation.id,
     );
-    assert.deepEqual(
-      afterRejectedWrites.map((message) => message.id),
-      [original.id],
-    );
-  },
-);
+  assert.deepEqual(
+    afterRejectedWrites.map((message) => message.id),
+    [original.id],
+  );
+});
 
 test("concurrent retries with the same client message ID persist exactly one message", async (t) => {
   const { connection, workspace, project } = await createHarness(t);
