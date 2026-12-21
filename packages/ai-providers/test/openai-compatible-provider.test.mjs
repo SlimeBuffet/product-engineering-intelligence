@@ -295,7 +295,6 @@ test("loads the real adapter from server-only environment configuration", () => 
   assert.equal("apiKey" in adapter, false);
 });
 
-
 test("rejects provider redirects so prompt bodies are not forwarded", async () => {
   let redirectedRequests = 0;
 
@@ -314,7 +313,10 @@ test("rejects provider redirects so prompt bodies are not forwarded", async () =
           JSON.stringify({
             choices: [
               {
-                message: { role: "assistant", content: "unexpected" },
+                message: {
+                  role: "assistant",
+                  content: "unexpected",
+                },
                 finish_reason: "stop",
               },
             ],
@@ -335,7 +337,8 @@ test("rejects provider redirects so prompt bodies are not forwarded", async () =
           messages: [{ role: "user", content: "private prompt" }],
         }),
         (error) =>
-          error instanceof ProviderError && error.code === "NETWORK_ERROR",
+          error instanceof ProviderError &&
+          error.code === "NETWORK_ERROR",
       );
     },
   );
