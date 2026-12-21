@@ -432,8 +432,8 @@ test("archived projects are read-only", async (t) => {
     conversation.id,
   );
   assert.deepEqual(
-  afterRejectedWrites.map((message) => message.id),
-  [original.id],
+    afterRejectedWrites.map((message) => message.id),
+    [original.id],
   );
 });
 
