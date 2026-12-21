@@ -7,8 +7,7 @@ const timestamp = new Date("2026-12-21T03:00:00.000Z");
 const workspaceId = "ws_01";
 const projectId = "prj_01";
 const conversationId = "conv_01";
-const conversationUrl =
-  `/v1/workspaces/${workspaceId}/projects/${projectId}/conversations`;
+const conversationUrl = `/v1/workspaces/${workspaceId}/projects/${projectId}/conversations`;
 const messageUrl = `${conversationUrl}/${conversationId}/messages`;
 
 function conversationRecord(overrides = {}) {
