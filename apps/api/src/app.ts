@@ -11,11 +11,12 @@ import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import Type from "typebox";
 
 import type { RuntimeEnvironment } from "./config.js";
+import { registerConversationRoutes } from "./conversation-routes.js";
 import {
   registerWorkspaceProjectRoutes,
   type ResolveActor,
 } from "./workspace-routes.js";
-import type { WorkspaceProjectService } from "@pei/domain";
+import type { ConversationService, WorkspaceProjectService } from "@pei/domain";
 import {
   createHttpMetrics,
   createServerRequestTrace,
@@ -38,6 +39,7 @@ export interface BuildAppOptions {
   logLevel?: string;
   readinessChecks?: readonly ReadinessCheck[];
   workspaceProjectService?: WorkspaceProjectService;
+  conversationService?: ConversationService;
   resolveActor?: ResolveActor;
   metricsEnabled?: boolean;
   metrics?: HttpMetrics;
@@ -362,6 +364,15 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     app.register(async (instance) => {
       registerWorkspaceProjectRoutes(instance, {
         service: options.workspaceProjectService!,
+        resolveActor: options.resolveActor ?? (async () => null),
+      });
+    });
+  }
+
+  if (options.conversationService) {
+    app.register(async (instance) => {
+      registerConversationRoutes(instance, {
+        service: options.conversationService!,
         resolveActor: options.resolveActor ?? (async () => null),
       });
     });
