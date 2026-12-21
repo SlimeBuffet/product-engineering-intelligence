@@ -147,7 +147,7 @@ test("production protected routes start with an injected trusted actor resolver"
   });
 
   assert.equal(response.statusCode, 200);
-  assert.equal(service.listConversations !== undefined, true);
+  assert.equal(response.json().conversations.length, 1);
 });
 
 test("create route uses trusted actor and v1 response", async (t) => {
