@@ -1,0 +1,38 @@
+name: BASE-014 package-lock bootstrap
+
+on:
+  push:
+    branches:
+      - work/base-014-web-shell
+    paths:
+      - apps/web/package.json
+
+permissions:
+  contents: read
+
+jobs:
+  generate-lockfile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up repository Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.15.1
+      - name: Pin repository npm
+        run: npm install --global npm@11.21.3
+      - name: Verify toolchain
+        run: |
+          test "$(node --version)" = "v26.15.1"
+          test "$(npm --version)" = "11.21.3"
+      - name: Generate the workspace lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --fund=false
+      - name: Upload generated lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: base-014-package-lock
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 1
