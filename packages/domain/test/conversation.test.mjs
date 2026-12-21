@@ -330,13 +330,23 @@ test("archived conversations remain readable, replay idempotent messages, and re
 });
 
 test(
-  "archived projects remain readable but reject conversation mutations",
+  "archived projects remain readable, allow idempotent replay, and reject mutations",
   async () => {
     const { service, memory } = createService();
     const conversation = await service.createConversation(
       "actor_1",
       "ws_1",
       "prj_1",
+    );
+    const original = await service.createUserMessage(
+      "actor_1",
+      "ws_1",
+      "prj_1",
+      conversation.id,
+      {
+        content: "Saved before project archive",
+        clientMessageId: "client_before_project_archive",
+      },
     );
 
     memory.projects.set("ws_1:prj_1", {
@@ -359,7 +369,22 @@ test(
       "prj_1",
       conversation.id,
     );
-    assert.deepEqual(existingMessages, []);
+    assert.deepEqual(
+      existingMessages.map((message) => message.id),
+      [original.id],
+    );
+
+    const retry = await service.createUserMessage(
+      "actor_1",
+      "ws_1",
+      "prj_1",
+      conversation.id,
+      {
+        content: "Saved before project archive",
+        clientMessageId: "client_before_project_archive",
+      },
+    );
+    assert.equal(retry.id, original.id);
 
     await assert.rejects(
       service.renameConversation(
@@ -381,7 +406,7 @@ test(
       ),
       (error) => error instanceof ConversationError && error.statusCode === 409,
     );
-    assert.equal(memory.messages.size, 0);
+    assert.equal(memory.messages.size, 1);
   },
 );
 
