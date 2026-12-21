@@ -971,10 +971,7 @@
         "projects_workspace_id_id_uq": {
           "name": "projects_workspace_id_id_uq",
           "nullsNotDistinct": false,
-          "columns": [
-            "workspace_id",
-            "id"
-          ]
+          "columns": ["workspace_id", "id"]
         }
       },
       "policies": {},
