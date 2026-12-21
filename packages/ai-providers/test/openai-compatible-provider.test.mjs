@@ -294,3 +294,51 @@ test("loads the real adapter from server-only environment configuration", () => 
   assert.equal(adapter.descriptor.adapterType, "openai-compatible");
   assert.equal("apiKey" in adapter, false);
 });
+
+
+test("rejects provider redirects so prompt bodies are not forwarded", async () => {
+  let redirectedRequests = 0;
+
+  await withServer(
+    async (request, response) => {
+      if (request.url === "/v1/chat/completions") {
+        response.writeHead(307, { location: "/redirect-target" });
+        response.end();
+        return;
+      }
+
+      if (request.url === "/redirect-target") {
+        redirectedRequests += 1;
+        response.writeHead(200, { "content-type": "application/json" });
+        response.end(
+          JSON.stringify({
+            choices: [
+              {
+                message: { role: "assistant", content: "unexpected" },
+                finish_reason: "stop",
+              },
+            ],
+          }),
+        );
+        return;
+      }
+
+      response.writeHead(404).end();
+    },
+    async (baseUrl) => {
+      const adapter = provider(baseUrl);
+
+      await assert.rejects(
+        adapter.generate({
+          providerId: "openai-compatible",
+          modelId: "test-model",
+          messages: [{ role: "user", content: "private prompt" }],
+        }),
+        (error) =>
+          error instanceof ProviderError && error.code === "NETWORK_ERROR",
+      );
+    },
+  );
+
+  assert.equal(redirectedRequests, 0);
+});
