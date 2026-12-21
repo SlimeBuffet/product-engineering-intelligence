@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import test from "node:test";
 
+import Value from "typebox/value";
+
 import {
+  GenerationResultSchema,
   OpenAiCompatibleProvider,
   ProviderError,
   createOpenAiCompatibleProviderFromEnvironment,
@@ -125,6 +128,73 @@ test("generates text, records token usage, and forwards structured-output option
         totalTokens: 18,
       });
       assert.equal(result.providerId, "openai-compatible");
+    },
+  );
+});
+
+test("bounds untrusted completion metadata for JSON and SSE responses", async () => {
+  await withServer(
+    async (request, response) => {
+      const body = await readJson(request);
+      if (body.stream) {
+        response.writeHead(200, {
+          "content-type": "text/event-stream",
+          connection: "close",
+          "cache-control": "no-cache",
+        });
+        response.write(
+          `data: ${JSON.stringify({
+            id: "r".repeat(129),
+            choices: [{ delta: { content: "stream" } }],
+          })}\n\n`,
+        );
+        response.write(
+          `data: ${JSON.stringify({
+            choices: [{ delta: {}, finish_reason: "f".repeat(101) }],
+          })}\n\n`,
+        );
+        response.end("data: [DONE]\n\n");
+        return;
+      }
+
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end(
+        JSON.stringify({
+          id: "r".repeat(129),
+          model: "m".repeat(161),
+          choices: [
+            {
+              message: { role: "assistant", content: "json" },
+              finish_reason: "f".repeat(101),
+            },
+          ],
+        }),
+      );
+    },
+    async (baseUrl) => {
+      const adapter = provider(baseUrl);
+      const request = {
+        providerId: "openai-compatible",
+        modelId: "test-model",
+        messages: [{ role: "user", content: "Return a short response." }],
+      };
+
+      const generated = await adapter.generate(request);
+      assert.equal(generated.modelId, "test-model");
+      assert.equal(generated.finishReason, "stop");
+      assert.match(generated.requestId, /^[0-9a-f-]{36}$/);
+      assert.equal(Value.Check(GenerationResultSchema, generated), true);
+
+      const events = [];
+      for await (const event of adapter.stream(request)) {
+        events.push(event);
+      }
+      const completed = events.at(-1);
+      assert.equal(completed.type, "completed");
+      assert.equal(completed.result.modelId, "test-model");
+      assert.equal(completed.result.finishReason, "stop");
+      assert.match(completed.result.requestId, /^[0-9a-f-]{36}$/);
+      assert.equal(Value.Check(GenerationResultSchema, completed.result), true);
     },
   );
 });
