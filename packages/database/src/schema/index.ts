@@ -318,7 +318,7 @@ export const conversations = peiSchema.table(
       sql`
         ${table.title} is null or (
           char_length(${table.title}) between 1 and 200
-          and ${table.title} !~ '^[[:space:]]*
+          and ${table.title} ~ '^[[:space:]]*[^[:space:]]'
         )
       `,
     ),
