@@ -165,3 +165,17 @@ Support deletion/export policies while preserving required audit integrity. Reda
 - `project_repositories` stores repository metadata with a composite foreign key to (`workspace_id`, `project_id`). GitHub is the first supported provider; no credentials are stored.
 - Creating a workspace and its owner membership is atomic.
 - Membership is checked in the same database transaction as workspace/project mutations. A client-supplied workspace ID is a selector, never proof of authorization.
+
+
+## Conversation persistence baseline
+
+The conversation persistence implementation adds two tenant-scoped tables:
+
+- `conversations` references the exact (`workspace_id`, `project_id`) pair and has an active/archived lifecycle.
+- `conversation_messages` references the exact (`workspace_id`, `project_id`, `conversation_id`) tuple. The database rejects messages whose conversation belongs to another project or workspace.
+
+Message roles are constrained to user, assistant, and tool. Text content is non-empty and limited to 40,000 characters. The optional `client_message_id` is unique within a conversation, allowing safe retries without imposing global uniqueness across users or projects. Messages are listed in deterministic `created_at`, then ID order.
+
+The domain service requires workspace membership and an existing active workspace/project before creating a conversation. It derives message role and all scope IDs server-side. Reusing a client message ID with the same content returns the existing message; reusing it with different content is a conflict. Archived conversations remain readable but cannot be renamed or receive new messages.
+
+The persistence/domain layer is proposed in [CONV-002 / Issue #51](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/51). Public API endpoints, OIDC wiring, streaming, attachments, and retention/deletion policies remain out of scope.
