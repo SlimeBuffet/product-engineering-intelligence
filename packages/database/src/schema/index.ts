@@ -377,7 +377,7 @@ export const conversationMessages = peiSchema.table(
       "conversation_messages_content_check",
       sql`
         char_length(${table.content}) between 1 and 40000
-        and ${table.content} !~ '^[[:space:]]*
+        and ${table.content} ~ '^[[:space:]]*[^[:space:]]'
       `,
     ),
   ],
