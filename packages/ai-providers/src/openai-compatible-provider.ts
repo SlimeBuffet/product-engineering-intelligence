@@ -405,6 +405,12 @@ export class OpenAiCompatibleProvider implements AiProvider {
         }
       }
 
+      if (!receivedDone) {
+        throw this.#protocolError(
+          "The provider stream ended before its completion marker.",
+        );
+      }
+
       const result: GenerationResult = {
         requestId: request.requestId ?? responseId ?? crypto.randomUUID(),
         providerId: this.descriptor.providerId,
