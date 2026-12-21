@@ -306,7 +306,7 @@ export class ConversationService {
         actor,
         workspaceId,
         projectId,
-        false,
+        true,
       );
       const conversation = await transaction.findConversation(
         workspaceId,
@@ -349,7 +349,7 @@ export class ConversationService {
           actor,
           workspaceId,
           projectId,
-          false,
+          true,
         );
         const conversation = await transaction.findConversation(
           workspaceId,
