@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {
-  ConversationError,
-  ConversationService,
-} from "../dist/index.js";
+import { ConversationError, ConversationService } from "../dist/index.js";
 
 function createMemoryStore() {
   const workspaces = new Map([["ws_1", { id: "ws_1", status: "active" }]]);
@@ -39,11 +36,9 @@ function createMemoryStore() {
       ),
     findConversation: async (workspaceId, projectId, conversationId) => {
       const value = conversations.get(conversationId);
-      return (
-        value &&
+      return value &&
         value.workspaceId === workspaceId &&
         value.projectId === projectId
-      )
         ? value
         : null;
     },
@@ -216,10 +211,10 @@ test("renames active conversations and rejects blank titles", async () => {
 test("client message retries are idempotent and cannot change the original content", async () => {
   const { service, memory } = createService();
   const conversation = await service.createConversation(
-  "actor_1",
-  "ws_1",
-  "prj_1",
-);
+    "actor_1",
+    "ws_1",
+    "prj_1",
+  );
   const first = await service.createUserMessage(
     "actor_1",
     "ws_1",
