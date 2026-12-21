@@ -243,7 +243,13 @@ export class ConversationService {
   ): Promise<ConversationRecord[]> {
     const actor = requireActorId(actorId);
     return this.store.transaction(async (transaction) => {
-      await this.requireScope(transaction, actor, workspaceId, projectId, false);
+      await this.requireScope(
+        transaction,
+        actor,
+        workspaceId,
+        projectId,
+        false,
+      );
       return transaction.listConversations(workspaceId, projectId);
     });
   }
@@ -322,7 +328,13 @@ export class ConversationService {
 
     try {
       return await this.store.transaction(async (transaction) => {
-        await this.requireScope(transaction, actor, workspaceId, projectId, false);
+        await this.requireScope(
+          transaction,
+          actor,
+          workspaceId,
+          projectId,
+          false,
+        );
         const conversation = await transaction.findConversation(
           workspaceId,
           projectId,
