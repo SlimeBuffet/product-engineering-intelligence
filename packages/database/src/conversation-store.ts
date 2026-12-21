@@ -22,7 +22,9 @@ import {
 function first<T>(rows: T[], description: string): T {
   const row = rows[0];
   if (!row) {
-    throw new Error("Database did not return the inserted " + description + ".");
+    throw new Error(
+      "Database did not return the inserted " + description + ".",
+    );
   }
   return row;
 }
