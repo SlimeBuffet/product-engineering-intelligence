@@ -91,7 +91,7 @@ test(
       await app.close();
       await jwks.close();
     });
-  
+
     const token = await makeAccessToken(privateKey, kid, jwks.issuer);
     const response = await app.inject({
       method: "GET",
@@ -135,7 +135,7 @@ test(
       await app.close();
       await jwks.close();
     });
-  
+
     const missing = await app.inject({
       method: "GET",
       url: conversationUrl,
@@ -166,7 +166,7 @@ test(
     const publicJwk = await exportJWK(publicKey);
     const kid = "api-oidc-outage-key";
     Object.assign(publicJwk, { kid, use: "sig", alg: "RS256" });
-  
+
     const unreachableServer = createServer();
     await new Promise((resolve, reject) => {
       unreachableServer.once("error", reject);
@@ -179,7 +179,7 @@ test(
     await new Promise((resolve, reject) => {
       unreachableServer.close((error) => (error ? reject(error) : resolve()));
     });
-  
+
     const adapter = new OidcJwtAuthAdapter({
       issuer,
       audience,
@@ -195,7 +195,7 @@ test(
       authAdapter: adapter,
     });
     t.after(() => app.close());
-  
+
     const token = await makeAccessToken(privateKey, kid, issuer);
     const response = await app.inject({
       method: "GET",
