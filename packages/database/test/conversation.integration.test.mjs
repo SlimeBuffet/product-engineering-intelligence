@@ -292,7 +292,7 @@ test("database checks reject unsupported roles, blank content, and invalid title
       projectId: project.id,
       conversationId: conversation.id,
       role: "user",
-      content: "\\t\\n\\r",
+      content: "\t\n\r",
     }),
   );
 
@@ -301,7 +301,7 @@ test("database checks reject unsupported roles, blank content, and invalid title
       id: "conv_tab_newline_title",
       workspaceId: workspace.id,
       projectId: project.id,
-      title: "\\t\\n\\r",
+      title: "\t\n\r",
       status: "active",
     }),
   );
