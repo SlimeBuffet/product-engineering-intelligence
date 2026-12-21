@@ -72,6 +72,12 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npm run check:doc-impact -- "origin/${{ github.base_ref }}"
 
+      - name: TEMPORARY Prettier diagnostics
+        run: |
+          ./node_modules/.bin/prettier --write packages/database/drizzle/meta/0003_snapshot.json packages/database/src/schema/index.ts packages/database/test/conversation.integration.test.mjs packages/domain/src/conversation.ts packages/domain/test/conversation.test.mjs
+          git --no-pager diff -- packages/database/drizzle/meta/0003_snapshot.json packages/database/src/schema/index.ts packages/database/test/conversation.integration.test.mjs packages/domain/src/conversation.ts packages/domain/test/conversation.test.mjs
+          git checkout -- packages/database/drizzle/meta/0003_snapshot.json packages/database/src/schema/index.ts packages/database/test/conversation.integration.test.mjs packages/domain/src/conversation.ts packages/domain/test/conversation.test.mjs
+
       - name: Check formatting
         run: npm run format:check
 
