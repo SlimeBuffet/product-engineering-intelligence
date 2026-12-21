@@ -117,6 +117,39 @@ test("missing resolver fails closed", async (t) => {
   assert.equal(response.json().error.code, "UNAUTHENTICATED");
 });
 
+test("production startup refuses protected routes without a trusted actor resolver", () => {
+  const { service } = createStubService();
+
+  assert.throws(
+    () =>
+      buildApp({
+        environment: "production",
+        logger: false,
+        conversationService: service,
+      }),
+    /authenticated actor resolver must be configured/,
+  );
+});
+
+test("production protected routes start with an injected trusted actor resolver", async (t) => {
+  const { service } = createStubService();
+  const app = buildApp({
+    environment: "production",
+    logger: false,
+    conversationService: service,
+    resolveActor: async () => ({ actorId: "production_actor" }),
+  });
+  t.after(() => app.close());
+
+  const response = await app.inject({
+    method: "GET",
+    url: conversationUrl,
+  });
+
+  assert.equal(response.statusCode, 200);
+  assert.equal(service.listConversations !== undefined, true);
+});
+
 test("create route uses trusted actor and v1 response", async (t) => {
   const { service, calls } = createStubService();
   const app = createApp(t, service, async () => ({
