@@ -204,7 +204,8 @@ export class ConversationService {
     options: ConversationServiceOptions = {},
   ) {
     this.now = options.now ?? (() => new Date());
-    this.createId = options.createId ?? ((prefix) => prefix + "_" + randomUUID());
+    this.createId =
+      options.createId ?? ((prefix) => prefix + "_" + randomUUID());
   }
 
   async createConversation(
