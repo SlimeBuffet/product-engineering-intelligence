@@ -87,7 +87,7 @@ Inspect `apps/api/src/app.ts`, `apps/api/src/server.ts`, and the workspace route
 - [ ] Confirm the actor identity is derived only from the verified issuer/subject pair and that caller-supplied actor IDs, roles, workspace IDs, or permissions are never trusted.
 - [ ] Confirm issuer separation is preserved in actor-ID derivation and that provider-specific claims cannot change internal roles.
 - [ ] Confirm all unexpected adapter failures fail closed and do not disclose upstream URLs, response bodies, claims, tokens, or internal exceptions.
-- [ ] Review the optional resolver injection point and verify no production composition path can accidentally replace the trusted adapter with an unsafe resolver.
+- [ ] Review the optional resolver injection point. Confirm production `buildApp()` rejects a custom `resolveActor` override for protected workspace routes, even when `authAdapter` is also supplied; test/development injection must not be available as a production bypass.
 
 Reviewer notes / evidence:
 
@@ -125,7 +125,7 @@ NOT RECORDED
 Review the tests at the exact PR head, not only the PR description:
 
 - `packages/auth/test/oidc-jwt-auth-adapter.test.mjs`
-- `apps/api/test/workspace-routes.test.mjs`
+- `apps/api/test/workspace-routes.test.mjs` (including production rejection of custom actor resolvers)
 - Relevant PostgreSQL integration tests under the database/domain test suites.
 - CI quality gates for the exact reviewed commit.
 

@@ -28,7 +28,7 @@ The first adapter is an OAuth JWT access-token resource-server verifier implemen
 - Derive an opaque internal actor ID from SHA-256(`issuer + NUL + subject`). This scopes subjects to their issuer and avoids using email or arbitrary profile claims as the durable actor identifier.
 - Return normalized identity metadata only. The authentication package does not depend on Fastify, the database, workspace roles, or provider-specific SDKs.
 
-The API composes this adapter. Workspace/project services continue to verify membership and role permissions server-side. JWT scopes are metadata only; they do not grant workspace membership or replace database authorization.
+The API composes this adapter. In production, `buildApp()` requires the `AuthAdapter` for protected workspace routes and rejects custom `resolveActor` overrides, even when an adapter is also supplied. The custom resolver seam remains available only outside production for controlled tests/development. Workspace/project services continue to verify membership and role permissions server-side. JWT scopes are metadata only; they do not grant workspace membership or replace database authorization.
 
 ## Environment policy
 
