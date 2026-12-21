@@ -191,6 +191,10 @@
         "outbox_messages_attempts_check": {
           "name": "outbox_messages_attempts_check",
           "value": "\"pei\".\"outbox_messages\".\"attempts\" >= 0"
+        },
+        "outbox_messages_lease_state_check": {
+          "name": "outbox_messages_lease_state_check",
+          "value": "(\"pei\".\"outbox_messages\".\"status\" = 'pending' AND \"pei\".\"outbox_messages\".\"locked_at\" IS NULL AND \"pei\".\"outbox_messages\".\"lease_expires_at\" IS NULL AND \"pei\".\"outbox_messages\".\"claim_token\" IS NULL AND \"pei\".\"outbox_messages\".\"published_at\" IS NULL) OR (\"pei\".\"outbox_messages\".\"status\" = 'processing' AND \"pei\".\"outbox_messages\".\"attempts\" > 0 AND \"pei\".\"outbox_messages\".\"locked_at\" IS NOT NULL AND \"pei\".\"outbox_messages\".\"lease_expires_at\" IS NOT NULL AND \"pei\".\"outbox_messages\".\"claim_token\" IS NOT NULL AND \"pei\".\"outbox_messages\".\"published_at\" IS NULL) OR (\"pei\".\"outbox_messages\".\"status\" = 'published' AND \"pei\".\"outbox_messages\".\"attempts\" > 0 AND \"pei\".\"outbox_messages\".\"locked_at\" IS NULL AND \"pei\".\"outbox_messages\".\"lease_expires_at\" IS NULL AND \"pei\".\"outbox_messages\".\"claim_token\" IS NULL AND \"pei\".\"outbox_messages\".\"published_at\" IS NOT NULL AND \"pei\".\"outbox_messages\".\"last_error\" IS NULL) OR (\"pei\".\"outbox_messages\".\"status\" = 'dead' AND \"pei\".\"outbox_messages\".\"attempts\" > 0 AND \"pei\".\"outbox_messages\".\"locked_at\" IS NULL AND \"pei\".\"outbox_messages\".\"lease_expires_at\" IS NULL AND \"pei\".\"outbox_messages\".\"claim_token\" IS NULL AND \"pei\".\"outbox_messages\".\"published_at\" IS NULL AND \"pei\".\"outbox_messages\".\"last_error\" IS NOT NULL)"
         }
       },
       "isRLSEnabled": false
