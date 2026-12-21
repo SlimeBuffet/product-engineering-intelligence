@@ -210,21 +210,28 @@ export async function checkMarkdownLinks(root) {
 export async function checkAdrStandards(root, files) {
   const findings = [];
   const adrs = files.filter((file) =>
-    /ADR-\d{4}-.+\.md$/i.test(path.basename(file)),
+    /^ADR-\d+.*\.md$/i.test(path.basename(file)),
   );
   const seenNumbers = new Map();
   for (const file of adrs) {
+    const filename = path.basename(file);
     const source = await readFile(path.join(root, file), "utf8");
-    const filenameMatch = path.basename(file).match(/^(ADR-(\d{4}))-/i);
+    const filenameMatch = filename.match(/^ADR-(\d+)/i);
     if (filenameMatch) {
-      const adrId = filenameMatch[1].toUpperCase();
-      const previous = seenNumbers.get(adrId);
+      const numericId = Number(filenameMatch[1]);
+      const adrId = "ADR-" + String(numericId).padStart(4, "0");
+      if (!/^ADR-\d{4}-.+\.md$/i.test(filename)) {
+        findings.push(
+          file + ": ADR filename must use the format ADR-####-slug.md",
+        );
+      }
+      const previous = seenNumbers.get(numericId);
       if (previous) {
         findings.push(
           "duplicate ADR number " + adrId + ": " + previous + " and " + file,
         );
       } else {
-        seenNumbers.set(adrId, file);
+        seenNumbers.set(numericId, file);
       }
       const headingMatch = source.match(/^#\s+(ADR-\d{4})\b/im);
       if (!headingMatch || headingMatch[1].toUpperCase() !== adrId) {
@@ -270,7 +277,7 @@ export async function checkAdrIndex(root, files) {
   const indexFile = "docs/adr/README.md";
   const findings = [];
   const adrs = files.filter((file) =>
-    /^ADR-\d{4}-.+\.md$/i.test(path.basename(file)),
+    /^ADR-\d+.*\.md$/i.test(path.basename(file)),
   );
 
   if (!files.includes(indexFile)) {
