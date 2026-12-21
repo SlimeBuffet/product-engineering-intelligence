@@ -37,6 +37,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function isBoundedString(value: unknown, maxLength: number): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= maxLength;
+}
+
 function normalizeBaseUrl(value: string): string {
   let url: URL;
   try {
@@ -251,19 +255,17 @@ export class OpenAiCompatibleProvider implements AiProvider {
     const result: GenerationResult = {
       requestId:
         request.requestId ??
-        (typeof payload["id"] === "string" && payload["id"].length > 0
+        (isBoundedString(payload["id"], 128)
           ? payload["id"]
           : crypto.randomUUID()),
       providerId: this.descriptor.providerId,
-      modelId:
-        typeof payload["model"] === "string"
-          ? payload["model"]
-          : request.modelId,
+      modelId: isBoundedString(payload["model"], 160)
+        ? payload["model"]
+        : request.modelId,
       text: message["content"],
-      finishReason:
-        typeof choice["finish_reason"] === "string"
-          ? choice["finish_reason"]
-          : "stop",
+      finishReason: isBoundedString(choice["finish_reason"], 100)
+        ? choice["finish_reason"]
+        : "stop",
       latencyMs: Math.max(0, performance.now() - startedAt),
       completedAt: new Date().toISOString(),
     };
@@ -331,7 +333,7 @@ export class OpenAiCompatibleProvider implements AiProvider {
         throw this.#protocolError("The provider stream event was invalid.");
       }
 
-      if (typeof payload["id"] === "string") responseId = payload["id"];
+      if (isBoundedString(payload["id"], 128)) responseId = payload["id"];
       const nextUsage = parseUsage(payload["usage"]);
       if (nextUsage) usage = nextUsage;
 
@@ -340,7 +342,7 @@ export class OpenAiCompatibleProvider implements AiProvider {
       const choice = choices[0];
       if (!isRecord(choice)) return [];
 
-      if (typeof choice["finish_reason"] === "string") {
+      if (isBoundedString(choice["finish_reason"], 100)) {
         finishReason = choice["finish_reason"];
       }
       const delta = choice["delta"];
