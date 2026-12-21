@@ -370,9 +370,12 @@ test(
       },
     );
 
-    await workspaceService.updateProject("owner_one", workspace.id, project.id, {
-      status: "archived",
-    });
+    await workspaceService.updateProject(
+      "owner_one",
+      workspace.id,
+      project.id,
+      { status: "archived" },
+    );
 
     const existingConversation = await service.getConversation(
       "owner_one",
