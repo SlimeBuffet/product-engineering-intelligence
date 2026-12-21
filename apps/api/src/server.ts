@@ -5,9 +5,10 @@ import {
   checkDatabaseConnection,
   closeDatabase,
   createDatabase,
+  createConversationStore,
   createWorkspaceProjectStore,
 } from "@pei/database";
-import { WorkspaceProjectService } from "@pei/domain";
+import { ConversationService, WorkspaceProjectService } from "@pei/domain";
 import { loadConfig } from "./config.js";
 import {
   loadObservabilityConfig,
@@ -65,10 +66,14 @@ export async function startServer(): Promise<void> {
     const workspaceProjectService = new WorkspaceProjectService(
       createWorkspaceProjectStore(database.db),
     );
+    const conversationService = new ConversationService(
+      createConversationStore(database.db),
+    );
     app = buildApp({
       environment: config.environment,
       metricsEnabled: config.metricsEnabled,
       workspaceProjectService,
+      conversationService,
       readinessChecks: [
         {
           name: "database",
