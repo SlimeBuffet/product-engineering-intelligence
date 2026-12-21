@@ -343,7 +343,7 @@ export class ConversationService {
           actor,
           workspaceId,
           projectId,
-          true,
+          false,
         );
         const conversation = await transaction.findConversation(
           workspaceId,
@@ -364,6 +364,16 @@ export class ConversationService {
           );
           if (existing) return this.resolveIdempotentRetry(existing, content);
         }
+
+        // Idempotent replays are read-only and remain valid after project archive.
+        // A genuinely new message must pass the active-project gate before insert.
+        await this.requireScope(
+          transaction,
+          actor,
+          workspaceId,
+          projectId,
+          true,
+        );
 
         if (conversation.status !== "active") {
           throw new ConversationError(
