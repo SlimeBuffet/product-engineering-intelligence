@@ -103,7 +103,7 @@ function createApp(t, service, resolveActor) {
   return app;
 }
 
-test("fails closed without a resolver despite actor spoofing", async (t) => {
+test("missing resolver fails closed", async (t) => {
   const { service } = createStubService();
   const app = createApp(t, service);
 
@@ -153,7 +153,9 @@ test("create route uses trusted actor and v1 response", async (t) => {
 
 test("write contract rejects caller actor and scope", async (t) => {
   const { service, calls } = createStubService();
-  const app = createApp(t, service, async () => ({ actorId: "trusted_actor" }));
+  const app = createApp(t, service, async () => ({
+    actorId: "trusted_actor",
+  }));
 
   const response = await app.inject({
     method: "POST",
@@ -173,7 +175,9 @@ test("write contract rejects caller actor and scope", async (t) => {
 
 test("conversation reads preserve exact resource scope", async (t) => {
   const { service, calls } = createStubService();
-  const app = createApp(t, service, async () => ({ actorId: "trusted_actor" }));
+  const app = createApp(t, service, async () => ({
+    actorId: "trusted_actor",
+  }));
 
   const list = await app.inject({
     method: "GET",
@@ -197,9 +201,11 @@ test("conversation reads preserve exact resource scope", async (t) => {
   );
 });
 
-test("message input rejects role and resource scope injection", async (t) => {
+test("message input rejects role and scope injection", async (t) => {
   const { service, calls } = createStubService();
-  const app = createApp(t, service, async () => ({ actorId: "trusted_actor" }));
+  const app = createApp(t, service, async () => ({
+    actorId: "trusted_actor",
+  }));
 
   const response = await app.inject({
     method: "POST",
@@ -219,7 +225,9 @@ test("message input rejects role and resource scope injection", async (t) => {
 
 test("message retries preserve client idempotency", async (t) => {
   const { service, calls } = createStubService();
-  const app = createApp(t, service, async () => ({ actorId: "trusted_actor" }));
+  const app = createApp(t, service, async () => ({
+    actorId: "trusted_actor",
+  }));
   const payload = {
     content: "Let's build a product workspace.",
     clientMessageId: "client_message_001",
@@ -238,7 +246,10 @@ test("message retries preserve client idempotency", async (t) => {
 
   assert.equal(first.statusCode, 201);
   assert.equal(retry.statusCode, 201);
-  assert.equal(first.json().message.messageId, retry.json().message.messageId);
+  assert.equal(
+    first.json().message.messageId,
+    retry.json().message.messageId,
+  );
   assert.equal(first.json().message.role, "user");
   assert.deepEqual(
     calls.map((call) => call.args[0]),
@@ -248,7 +259,9 @@ test("message retries preserve client idempotency", async (t) => {
 
 test("message listing enforces the bounded limit", async (t) => {
   const { service, calls } = createStubService();
-  const app = createApp(t, service, async () => ({ actorId: "trusted_actor" }));
+  const app = createApp(t, service, async () => ({
+    actorId: "trusted_actor",
+  }));
 
   const response = await app.inject({
     method: "GET",
@@ -260,7 +273,7 @@ test("message listing enforces the bounded limit", async (t) => {
   assert.equal(calls.length, 0);
 });
 
-test("domain conflicts become safe versioned error envelopes", async (t) => {
+test("domain conflicts return safe v1 error envelopes", async (t) => {
   const { service } = createStubService({
     renameConversation: async () => {
       const error = new Error("private database and SQL detail");
@@ -268,7 +281,9 @@ test("domain conflicts become safe versioned error envelopes", async (t) => {
       throw error;
     },
   });
-  const app = createApp(t, service, async () => ({ actorId: "trusted_actor" }));
+  const app = createApp(t, service, async () => ({
+    actorId: "trusted_actor",
+  }));
 
   const response = await app.inject({
     method: "PATCH",
