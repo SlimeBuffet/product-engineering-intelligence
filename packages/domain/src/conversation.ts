@@ -262,7 +262,13 @@ export class ConversationService {
   ): Promise<ConversationRecord> {
     const actor = requireActorId(actorId);
     return this.store.transaction(async (transaction) => {
-      await this.requireScope(transaction, actor, workspaceId, projectId, false);
+      await this.requireScope(
+        transaction,
+        actor,
+        workspaceId,
+        projectId,
+        false,
+      );
       const conversation = await transaction.findConversation(
         workspaceId,
         projectId,
@@ -291,7 +297,13 @@ export class ConversationService {
     const updatedAt = this.now();
 
     return this.store.transaction(async (transaction) => {
-      await this.requireScope(transaction, actor, workspaceId, projectId, false);
+      await this.requireScope(
+        transaction,
+        actor,
+        workspaceId,
+        projectId,
+        false,
+      );
       const conversation = await transaction.findConversation(
         workspaceId,
         projectId,
@@ -375,7 +387,13 @@ export class ConversationService {
       // initial lookup. Resolve it in a fresh transaction after rollback.
       if (!clientMessageId || !isUniqueViolation(error)) throw error;
       return this.store.transaction(async (transaction) => {
-        await this.requireScope(transaction, actor, workspaceId, projectId, false);
+        await this.requireScope(
+          transaction,
+          actor,
+          workspaceId,
+          projectId,
+          false,
+        );
         const existing = await transaction.findMessageByClientId(
           workspaceId,
           projectId,
@@ -404,7 +422,13 @@ export class ConversationService {
     }
 
     return this.store.transaction(async (transaction) => {
-      await this.requireScope(transaction, actor, workspaceId, projectId, false);
+      await this.requireScope(
+        transaction,
+        actor,
+        workspaceId,
+        projectId,
+        false,
+      );
       const conversation = await transaction.findConversation(
         workspaceId,
         projectId,
