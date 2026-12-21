@@ -488,4 +488,3 @@ test("rejects oversized SSE output before emitting a completion event", async ()
     },
   );
 });
-
