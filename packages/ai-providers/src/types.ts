@@ -1,5 +1,7 @@
 import Type from "typebox";
 
+export const MAX_GENERATION_TEXT_CHARACTERS = 2_000_000;
+
 export const AiMessageSchema = Type.Object(
   {
     role: Type.Union([
@@ -83,7 +85,7 @@ export const GenerationResultSchema = Type.Object(
     requestId: Type.String({ minLength: 1, maxLength: 128 }),
     providerId: Type.String({ minLength: 1, maxLength: 120 }),
     modelId: Type.String({ minLength: 1, maxLength: 160 }),
-    text: Type.String({ maxLength: 2_000_000 }),
+    text: Type.String({ maxLength: MAX_GENERATION_TEXT_CHARACTERS }),
     finishReason: Type.String({ minLength: 1, maxLength: 100 }),
     latencyMs: Type.Number({ minimum: 0 }),
     completedAt: Type.String({ minLength: 20, maxLength: 40 }),
