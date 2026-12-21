@@ -39,6 +39,18 @@ test("mock provider returns the provider-neutral generation result", async () =>
   assert.equal("apiKey" in result, false);
 });
 
+test("mock provider enforces the generation output size limit", async () => {
+  const provider = new MockProvider({
+    responseText: "x".repeat(2_000_001),
+  });
+
+  await assert.rejects(
+    provider.generate(request),
+    (error) =>
+      error instanceof ProviderError && error.code === "PROTOCOL_ERROR",
+  );
+});
+
 test("mock streaming emits text deltas followed by completion metadata", async () => {
   const provider = new MockProvider({
     responseText: "abcdefgh",
