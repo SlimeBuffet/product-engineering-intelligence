@@ -326,9 +326,7 @@ test("archived conversations allow idempotent replay but reject new messages", a
     input,
   );
 
-  await connection.db
-    .update(conversations)
-    .set({ status: "archived" });
+  await connection.db.update(conversations).set({ status: "archived" });
 
   const retry = await service.createUserMessage(
     "owner_one",
