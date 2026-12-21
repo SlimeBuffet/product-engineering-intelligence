@@ -20,7 +20,8 @@ ADRs record decisions that affect system structure, technology, contracts, or op
 | [0005](ADR-0005-workflow-and-event-processing.md)    | Event processing and durable workflow boundary              | Accepted for Phase 0–1; Temporal deferred       |
 | [0006](ADR-0006-workspace-project-identity.md)       | Tenant boundary, membership roles, and project scoping      | Accepted for the initial identity model         |
 | [0007](ADR-0007-observability-baseline.md)           | API logs, metrics, request correlation, and tracing         | Accepted for the initial API baseline           |
-| [0009](ADR-0009-ai-provider-adapter.md)              | Provider-neutral AI adapter and OpenAI-compatible transport | Proposed pending CI and maintainer review       |\n| [0010](ADR-0010-structured-output-validation.md)      | Provider-neutral structured model output validation         | Proposed pending CI and maintainer review       |
+| [0009](ADR-0009-ai-provider-adapter.md)              | Provider-neutral AI adapter and OpenAI-compatible transport | Proposed pending CI and maintainer review       |
+| [0010](ADR-0010-structured-output-validation.md)      | Provider-neutral structured model output validation         | Proposed pending CI and maintainer review       |
 
 ## Required ADR sections
 
