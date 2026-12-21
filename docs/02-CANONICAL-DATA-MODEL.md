@@ -165,3 +165,27 @@ Support deletion/export policies while preserving required audit integrity. Reda
 - `project_repositories` stores repository metadata with a composite foreign key to (`workspace_id`, `project_id`). GitHub is the first supported provider; no credentials are stored.
 - Creating a workspace and its owner membership is atomic.
 - Membership is checked in the same database transaction as workspace/project mutations. A client-supplied workspace ID is a selector, never proof of authorization.
+
+
+## Conversation and message contract baseline
+
+The initial conversation contract is scoped to exactly one workspace and one project. A conversation has an active or archived lifecycle state, an optional title, and creation/update timestamps. Its reference carries the workspace, project, and conversation IDs together so callers cannot accidentally address a conversation without its tenant and project context.
+
+Persisted messages belong to one conversation and repeat the workspace/project scope for explicit authorization and query boundaries. The initial persisted roles are user, assistant, and tool. The initial text-content contract is bounded to 40,000 characters; attachment references and multimodal content are deferred to the attachment-ingestion task.
+
+User-facing create inputs intentionally do not accept a role, actor ID, workspace ID, project ID, or conversation ID. Future API handlers must derive the actor from the authenticated session and resource scope from the authorized route context. The optional client message ID is a deduplication key for retries; persistence code must enforce its uniqueness within the relevant conversation scope.
+
+Conversation updates currently allow title changes only. Archive/restore actions, message streaming and cancellation, tool-call transport, and attachment ingestion remain separate implementation tasks. These schemas define runtime boundaries only; they do not imply that persistence or HTTP handlers exist.
+
+## Conversation persistence baseline
+
+The conversation persistence implementation adds two tenant-scoped tables:
+
+- `conversations` references the exact (`workspace_id`, `project_id`) pair and has an active/archived lifecycle.
+- `conversation_messages` references the exact (`workspace_id`, `project_id`, `conversation_id`) tuple. The database rejects messages whose conversation belongs to another project or workspace.
+
+Message roles are constrained to user, assistant, and tool. Text content is non-empty and limited to 40,000 characters. The optional `client_message_id` is unique within a conversation, allowing safe retries without imposing global uniqueness across users or projects. Messages are listed in deterministic `created_at`, then ID order.
+
+The domain service requires workspace membership and an existing active workspace/project before creating a conversation. It derives message role and all scope IDs server-side. Reusing a client message ID with the same content returns the existing message; reusing it with different content is a conflict. Archived conversations remain readable but cannot be renamed or receive new messages.
+
+The persistence/domain layer is proposed in [CONV-002 / Issue #51](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/51). The authenticated v1 HTTP routes for listing, creating, reading, and renaming conversations and for listing/adding user messages are proposed in [CONV-003 / Issue #53](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/53). Routes receive their actor from the server authentication resolver and use the same domain membership checks; caller-supplied actor IDs and message roles are not accepted. Model invocation, streaming, cancellation, attachments, archive/restore endpoints, and retention/deletion policies remain out of scope.
