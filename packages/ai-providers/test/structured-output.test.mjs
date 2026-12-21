@@ -276,7 +276,7 @@ test("reports missing required and unexpected properties with precise paths", as
   );
 });
 
-test("caps validation issues when many required properties are missing", async () => {
+test("caps missing-field issues", async () => {
   const properties = {};
   for (let index = 0; index < 75; index += 1) {
     properties[`field-${index}`] = Type.String();
@@ -300,7 +300,7 @@ test("caps validation issues when many required properties are missing", async (
   );
 });
 
-test("caps validation issues when many additional properties are rejected", async () => {
+test("caps unknown-field issues", async () => {
   const schema = Type.Object({}, { additionalProperties: false });
   const extraProperties = {};
   for (let index = 0; index < 75; index += 1) {
