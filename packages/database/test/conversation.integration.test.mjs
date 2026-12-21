@@ -349,6 +349,91 @@ test("archived conversations allow idempotent replay but reject new messages", a
   );
 });
 
+test("archived projects are read-only", async (t) => {
+  const { service, workspaceService, workspace, project } =
+    await createHarness(t);
+  const conversation = await service.createConversation(
+    "owner_one",
+    workspace.id,
+    project.id,
+  );
+  const input = {
+    content: "Message saved before project archive",
+    clientMessageId: "client_before_project_archive",
+  };
+  const original = await service.createUserMessage(
+    "owner_one",
+    workspace.id,
+    project.id,
+    conversation.id,
+    input,
+  );
+
+  await workspaceService.updateProject("owner_one", workspace.id, project.id, {
+    status: "archived",
+  });
+
+  const existingConversation = await service.getConversation(
+    "owner_one",
+    workspace.id,
+    project.id,
+    conversation.id,
+  );
+  assert.equal(existingConversation.id, conversation.id);
+
+  const existingMessages = await service.listMessages(
+    "owner_one",
+    workspace.id,
+    project.id,
+    conversation.id,
+  );
+  assert.deepEqual(
+    existingMessages.map((message) => message.id),
+    [original.id],
+  );
+
+  const retry = await service.createUserMessage(
+    "owner_one",
+    workspace.id,
+    project.id,
+    conversation.id,
+    input,
+  );
+  assert.equal(retry.id, original.id);
+
+  await assert.rejects(
+    service.renameConversation(
+      "owner_one",
+      workspace.id,
+      project.id,
+      conversation.id,
+      "Must not rename an archived project's conversation",
+    ),
+    (error) => error instanceof ConversationError && error.statusCode === 409,
+  );
+  await assert.rejects(
+    service.createUserMessage(
+      "owner_one",
+      workspace.id,
+      project.id,
+      conversation.id,
+      { content: "A new message must be rejected." },
+    ),
+    (error) => error instanceof ConversationError && error.statusCode === 409,
+  );
+
+  const afterRejectedWrites = await service.listMessages(
+    "owner_one",
+    workspace.id,
+    project.id,
+    conversation.id,
+  );
+  assert.deepEqual(
+    afterRejectedWrites.map((message) => message.id),
+    [original.id],
+  );
+});
+
 test("concurrent retries with the same client message ID persist exactly one message", async (t) => {
   const { connection, workspace, project } = await createHarness(t);
   const setupService = new ConversationService(
