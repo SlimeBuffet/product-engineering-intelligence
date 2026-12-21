@@ -636,3 +636,60 @@ test("surfaces identity-provider key-fetch failures as a safe service-unavailabl
     AuthenticationUnavailableError,
   );
 });
+test("rejects a removed signing key after the cached JWKS expires", async () => {
+  const oldKeys = await makeRsaKeys("rotation-removed-key");
+  const newKeys = await makeRsaKeys("rotation-current-key");
+
+  await withJwksServer(
+    oldKeys.publicJwk,
+    async ({ issuer, jwksUrl, rotate }) => {
+      const adapter = new OidcJwtAuthAdapter({
+        issuer,
+        audience,
+        jwksUrl,
+        allowInsecureLoopback: true,
+        jwksCacheMaxAgeMs: 30_000,
+      });
+      const oldToken = await signAccessToken(
+        oldKeys.privateKey,
+        oldKeys.kid,
+        { iss: issuer },
+      );
+      const newToken = await signAccessToken(
+        newKeys.privateKey,
+        newKeys.kid,
+        { iss: issuer },
+      );
+
+      assert.ok(
+        await adapter.authenticate({
+          authorizationHeader: `Bearer ${oldToken}`,
+        }),
+      );
+
+      // Publish only the replacement key. Once the cached set expires, the
+      // active adapter must refresh before accepting the replacement token.
+      rotate(newKeys.publicJwk);
+      const originalDateNow = Date.now;
+      Date.now = () => originalDateNow() + 31_000;
+      try {
+        const newIdentity = await adapter.authenticate({
+          authorizationHeader: `Bearer ${newToken}`,
+        });
+        assert.ok(newIdentity);
+        assert.equal(newIdentity.subject, "external-user-123");
+
+        // The refreshed set no longer contains the old key. A token signed
+        // with that removed key must not remain valid after cache expiry.
+        assert.equal(
+          await adapter.authenticate({
+            authorizationHeader: `Bearer ${oldToken}`,
+          }),
+          null,
+        );
+      } finally {
+        Date.now = originalDateNow;
+      }
+    },
+  );
+});
