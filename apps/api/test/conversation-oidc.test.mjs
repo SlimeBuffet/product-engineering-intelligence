@@ -65,149 +65,140 @@ function conversationService(calls) {
   };
 }
 
-test(
-  "OIDC bearer token resolves a trusted conversation actor and ignores spoofed actor headers",
-  async (t) => {
-    const { publicKey, privateKey } = await generateKeyPair("RS256");
-    const publicJwk = await exportJWK(publicKey);
-    const kid = "api-oidc-test-key";
-    Object.assign(publicJwk, { kid, use: "sig", alg: "RS256" });
-    const jwks = await startJwksServer(publicJwk);
-    const adapter = new OidcJwtAuthAdapter({
-      issuer: jwks.issuer,
-      audience,
-      jwksUrl: jwks.jwksUrl,
-      allowInsecureLoopback: true,
-    });
-    const calls = [];
-    const app = buildApp({
-      environment: "test",
-      logger: false,
-      metricsEnabled: false,
-      conversationService: conversationService(calls),
-      authAdapter: adapter,
-    });
-    t.after(async () => {
-      await app.close();
-      await jwks.close();
-    });
+test("OIDC bearer token resolves a trusted conversation actor and ignores spoofed actor headers", async (t) => {
+  const { publicKey, privateKey } = await generateKeyPair("RS256");
+  const publicJwk = await exportJWK(publicKey);
+  const kid = "api-oidc-test-key";
+  Object.assign(publicJwk, { kid, use: "sig", alg: "RS256" });
+  const jwks = await startJwksServer(publicJwk);
+  const adapter = new OidcJwtAuthAdapter({
+    issuer: jwks.issuer,
+    audience,
+    jwksUrl: jwks.jwksUrl,
+    allowInsecureLoopback: true,
+  });
+  const calls = [];
+  const app = buildApp({
+    environment: "test",
+    logger: false,
+    metricsEnabled: false,
+    conversationService: conversationService(calls),
+    authAdapter: adapter,
+  });
+  t.after(async () => {
+    await app.close();
+    await jwks.close();
+  });
 
-    const token = await makeAccessToken(privateKey, kid, jwks.issuer);
-    const response = await app.inject({
-      method: "GET",
-      url: conversationUrl,
-      headers: {
-        authorization: `Bearer ${token}`,
-        "x-actor-id": "spoofed_actor",
-      },
-    });
-    assert.equal(response.statusCode, 200);
-    assert.deepEqual(response.json().conversations, []);
-    assert.equal(calls.length, 1);
-    assert.match(calls[0][0], /^act_[a-f0-9]{64}$/);
-    assert.notEqual(calls[0][0], "spoofed_actor");
-  },
-);
+  const token = await makeAccessToken(privateKey, kid, jwks.issuer);
+  const response = await app.inject({
+    method: "GET",
+    url: conversationUrl,
+    headers: {
+      authorization: `Bearer ${token}`,
+      "x-actor-id": "spoofed_actor",
+    },
+  });
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(response.json().conversations, []);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0][0], /^act_[a-f0-9]{64}$/);
+  assert.notEqual(calls[0][0], "spoofed_actor");
+});
 
-test(
-  "missing and invalid OIDC credentials are rejected before domain execution",
-  async (t) => {
-    const { publicKey, privateKey } = await generateKeyPair("RS256");
-    const publicJwk = await exportJWK(publicKey);
-    const kid = "api-oidc-negative-key";
-    Object.assign(publicJwk, { kid, use: "sig", alg: "RS256" });
-    const jwks = await startJwksServer(publicJwk);
-    const adapter = new OidcJwtAuthAdapter({
-      issuer: jwks.issuer,
-      audience,
-      jwksUrl: jwks.jwksUrl,
-      allowInsecureLoopback: true,
-    });
-    const calls = [];
-    const app = buildApp({
-      environment: "test",
-      logger: false,
-      metricsEnabled: false,
-      conversationService: conversationService(calls),
-      authAdapter: adapter,
-    });
-    t.after(async () => {
-      await app.close();
-      await jwks.close();
-    });
+test("missing and invalid OIDC credentials are rejected before domain execution", async (t) => {
+  const { publicKey, privateKey } = await generateKeyPair("RS256");
+  const publicJwk = await exportJWK(publicKey);
+  const kid = "api-oidc-negative-key";
+  Object.assign(publicJwk, { kid, use: "sig", alg: "RS256" });
+  const jwks = await startJwksServer(publicJwk);
+  const adapter = new OidcJwtAuthAdapter({
+    issuer: jwks.issuer,
+    audience,
+    jwksUrl: jwks.jwksUrl,
+    allowInsecureLoopback: true,
+  });
+  const calls = [];
+  const app = buildApp({
+    environment: "test",
+    logger: false,
+    metricsEnabled: false,
+    conversationService: conversationService(calls),
+    authAdapter: adapter,
+  });
+  t.after(async () => {
+    await app.close();
+    await jwks.close();
+  });
 
-    const missing = await app.inject({
-      method: "GET",
-      url: conversationUrl,
-    });
-    const wrongIssuerToken = await makeAccessToken(
-      privateKey,
-      kid,
-      jwks.issuer,
-      "http://127.0.0.1:1/untrusted-issuer",
-    );
-    const invalid = await app.inject({
-      method: "GET",
-      url: conversationUrl,
-      headers: { authorization: `Bearer ${wrongIssuerToken}` },
-    });
-    assert.equal(missing.statusCode, 401);
-    assert.equal(missing.json().error.code, "UNAUTHENTICATED");
-    assert.equal(invalid.statusCode, 401);
-    assert.equal(invalid.json().error.code, "UNAUTHENTICATED");
-    assert.equal(calls.length, 0);
-  },
-);
+  const missing = await app.inject({
+    method: "GET",
+    url: conversationUrl,
+  });
+  const wrongIssuerToken = await makeAccessToken(
+    privateKey,
+    kid,
+    jwks.issuer,
+    "http://127.0.0.1:1/untrusted-issuer",
+  );
+  const invalid = await app.inject({
+    method: "GET",
+    url: conversationUrl,
+    headers: { authorization: `Bearer ${wrongIssuerToken}` },
+  });
+  assert.equal(missing.statusCode, 401);
+  assert.equal(missing.json().error.code, "UNAUTHENTICATED");
+  assert.equal(invalid.statusCode, 401);
+  assert.equal(invalid.json().error.code, "UNAUTHENTICATED");
+  assert.equal(calls.length, 0);
+});
 
-test(
-  "JWKS outages return a sanitized service-unavailable response",
-  async (t) => {
-    const { publicKey, privateKey } = await generateKeyPair("RS256");
-    const publicJwk = await exportJWK(publicKey);
-    const kid = "api-oidc-outage-key";
-    Object.assign(publicJwk, { kid, use: "sig", alg: "RS256" });
+test("JWKS outages return a sanitized service-unavailable response", async (t) => {
+  const { publicKey, privateKey } = await generateKeyPair("RS256");
+  const publicJwk = await exportJWK(publicKey);
+  const kid = "api-oidc-outage-key";
+  Object.assign(publicJwk, { kid, use: "sig", alg: "RS256" });
 
-    const unreachableServer = createServer();
-    await new Promise((resolve, reject) => {
-      unreachableServer.once("error", reject);
-      unreachableServer.listen(0, "127.0.0.1", resolve);
-    });
-    const address = unreachableServer.address();
-    assert.ok(address && typeof address === "object");
-    const jwksUrl = `http://127.0.0.1:${address.port}/jwks`;
-    const issuer = `http://127.0.0.1:${address.port}/issuer`;
-    await new Promise((resolve, reject) => {
-      unreachableServer.close((error) => (error ? reject(error) : resolve()));
-    });
+  const unreachableServer = createServer();
+  await new Promise((resolve, reject) => {
+    unreachableServer.once("error", reject);
+    unreachableServer.listen(0, "127.0.0.1", resolve);
+  });
+  const address = unreachableServer.address();
+  assert.ok(address && typeof address === "object");
+  const jwksUrl = `http://127.0.0.1:${address.port}/jwks`;
+  const issuer = `http://127.0.0.1:${address.port}/issuer`;
+  await new Promise((resolve, reject) => {
+    unreachableServer.close((error) => (error ? reject(error) : resolve()));
+  });
 
-    const adapter = new OidcJwtAuthAdapter({
-      issuer,
-      audience,
-      jwksUrl,
-      jwksTimeoutMs: 500,
-      allowInsecureLoopback: true,
-    });
-    const app = buildApp({
-      environment: "test",
-      logger: false,
-      metricsEnabled: false,
-      conversationService: conversationService([]),
-      authAdapter: adapter,
-    });
-    t.after(() => app.close());
+  const adapter = new OidcJwtAuthAdapter({
+    issuer,
+    audience,
+    jwksUrl,
+    jwksTimeoutMs: 500,
+    allowInsecureLoopback: true,
+  });
+  const app = buildApp({
+    environment: "test",
+    logger: false,
+    metricsEnabled: false,
+    conversationService: conversationService([]),
+    authAdapter: adapter,
+  });
+  t.after(() => app.close());
 
-    const token = await makeAccessToken(privateKey, kid, issuer);
-    const response = await app.inject({
-      method: "GET",
-      url: conversationUrl,
-      headers: { authorization: `Bearer ${token}` },
-    });
-    assert.equal(response.statusCode, 503);
-    assert.equal(response.json().error.code, "SERVICE_UNAVAILABLE");
-    assert.equal(
-      response.json().error.message,
-      "The service is temporarily unavailable.",
-    );
-    assert.equal(JSON.stringify(response.json()).includes(jwksUrl), false);
-  },
-);
+  const token = await makeAccessToken(privateKey, kid, issuer);
+  const response = await app.inject({
+    method: "GET",
+    url: conversationUrl,
+    headers: { authorization: `Bearer ${token}` },
+  });
+  assert.equal(response.statusCode, 503);
+  assert.equal(response.json().error.code, "SERVICE_UNAVAILABLE");
+  assert.equal(
+    response.json().error.message,
+    "The service is temporarily unavailable.",
+  );
+  assert.equal(JSON.stringify(response.json()).includes(jwksUrl), false);
+});
