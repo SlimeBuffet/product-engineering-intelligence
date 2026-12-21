@@ -117,7 +117,7 @@ test("missing resolver fails closed", async (t) => {
   assert.equal(response.json().error.code, "UNAUTHENTICATED");
 });
 
-test("production startup refuses protected routes without a trusted actor resolver", () => {
+test("production startup refuses protected routes without an OIDC adapter", () => {
   const { service } = createStubService();
 
   assert.throws(
@@ -127,7 +127,7 @@ test("production startup refuses protected routes without a trusted actor resolv
         logger: false,
         conversationService: service,
       }),
-    /authenticated actor resolver must be configured/,
+    /OIDC authentication adapter is required/,
   );
 });
 
@@ -137,13 +137,26 @@ test("production protected routes start with an injected trusted actor resolver"
     environment: "production",
     logger: false,
     conversationService: service,
-    resolveActor: async () => ({ actorId: "production_actor" }),
+    authAdapter: {
+      authenticate: async ({ authorizationHeader }) =>
+        authorizationHeader === "Bearer production-token"
+          ? {
+              actorId: "production_actor",
+              issuer: "https://identity.example/issuer",
+              subject: "production-subject",
+              scopes: [],
+              issuedAt: 1797830000,
+              expiresAt: 1797830300,
+            }
+          : null,
+    },
   });
   t.after(() => app.close());
 
   const response = await app.inject({
     method: "GET",
     url: conversationUrl,
+    headers: { authorization: "Bearer production-token" },
   });
 
   assert.equal(response.statusCode, 200);
