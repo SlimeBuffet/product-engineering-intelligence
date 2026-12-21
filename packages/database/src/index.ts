@@ -93,4 +93,5 @@ export {
 } from "./migrations.js";
 
 export { createWorkspaceProjectStore } from "./workspace-project-store.js";
+export { createConversationStore } from "./conversation-store.js";
 export { createOutboxRelayStore, processMessageOnce } from "./outbox-store.js";
