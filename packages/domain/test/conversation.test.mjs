@@ -395,13 +395,9 @@ test("archived projects are read-only", async () => {
     (error) => error instanceof ConversationError && error.statusCode === 409,
   );
   await assert.rejects(
-    service.createUserMessage(
-      "actor_1",
-      "ws_1",
-      "prj_1",
-      conversation.id,
-      { content: "A new message must be rejected." },
-    ),
+    service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
+      content: "A new message must be rejected.",
+    }),
     (error) => error instanceof ConversationError && error.statusCode === 409,
   );
   assert.equal(memory.messages.size, 1);
