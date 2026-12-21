@@ -57,15 +57,15 @@ export interface StructuredOutputAttemptMetadata {
   usage?: GenerationResult["usage"];
 }
 
-export interface StructuredOutputResult<TSchema extends TSchema> {
-  value: Static<TSchema>;
+export interface StructuredOutputResult<TSchemaType extends TSchema> {
+  value: Static<TSchemaType>;
   schemaVersion: string;
   attemptCount: number;
   generations: readonly StructuredOutputAttemptMetadata[];
 }
 
-export interface StructuredOutputOptions<TSchema extends TSchema> {
-  schema: TSchema;
+export interface StructuredOutputOptions<TSchemaType extends TSchema> {
+  schema: TSchemaType;
   schemaVersion: string;
   generate: (
     context: StructuredOutputGenerationContext,
@@ -81,8 +81,8 @@ const DEFAULT_MAX_OUTPUT_CHARACTERS = 200_000;
 const MAX_ALLOWED_OUTPUT_CHARACTERS = 2_000_000;
 const MAX_VALIDATION_ISSUES = 50;
 
-function validateOptions<TSchema extends TSchema>(
-  options: StructuredOutputOptions<TSchema>,
+function validateOptions<TSchemaType extends TSchema>(
+  options: StructuredOutputOptions<TSchemaType>,
 ): { maxAttempts: number; maxOutputCharacters: number } {
   if (
     typeof options.schemaVersion !== "string" ||
@@ -143,9 +143,9 @@ function toValidationIssues(
  * readable issues in memory only. Provider/network errors are propagated and
  * are not retried here.
  */
-export async function generateStructuredOutput<TSchema extends TSchema>(
-  options: StructuredOutputOptions<TSchema>,
-): Promise<StructuredOutputResult<TSchema>> {
+export async function generateStructuredOutput<TSchemaType extends TSchema>(
+  options: StructuredOutputOptions<TSchemaType>,
+): Promise<StructuredOutputResult<TSchemaType>> {
   const { maxAttempts, maxOutputCharacters } = validateOptions(options);
   const generations: StructuredOutputAttemptMetadata[] = [];
   let previousOutput: string | undefined;
@@ -223,7 +223,7 @@ export async function generateStructuredOutput<TSchema extends TSchema>(
     }
 
     return {
-      value: parsed as Static<TSchema>,
+      value: parsed as Static<TSchemaType>,
       schemaVersion: options.schemaVersion,
       attemptCount: generations.length,
       generations,
