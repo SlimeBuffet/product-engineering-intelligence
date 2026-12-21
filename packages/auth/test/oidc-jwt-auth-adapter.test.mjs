@@ -689,3 +689,61 @@ test("rejects a removed signing key after the cached JWKS expires", async () => 
     },
   );
 });
+test("rejects JWKS redirects without following them", async () => {
+  const keys = await makeRsaKeys();
+  let redirectedRequestReached = false;
+
+  const destinationServer = createServer((_request, response) => {
+    redirectedRequestReached = true;
+    response.writeHead(200, { "content-type": "application/json" });
+    response.end(JSON.stringify({ keys: [keys.publicJwk] }));
+  });
+  await new Promise((resolve, reject) => {
+    destinationServer.once("error", reject);
+    destinationServer.listen(0, "127.0.0.1", resolve);
+  });
+
+  const destinationAddress = destinationServer.address();
+  assert.ok(destinationAddress && typeof destinationAddress === "object");
+  const destinationUrl = `http://127.0.0.1:${destinationAddress.port}/jwks`;
+
+  const redirectServer = createServer((_request, response) => {
+    response.writeHead(302, { location: destinationUrl });
+    response.end();
+  });
+  await new Promise((resolve, reject) => {
+    redirectServer.once("error", reject);
+    redirectServer.listen(0, "127.0.0.1", resolve);
+  });
+
+  const redirectAddress = redirectServer.address();
+  assert.ok(redirectAddress && typeof redirectAddress === "object");
+  const baseUrl = `http://127.0.0.1:${redirectAddress.port}`;
+
+  try {
+    const adapter = new OidcJwtAuthAdapter({
+      issuer: `${baseUrl}/issuer`,
+      audience,
+      jwksUrl: `${baseUrl}/jwks`,
+      allowInsecureLoopback: true,
+    });
+    const token = await signAccessToken(keys.privateKey, keys.kid, {
+      iss: `${baseUrl}/issuer`,
+    });
+
+    await assert.rejects(
+      adapter.authenticate({ authorizationHeader: `Bearer ${token}` }),
+      AuthenticationUnavailableError,
+    );
+    assert.equal(redirectedRequestReached, false);
+  } finally {
+    await Promise.all(
+      [redirectServer, destinationServer].map(
+        (server) =>
+          new Promise((resolve, reject) => {
+            server.close((error) => (error ? reject(error) : resolve()));
+          }),
+      ),
+    );
+  }
+});
