@@ -4,6 +4,8 @@
 
 `apps/web` is the user-facing Next.js App Router application. It owns presentation, navigation, responsive layout, and browser interactions. API authentication, authorization, workspace membership, and product rules remain server-owned responsibilities.
 
+The workspace is part of the root npm workspace and uses the same pinned Node.js and npm versions as the rest of the repository.
+
 ## Local development
 
 From the repository root:
