@@ -277,11 +277,11 @@ test("reports missing required and unexpected properties with precise paths", as
 });
 
 test("caps validation issues when many required properties are missing", async () => {
-  const schema = Type.Object(
-    Object.fromEntries(
-      Array.from({ length: 75 }, (_, index) => [`field-${index}`, Type.String()]),
-    ),
-  );
+  const properties = {};
+  for (let index = 0; index < 75; index += 1) {
+    properties[`field-${index}`] = Type.String();
+  }
+  const schema = Type.Object(properties);
 
   await assert.rejects(
     generateStructuredOutput({
@@ -302,9 +302,10 @@ test("caps validation issues when many required properties are missing", async (
 
 test("caps validation issues when many additional properties are rejected", async () => {
   const schema = Type.Object({}, { additionalProperties: false });
-  const extraProperties = Object.fromEntries(
-    Array.from({ length: 75 }, (_, index) => [`extra-${index}`, true]),
-  );
+  const extraProperties = {};
+  for (let index = 0; index < 75; index += 1) {
+    extraProperties[`extra-${index}`] = true;
+  }
 
   await assert.rejects(
     generateStructuredOutput({
