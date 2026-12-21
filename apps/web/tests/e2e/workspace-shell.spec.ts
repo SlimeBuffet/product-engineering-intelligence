@@ -56,7 +56,10 @@ test("keeps project navigation usable on a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
-  const menu = page.getByRole("button", { name: "Browse workspace" });
+  const mobileNavigation = page.locator(".mobile-navigation");
+  await expect(mobileNavigation).toBeVisible();
+
+  const menu = mobileNavigation.locator("summary");
   await expect(menu).toBeVisible();
   await menu.click();
   await expect(
