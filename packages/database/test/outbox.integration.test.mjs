@@ -477,3 +477,43 @@ test("failed consumer transaction rolls back its processed marker and can be ret
 
   assert.deepEqual(retry, { processed: true, result: "complete" });
 });
+
+
+test("outbox status rows must keep lease and publication metadata consistent", async (t) => {
+  const { connection, service } = await createHarness(t);
+  const { workspace } = await createProjectWithEvent(service);
+  const message = await connection.pool.query(
+    "select id from pei.outbox_messages where workspace_id = $1 limit 1",
+    [workspace.id],
+  );
+  const messageId = message.rows[0].id;
+
+  await assert.rejects(
+    connection.pool.query(
+      "update pei.outbox_messages set status = 'processing' where id = $1",
+      [messageId],
+    ),
+    (error) => error.code === "23514",
+  );
+
+  await assert.rejects(
+    connection.pool.query(
+      "update pei.outbox_messages set status = 'published', published_at = now() where id = $1",
+      [messageId],
+    ),
+    (error) => error.code === "23514",
+  );
+
+  const stored = await connection.pool.query(
+    "select status, attempts, locked_at, lease_expires_at, claim_token, published_at from pei.outbox_messages where id = $1",
+    [messageId],
+  );
+  assert.deepEqual(stored.rows[0], {
+    status: "pending",
+    attempts: 0,
+    locked_at: null,
+    lease_expires_at: null,
+    claim_token: null,
+    published_at: null,
+  });
+});
