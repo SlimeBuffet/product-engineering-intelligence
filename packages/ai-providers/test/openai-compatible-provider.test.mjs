@@ -327,3 +327,64 @@ test("rejects provider redirects without forwarding prompts", async () => {
 
   assert.equal(redirectedRequests, 0);
 });
+
+
+function hangingJsonFetcher() {
+  return async (_input, init) =>
+    new Response(
+      new ReadableStream({
+        start(controller) {
+          init.signal.addEventListener(
+            "abort",
+            () => {
+              controller.error(new DOMException("Request aborted", "AbortError"));
+            },
+            { once: true },
+          );
+          controller.enqueue(new TextEncoder().encode("{"));
+        },
+      }),
+      {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      },
+    );
+}
+
+test("normalizes a timeout while reading a generation response body", async () => {
+  const adapter = new OpenAiCompatibleProvider({
+    baseUrl: "http://127.0.0.1:8000/v1",
+    apiKey: "test",
+    timeoutMs: 100,
+    fetcher: hangingJsonFetcher(),
+  });
+
+  await assert.rejects(
+    adapter.generate({
+      providerId: "openai-compatible",
+      modelId: "test-model",
+      messages: [{ role: "user", content: "Hello." }],
+    }),
+    (error) =>
+      error instanceof ProviderError &&
+      error.code === "TIMEOUT" &&
+      error.retryable,
+  );
+});
+
+test("normalizes a timeout while reading the model-list response body", async () => {
+  const adapter = new OpenAiCompatibleProvider({
+    baseUrl: "http://127.0.0.1:8000/v1",
+    apiKey: "test",
+    timeoutMs: 100,
+    fetcher: hangingJsonFetcher(),
+  });
+
+  await assert.rejects(
+    adapter.listModels(),
+    (error) =>
+      error instanceof ProviderError &&
+      error.code === "TIMEOUT" &&
+      error.retryable,
+  );
+});
