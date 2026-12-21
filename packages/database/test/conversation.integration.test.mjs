@@ -59,6 +59,34 @@ async function createHarness(t) {
   return { connection, service, workspaceService, workspace, project };
 }
 
+
+function createRacingConversationService(connection) {
+  const store = createConversationStore(connection.db);
+  let initialLookupCount = 0;
+  let releaseInitialLookups;
+  const initialLookupsReady = new Promise((resolve) => {
+    releaseInitialLookups = resolve;
+  });
+
+  return new ConversationService({
+    transaction: (operation) =>
+      store.transaction((transaction) =>
+        operation({
+          ...transaction,
+          findMessageByClientId: async (...args) => {
+            const message = await transaction.findMessageByClientId(...args);
+            if (!message && initialLookupCount < 2) {
+              initialLookupCount += 1;
+              if (initialLookupCount === 2) releaseInitialLookups();
+              await initialLookupsReady;
+            }
+            return message;
+          },
+        }),
+      ),
+  });
+}
+
 test("persists a conversation, renames it, and stores idempotent user messages", async (t) => {
   const { service, workspace, project } = await createHarness(t);
   const conversation = await service.createConversation(
@@ -257,4 +285,105 @@ test("database checks reject unsupported roles, blank content, and invalid title
       status: "active",
     }),
   );
+});
+
+
+test("concurrent retries with the same client message ID persist exactly one message", async (t) => {
+  const { connection, workspace, project } = await createHarness(t);
+  const setupService = new ConversationService(
+    createConversationStore(connection.db),
+  );
+  const conversation = await setupService.createConversation(
+    "owner_one",
+    workspace.id,
+    project.id,
+  );
+  const service = createRacingConversationService(connection);
+  const input = {
+    content: "The same request is retried concurrently.",
+    clientMessageId: "client_concurrent_same",
+  };
+
+  const [first, retry] = await Promise.all([
+    service.createUserMessage(
+      "owner_one",
+      workspace.id,
+      project.id,
+      conversation.id,
+      input,
+    ),
+    service.createUserMessage(
+      "owner_one",
+      workspace.id,
+      project.id,
+      conversation.id,
+      input,
+    ),
+  ]);
+
+  assert.equal(first.id, retry.id);
+  const messages = await service.listMessages(
+    "owner_one",
+    workspace.id,
+    project.id,
+    conversation.id,
+  );
+  assert.deepEqual(
+    messages.map((message) => message.id),
+    [first.id],
+  );
+});
+
+test("concurrent reuse of one client message ID with different content conflicts safely", async (t) => {
+  const { connection, workspace, project } = await createHarness(t);
+  const setupService = new ConversationService(
+    createConversationStore(connection.db),
+  );
+  const conversation = await setupService.createConversation(
+    "owner_one",
+    workspace.id,
+    project.id,
+  );
+  const service = createRacingConversationService(connection);
+  const clientMessageId = "client_concurrent_conflict";
+
+  const results = await Promise.allSettled([
+    service.createUserMessage(
+      "owner_one",
+      workspace.id,
+      project.id,
+      conversation.id,
+      {
+        content: "First concurrent payload.",
+        clientMessageId,
+      },
+    ),
+    service.createUserMessage(
+      "owner_one",
+      workspace.id,
+      project.id,
+      conversation.id,
+      {
+        content: "Different concurrent payload.",
+        clientMessageId,
+      },
+    ),
+  ]);
+
+  const fulfilled = results.filter((result) => result.status === "fulfilled");
+  const rejected = results.filter((result) => result.status === "rejected");
+  assert.equal(fulfilled.length, 1);
+  assert.equal(rejected.length, 1);
+  assert.ok(
+    rejected[0].reason instanceof ConversationError &&
+      rejected[0].reason.statusCode === 409,
+  );
+
+  const messages = await service.listMessages(
+    "owner_one",
+    workspace.id,
+    project.id,
+    conversation.id,
+  );
+  assert.equal(messages.length, 1);
 });
