@@ -101,6 +101,52 @@ export const OutboxEnvelopeSchema = Type.Object(
   },
   { additionalProperties: false },
 );
+
+export type DomainEventEnvelope = Type.Static<typeof DomainEventEnvelopeSchema>;
+export type OutboxEnvelope = Type.Static<typeof OutboxEnvelopeSchema>;
+export const ProjectCreatedEventPayloadSchema = Type.Object(
+  {
+    workspaceId: IdentifierSchema,
+    projectId: IdentifierSchema,
+  },
+  { additionalProperties: false },
+);
+
+export const ProjectUpdatedEventPayloadSchema = Type.Object(
+  {
+    workspaceId: IdentifierSchema,
+    projectId: IdentifierSchema,
+    changedFields: Type.Array(
+      Type.Union([
+        Type.Literal("name"),
+        Type.Literal("description"),
+        Type.Literal("status"),
+      ]),
+      { minItems: 1, uniqueItems: true },
+    ),
+  },
+  { additionalProperties: false },
+);
+
+export const ProjectRepositoryLinkedEventPayloadSchema = Type.Object(
+  {
+    workspaceId: IdentifierSchema,
+    projectId: IdentifierSchema,
+    repositoryId: IdentifierSchema,
+  },
+  { additionalProperties: false },
+);
+
+export type ProjectCreatedEventPayload = Type.Static<
+  typeof ProjectCreatedEventPayloadSchema
+>;
+export type ProjectUpdatedEventPayload = Type.Static<
+  typeof ProjectUpdatedEventPayloadSchema
+>;
+export type ProjectRepositoryLinkedEventPayload = Type.Static<
+  typeof ProjectRepositoryLinkedEventPayloadSchema
+>;
+
 export const ArtifactKindSchema = Type.Union([
   Type.Literal("PRODUCT_BRIEF"),
   Type.Literal("PRD"),
