@@ -182,7 +182,6 @@ test("requires every numbered ADR to appear in the ADR index", async () => {
   });
 });
 
-
 test("detects numbered ADR files with missing or malformed slugs", async () => {
   await withFixture(async (root) => {
     const malformed = [
@@ -200,10 +199,7 @@ test("detects numbered ADR files with missing or malformed slugs", async () => {
     await write(root, "docs/adr/ADR-0011.md", malformed);
     await write(root, "docs/adr/README.md", "# ADR index\n");
 
-    const files = [
-      "docs/adr/ADR-0011.md",
-      "docs/adr/README.md",
-    ];
+    const files = ["docs/adr/ADR-0011.md", "docs/adr/README.md"];
     const standards = await checkAdrStandards(root, files);
     const index = await checkAdrIndex(root, files);
 
