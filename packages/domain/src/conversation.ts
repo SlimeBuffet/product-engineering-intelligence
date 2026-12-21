@@ -130,7 +130,8 @@ export class ConversationError extends Error {
     super(message);
     this.name = "ConversationError";
     this.code = code;
-    this.statusCode = code === "NOT_FOUND" ? 404 : code === "INVALID_INPUT" ? 400 : 409;
+    this.statusCode =
+      code === "NOT_FOUND" ? 404 : code === "INVALID_INPUT" ? 400 : 409;
   }
 }
 
@@ -142,7 +143,10 @@ export interface ConversationServiceOptions {
 function requireActorId(value: string): string {
   const actorId = value.trim();
   if (!actorId || actorId.length > 128) {
-    throw new ConversationError("NOT_FOUND", "Workspace or project was not found.");
+    throw new ConversationError(
+      "NOT_FOUND",
+      "Workspace or project was not found.",
+    );
   }
   return actorId;
 }
@@ -273,7 +277,10 @@ export class ConversationService {
     const actor = requireActorId(actorId);
     const normalizedTitle = normalizeTitle(title);
     if (!normalizedTitle) {
-      throw new ConversationError("INVALID_INPUT", "A conversation title is required.");
+      throw new ConversationError(
+        "INVALID_INPUT",
+        "A conversation title is required.",
+      );
     }
     const updatedAt = this.now();
 
@@ -286,7 +293,10 @@ export class ConversationService {
       );
       if (!conversation) this.notFound();
       if (conversation.status !== "active") {
-        throw new ConversationError("CONFLICT", "Archived conversations cannot be renamed.");
+        throw new ConversationError(
+          "CONFLICT",
+          "Archived conversations cannot be renamed.",
+        );
       }
       const updated = await transaction.updateConversation(
         workspaceId,
@@ -320,7 +330,10 @@ export class ConversationService {
         );
         if (!conversation) this.notFound();
         if (conversation.status !== "active") {
-          throw new ConversationError("CONFLICT", "Archived conversations cannot receive messages.");
+          throw new ConversationError(
+            "CONFLICT",
+            "Archived conversations cannot receive messages.",
+          );
         }
 
         if (clientMessageId) {
@@ -372,7 +385,10 @@ export class ConversationService {
   ): Promise<ConversationMessageRecord[]> {
     const actor = requireActorId(actorId);
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
-      throw new ConversationError("INVALID_INPUT", "Message limit must be an integer from 1 to 100.");
+      throw new ConversationError(
+        "INVALID_INPUT",
+        "Message limit must be an integer from 1 to 100.",
+      );
     }
 
     return this.store.transaction(async (transaction) => {
@@ -408,7 +424,10 @@ export class ConversationService {
     const project = await transaction.findProject(workspaceId, projectId);
     if (!project) this.notFound();
     if (requireActiveProject && project.status !== "active") {
-      throw new ConversationError("CONFLICT", "Archived projects cannot start conversations.");
+      throw new ConversationError(
+        "CONFLICT",
+        "Archived projects cannot start conversations.",
+      );
     }
   }
 
