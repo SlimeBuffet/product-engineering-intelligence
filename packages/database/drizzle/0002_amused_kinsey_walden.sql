@@ -18,7 +18,16 @@ CREATE TABLE "pei"."outbox_messages" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "outbox_messages_status_check" CHECK ("pei"."outbox_messages"."status" in ('pending', 'processing', 'published', 'dead')),
-	CONSTRAINT "outbox_messages_attempts_check" CHECK ("pei"."outbox_messages"."attempts" >= 0)
+	CONSTRAINT "outbox_messages_attempts_check" CHECK ("pei"."outbox_messages"."attempts" >= 0),
+	CONSTRAINT "outbox_messages_lease_state_check" CHECK (
+  ("status" = 'pending' AND "locked_at" IS NULL AND "lease_expires_at" IS NULL AND "claim_token" IS NULL AND "published_at" IS NULL)
+  OR
+  ("status" = 'processing' AND "attempts" > 0 AND "locked_at" IS NOT NULL AND "lease_expires_at" IS NOT NULL AND "claim_token" IS NOT NULL AND "published_at" IS NULL)
+  OR
+  ("status" = 'published' AND "attempts" > 0 AND "locked_at" IS NULL AND "lease_expires_at" IS NULL AND "claim_token" IS NULL AND "published_at" IS NOT NULL AND "last_error" IS NULL)
+  OR
+  ("status" = 'dead' AND "attempts" > 0 AND "locked_at" IS NULL AND "lease_expires_at" IS NULL AND "claim_token" IS NULL AND "published_at" IS NULL AND "last_error" IS NOT NULL)
+)
 );
 --> statement-breakpoint
 CREATE TABLE "pei"."processed_messages" (
