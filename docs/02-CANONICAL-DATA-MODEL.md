@@ -167,6 +167,16 @@ Support deletion/export policies while preserving required audit integrity. Reda
 - Membership is checked in the same database transaction as workspace/project mutations. A client-supplied workspace ID is a selector, never proof of authorization.
 
 
+## Conversation and message contract baseline
+
+The initial conversation contract is scoped to exactly one workspace and one project. A conversation has an active or archived lifecycle state, an optional title, and creation/update timestamps. Its reference carries the workspace, project, and conversation IDs together so callers cannot accidentally address a conversation without its tenant and project context.
+
+Persisted messages belong to one conversation and repeat the workspace/project scope for explicit authorization and query boundaries. The initial persisted roles are user, assistant, and tool. The initial text-content contract is bounded to 40,000 characters; attachment references and multimodal content are deferred to the attachment-ingestion task.
+
+User-facing create inputs intentionally do not accept a role, actor ID, workspace ID, project ID, or conversation ID. Future API handlers must derive the actor from the authenticated session and resource scope from the authorized route context. The optional client message ID is a deduplication key for retries; persistence code must enforce its uniqueness within the relevant conversation scope.
+
+Conversation updates currently allow title changes only. Archive/restore actions, message streaming and cancellation, tool-call transport, and attachment ingestion remain separate implementation tasks. These schemas define runtime boundaries only; they do not imply that persistence or HTTP handlers exist.
+
 ## Conversation persistence baseline
 
 The conversation persistence implementation adds two tenant-scoped tables:
