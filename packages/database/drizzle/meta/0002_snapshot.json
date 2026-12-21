@@ -174,14 +174,8 @@
           "tableFrom": "outbox_messages",
           "tableTo": "project_events",
           "schemaTo": "pei",
-          "columnsFrom": [
-            "workspace_id",
-            "event_id"
-          ],
-          "columnsTo": [
-            "workspace_id",
-            "id"
-          ],
+          "columnsFrom": ["workspace_id", "event_id"],
+          "columnsTo": ["workspace_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -200,8 +194,7 @@
         },
         "outbox_messages_lease_state_check": {
           "name": "outbox_messages_lease_state_check",
-          "value":
-            "(\"pei\".\"outbox_messages\".\"status\" = 'pending' AND \"pei\".\"outbox_messages\".\"locked_at\" IS NULL AND \"pei\".\"outbox_messages\".\"lease_expires_at\" IS NULL AND \"pei\".\"outbox_messages\".\"claim_token\" IS NULL AND \"pei\".\"outbox_messages\".\"published_at\" IS NULL) OR (\"pei\".\"outbox_messages\".\"status\" = 'processing' AND \"pei\".\"outbox_messages\".\"attempts\" > 0 AND \"pei\".\"outbox_messages\".\"locked_at\" IS NOT NULL AND \"pei\".\"outbox_messages\".\"lease_expires_at\" IS NOT NULL AND \"pei\".\"outbox_messages\".\"claim_token\" IS NOT NULL AND \"pei\".\"outbox_messages\".\"published_at\" IS NULL) OR (\"pei\".\"outbox_messages\".\"status\" = 'published' AND \"pei\".\"outbox_messages\".\"attempts\" > 0 AND \"pei\".\"outbox_messages\".\"locked_at\" IS NULL AND \"pei\".\"outbox_messages\".\"lease_expires_at\" IS NULL AND \"pei\".\"outbox_messages\".\"claim_token\" IS NULL AND \"pei\".\"outbox_messages\".\"published_at\" IS NOT NULL AND \"pei\".\"outbox_messages\".\"last_error\" IS NULL) OR (\"pei\".\"outbox_messages\".\"status\" = 'dead' AND \"pei\".\"outbox_messages\".\"attempts\" > 0 AND \"pei\".\"outbox_messages\".\"locked_at\" IS NULL AND \"pei\".\"outbox_messages\".\"lease_expires_at\" IS NULL AND \"pei\".\"outbox_messages\".\"claim_token\" IS NULL AND \"pei\".\"outbox_messages\".\"published_at\" IS NULL AND \"pei\".\"outbox_messages\".\"last_error\" IS NOT NULL)"
+          "value": "(\"pei\".\"outbox_messages\".\"status\" = 'pending' AND \"pei\".\"outbox_messages\".\"locked_at\" IS NULL AND \"pei\".\"outbox_messages\".\"lease_expires_at\" IS NULL AND \"pei\".\"outbox_messages\".\"claim_token\" IS NULL AND \"pei\".\"outbox_messages\".\"published_at\" IS NULL) OR (\"pei\".\"outbox_messages\".\"status\" = 'processing' AND \"pei\".\"outbox_messages\".\"attempts\" > 0 AND \"pei\".\"outbox_messages\".\"locked_at\" IS NOT NULL AND \"pei\".\"outbox_messages\".\"lease_expires_at\" IS NOT NULL AND \"pei\".\"outbox_messages\".\"claim_token\" IS NOT NULL AND \"pei\".\"outbox_messages\".\"published_at\" IS NULL) OR (\"pei\".\"outbox_messages\".\"status\" = 'published' AND \"pei\".\"outbox_messages\".\"attempts\" > 0 AND \"pei\".\"outbox_messages\".\"locked_at\" IS NULL AND \"pei\".\"outbox_messages\".\"lease_expires_at\" IS NULL AND \"pei\".\"outbox_messages\".\"claim_token\" IS NULL AND \"pei\".\"outbox_messages\".\"published_at\" IS NOT NULL AND \"pei\".\"outbox_messages\".\"last_error\" IS NULL) OR (\"pei\".\"outbox_messages\".\"status\" = 'dead' AND \"pei\".\"outbox_messages\".\"attempts\" > 0 AND \"pei\".\"outbox_messages\".\"locked_at\" IS NULL AND \"pei\".\"outbox_messages\".\"lease_expires_at\" IS NULL AND \"pei\".\"outbox_messages\".\"claim_token\" IS NULL AND \"pei\".\"outbox_messages\".\"published_at\" IS NULL AND \"pei\".\"outbox_messages\".\"last_error\" IS NOT NULL)"
         }
       },
       "isRLSEnabled": false
@@ -292,12 +285,8 @@
           "tableFrom": "processed_messages",
           "tableTo": "outbox_messages",
           "schemaTo": "pei",
-          "columnsFrom": [
-            "message_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["message_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -305,10 +294,7 @@
       "compositePrimaryKeys": {
         "processed_messages_consumer_message_pk": {
           "name": "processed_messages_consumer_message_pk",
-          "columns": [
-            "consumer_name",
-            "message_id"
-          ]
+          "columns": ["consumer_name", "message_id"]
         }
       },
       "uniqueConstraints": {},
@@ -437,14 +423,8 @@
           "tableFrom": "project_events",
           "tableTo": "projects",
           "schemaTo": "pei",
-          "columnsFrom": [
-            "workspace_id",
-            "project_id"
-          ],
-          "columnsTo": [
-            "workspace_id",
-            "id"
-          ],
+          "columnsFrom": ["workspace_id", "project_id"],
+          "columnsTo": ["workspace_id", "id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -454,10 +434,7 @@
         "project_events_workspace_id_id_uq": {
           "name": "project_events_workspace_id_id_uq",
           "nullsNotDistinct": false,
-          "columns": [
-            "workspace_id",
-            "id"
-          ]
+          "columns": ["workspace_id", "id"]
         }
       },
       "policies": {},
@@ -585,14 +562,8 @@
           "tableFrom": "project_repositories",
           "tableTo": "projects",
           "schemaTo": "pei",
-          "columnsFrom": [
-            "workspace_id",
-            "project_id"
-          ],
-          "columnsTo": [
-            "workspace_id",
-            "id"
-          ],
+          "columnsFrom": ["workspace_id", "project_id"],
+          "columnsTo": ["workspace_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -714,12 +685,8 @@
           "tableFrom": "projects",
           "tableTo": "workspaces",
           "schemaTo": "pei",
-          "columnsFrom": [
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -729,10 +696,7 @@
         "projects_workspace_id_id_uq": {
           "name": "projects_workspace_id_id_uq",
           "nullsNotDistinct": false,
-          "columns": [
-            "workspace_id",
-            "id"
-          ]
+          "columns": ["workspace_id", "id"]
         }
       },
       "policies": {},
@@ -824,12 +788,8 @@
           "tableFrom": "workspace_memberships",
           "tableTo": "workspaces",
           "schemaTo": "pei",
-          "columnsFrom": [
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
