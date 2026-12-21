@@ -155,9 +155,9 @@ function toValidationIssues(
 
     if (
       keyword === "required" &&
-      Array.isArray(params.requiredProperties)
+      Array.isArray(params["requiredProperties"])
     ) {
-      for (const property of params.requiredProperties) {
+      for (const property of params["requiredProperties"] as unknown[]) {
         if (typeof property === "string") {
           issues.push({
             path: appendPath(instancePath, property),
@@ -171,10 +171,10 @@ function toValidationIssues(
 
     if (
       keyword === "additionalProperties" &&
-      typeof params.additionalProperty === "string"
+      typeof params["additionalProperty"] === "string"
     ) {
       issues.push({
-        path: appendPath(instancePath, params.additionalProperty),
+        path: appendPath(instancePath, params["additionalProperty"] as string),
         code: keyword,
         message,
       });
