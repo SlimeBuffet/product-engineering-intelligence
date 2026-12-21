@@ -136,6 +136,8 @@ function toValidationIssues(
   };
 
   for (const error of errors) {
+    if (issues.length >= MAX_VALIDATION_ISSUES) break;
+
     const keyword =
       typeof error.keyword === "string"
         ? error.keyword
@@ -155,6 +157,8 @@ function toValidationIssues(
 
     if (keyword === "required" && Array.isArray(params["requiredProperties"])) {
       for (const property of params["requiredProperties"] as unknown[]) {
+        if (issues.length >= MAX_VALIDATION_ISSUES) break;
+
         if (typeof property === "string") {
           issues.push({
             path: appendPath(instancePath, property),
