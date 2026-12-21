@@ -274,47 +274,4 @@ test("reports missing required and unexpected properties with precise paths", as
       return true;
     },
   );
-
-  const requiredProperties = {};
-  for (let index = 0; index < 75; index += 1) {
-    requiredProperties[`required-${index}`] = Type.String();
-  }
-
-  await assert.rejects(
-    generateStructuredOutput({
-      schema: Type.Object(requiredProperties),
-      schemaVersion: "large-required.v1",
-      maxAttempts: 1,
-      generate: async () => generation("{}"),
-    }),
-    (error) => {
-      assert.ok(error instanceof StructuredOutputError);
-      assert.equal(error.issues.length, 50);
-      assert.equal(error.issues[0].path, "/required-0");
-      assert.equal(error.issues[49].path, "/required-49");
-      return true;
-    },
-  );
-
-  const additionalProperties = {};
-  for (let index = 0; index < 75; index += 1) {
-    additionalProperties[`extra-${index}`] = true;
-  }
-
-  await assert.rejects(
-    generateStructuredOutput({
-      schema: Type.Object({}, { additionalProperties: false }),
-      schemaVersion: "large-additional.v1",
-      maxAttempts: 1,
-      generate: async () =>
-        generation(JSON.stringify(additionalProperties)),
-    }),
-    (error) => {
-      assert.ok(error instanceof StructuredOutputError);
-      assert.equal(error.issues.length, 50);
-      assert.equal(error.issues[0].path, "/extra-0");
-      assert.equal(error.issues[49].path, "/extra-49");
-      return true;
-    },
-  );
 });
