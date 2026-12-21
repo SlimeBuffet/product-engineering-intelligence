@@ -329,6 +329,57 @@ test("archived conversations remain readable, replay idempotent messages, and re
   );
 });
 
+test("archived projects remain readable but reject conversation mutations", async () => {
+  const { service, memory } = createService();
+  const conversation = await service.createConversation(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+  );
+
+  memory.projects.set("ws_1:prj_1", {
+    id: "prj_1",
+    workspaceId: "ws_1",
+    status: "archived",
+  });
+
+  assert.equal(
+    (await service.getConversation(
+      "actor_1",
+      "ws_1",
+      "prj_1",
+      conversation.id,
+    )).id,
+    conversation.id,
+  );
+  assert.deepEqual(
+    await service.listMessages("actor_1", "ws_1", "prj_1", conversation.id),
+    [],
+  );
+
+  await assert.rejects(
+    service.renameConversation(
+      "actor_1",
+      "ws_1",
+      "prj_1",
+      conversation.id,
+      "Should not be accepted",
+    ),
+    (error) => error instanceof ConversationError && error.statusCode === 409,
+  );
+  await assert.rejects(
+    service.createUserMessage(
+      "actor_1",
+      "ws_1",
+      "prj_1",
+      conversation.id,
+      { content: "A new message must be rejected." },
+    ),
+    (error) => error instanceof ConversationError && error.statusCode === 409,
+  );
+  assert.equal(memory.messages.size, 0);
+});
+
 test("message listing is bounded and deterministically chronological", async () => {
   const { service } = createService();
   const conversation = await service.createConversation(
