@@ -7,7 +7,8 @@ const timestamp = new Date("2026-12-21T03:00:00.000Z");
 const workspaceId = "ws_01";
 const projectId = "prj_01";
 const conversationId = "conv_01";
-const conversationUrl = `/v1/workspaces/${workspaceId}/projects/${projectId}/conversations`;
+const conversationUrl =
+  `/v1/workspaces/${workspaceId}/projects/${projectId}/conversations`;
 const messageUrl = `${conversationUrl}/${conversationId}/messages`;
 
 function conversationRecord(overrides = {}) {
@@ -102,7 +103,9 @@ function createApp(t, service, resolveActor) {
   return app;
 }
 
-test("conversation routes fail closed without a trusted actor, even with a caller-supplied actor header", async (t) => {
+test(
+  "conversation routes fail closed without a trusted actor, even with a caller-supplied actor header",
+  async (t) => {
   const { service } = createStubService();
   const app = createApp(t, service);
 
@@ -117,7 +120,9 @@ test("conversation routes fail closed without a trusted actor, even with a calle
   assert.equal(response.json().error.code, "UNAUTHENTICATED");
 });
 
-test("conversation creation derives the actor from the resolver and serializes the shared v1 contract", async (t) => {
+test(
+  "conversation creation derives the actor from the resolver and serializes the shared v1 contract",
+  async (t) => {
   const { service, calls } = createStubService();
   const app = createApp(t, service, async () => ({
     actorId: "trusted_actor",
@@ -150,7 +155,9 @@ test("conversation creation derives the actor from the resolver and serializes t
   assert.equal(calls[0].args[2], projectId);
 });
 
-test("conversation write contracts reject caller-supplied resource and actor scope", async (t) => {
+test(
+  "conversation write contracts reject caller-supplied resource and actor scope",
+  async (t) => {
   const { service, calls } = createStubService();
   const app = createApp(t, service, async () => ({ actorId: "trusted_actor" }));
 
@@ -170,7 +177,9 @@ test("conversation write contracts reject caller-supplied resource and actor sco
   assert.equal(calls.length, 0);
 });
 
-test("conversation read routes pass exact resource scope to the domain service", async (t) => {
+test(
+  "conversation read routes pass exact resource scope to the domain service",
+  async (t) => {
   const { service, calls } = createStubService();
   const app = createApp(t, service, async () => ({ actorId: "trusted_actor" }));
 
@@ -196,7 +205,9 @@ test("conversation read routes pass exact resource scope to the domain service",
   );
 });
 
-test("message creation rejects role or resource scope supplied by the caller", async (t) => {
+test(
+  "message creation rejects role or resource scope supplied by the caller",
+  async (t) => {
   const { service, calls } = createStubService();
   const app = createApp(t, service, async () => ({ actorId: "trusted_actor" }));
 
@@ -216,7 +227,9 @@ test("message creation rejects role or resource scope supplied by the caller", a
   assert.equal(calls.length, 0);
 });
 
-test("message creation preserves client-message idempotency for safe retries", async (t) => {
+test(
+  "message creation preserves client-message idempotency for safe retries",
+  async (t) => {
   const { service, calls } = createStubService();
   const app = createApp(t, service, async () => ({ actorId: "trusted_actor" }));
   const payload = {
@@ -245,7 +258,9 @@ test("message creation preserves client-message idempotency for safe retries", a
   );
 });
 
-test("message listing enforces the bounded limit and uses the chronological service result", async (t) => {
+test(
+  "message listing enforces the bounded limit and uses the chronological service result",
+  async (t) => {
   const { service, calls } = createStubService();
   const app = createApp(t, service, async () => ({ actorId: "trusted_actor" }));
 
@@ -282,5 +297,8 @@ test("domain conflicts become safe versioned error envelopes", async (t) => {
     response.json().error.message,
     "The request conflicts with the current resource state.",
   );
-  assert.equal(JSON.stringify(response.json()).includes("private database"), false);
+  assert.equal(
+    JSON.stringify(response.json()).includes("private database"),
+    false,
+  );
 });
