@@ -313,10 +313,7 @@ test("rejects provider redirects so prompt bodies are not forwarded", async () =
           JSON.stringify({
             choices: [
               {
-                message: {
-                  role: "assistant",
-                  content: "unexpected",
-                },
+                message: { role: "assistant", content: "unexpected" },
                 finish_reason: "stop",
               },
             ],
