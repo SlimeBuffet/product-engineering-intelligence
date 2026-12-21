@@ -153,10 +153,7 @@ function toValidationIssues(
         ? error.message
         : "The model response does not satisfy the requested schema.";
 
-    if (
-      keyword === "required" &&
-      Array.isArray(params["requiredProperties"])
-    ) {
+    if (keyword === "required" && Array.isArray(params["requiredProperties"])) {
       for (const property of params["requiredProperties"] as unknown[]) {
         if (typeof property === "string") {
           issues.push({
