@@ -211,9 +211,7 @@ test("rejects an SSE stream that closes before the completion marker", async () 
           error.message.includes("completion marker"),
       );
 
-      assert.deepEqual(emitted, [
-        { type: "text_delta", text: "partial" },
-      ]);
+      assert.deepEqual(emitted, [{ type: "text_delta", text: "partial" }]);
       assert.equal(emitted.some((event) => event.type === "completed"), false);
     },
   );
