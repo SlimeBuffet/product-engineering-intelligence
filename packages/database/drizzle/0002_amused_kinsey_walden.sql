@@ -1,3 +1,7 @@
+-- The initial workspace migration omitted this unique index even though the Drizzle schema and snapshot declare it.
+-- Add it here before this branch is merged so duplicate workspace slugs cannot enter the database.
+CREATE UNIQUE INDEX "workspaces_slug_uq" ON "pei"."workspaces" USING btree ("slug");
+--> statement-breakpoint
 CREATE TABLE "pei"."outbox_messages" (
 	"id" text PRIMARY KEY NOT NULL,
 	"workspace_id" text NOT NULL,
