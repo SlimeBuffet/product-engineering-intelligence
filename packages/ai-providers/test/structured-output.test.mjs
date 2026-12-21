@@ -275,3 +275,57 @@ test("reports missing required and unexpected properties with precise paths", as
     },
   );
 });
+
+test("caps validation issues when many required properties are missing", async () => {
+  const schema = Type.Object(
+    Object.fromEntries(
+      Array.from({ length: 75 }, (_, index) => [
+        `field-${index}`,
+        Type.String(),
+      ]),
+    ),
+  );
+
+  await assert.rejects(
+    generateStructuredOutput({
+      schema,
+      schemaVersion: "large-required.v1",
+      maxAttempts: 1,
+      generate: async () => generation("{}"),
+    }),
+    (error) => {
+      assert.ok(error instanceof StructuredOutputError);
+      assert.equal(error.issues.length, 50);
+      assert.equal(error.issues[0].path, "/field-0");
+      assert.equal(error.issues[49].path, "/field-49");
+      return true;
+    },
+  );
+});
+
+test("caps validation issues when many additional properties are rejected", async () => {
+  const schema = Type.Object({}, { additionalProperties: false });
+  const extraProperties = Object.fromEntries(
+    Array.from({ length: 75 }, (_, index) => [
+      `extra-${index}`,
+      true,
+    ]),
+  );
+
+  await assert.rejects(
+    generateStructuredOutput({
+      schema,
+      schemaVersion: "large-additional.v1",
+      maxAttempts: 1,
+      generate: async () => generation(JSON.stringify(extraProperties)),
+    }),
+    (error) => {
+      assert.ok(error instanceof StructuredOutputError);
+      assert.equal(error.issues.length, 50);
+      assert.equal(error.issues[0].path, "/extra-0");
+      assert.equal(error.issues[49].path, "/extra-49");
+      return true;
+    },
+  );
+});
+
