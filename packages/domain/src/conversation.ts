@@ -357,13 +357,10 @@ export class ConversationService {
           conversationId,
         );
         if (!conversation) this.notFound();
-        if (conversation.status !== "active") {
-          throw new ConversationError(
-            "CONFLICT",
-            "Archived conversations cannot receive messages.",
-          );
-        }
 
+        // Resolve a previously committed request before checking lifecycle.
+        // A retry is not a new message, even if the conversation was archived
+        // after the original insert completed.
         if (clientMessageId) {
           const existing = await transaction.findMessageByClientId(
             workspaceId,
@@ -372,6 +369,13 @@ export class ConversationService {
             clientMessageId,
           );
           if (existing) return this.resolveIdempotentRetry(existing, content);
+        }
+
+        if (conversation.status !== "active") {
+          throw new ConversationError(
+            "CONFLICT",
+            "Archived conversations cannot receive messages.",
+          );
         }
 
         return transaction.insertMessage({
