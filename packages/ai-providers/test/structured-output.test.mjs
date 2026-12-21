@@ -274,18 +274,15 @@ test("reports missing required and unexpected properties with precise paths", as
       return true;
     },
   );
-});
 
-test("caps missing-field issues", async () => {
-  const properties = {};
+  const requiredProperties = {};
   for (let index = 0; index < 75; index += 1) {
-    properties[`field-${index}`] = Type.String();
+    requiredProperties[`required-${index}`] = Type.String();
   }
-  const schema = Type.Object(properties);
 
   await assert.rejects(
     generateStructuredOutput({
-      schema,
+      schema: Type.Object(requiredProperties),
       schemaVersion: "large-required.v1",
       maxAttempts: 1,
       generate: async () => generation("{}"),
@@ -293,26 +290,24 @@ test("caps missing-field issues", async () => {
     (error) => {
       assert.ok(error instanceof StructuredOutputError);
       assert.equal(error.issues.length, 50);
-      assert.equal(error.issues[0].path, "/field-0");
-      assert.equal(error.issues[49].path, "/field-49");
+      assert.equal(error.issues[0].path, "/required-0");
+      assert.equal(error.issues[49].path, "/required-49");
       return true;
     },
   );
-});
 
-test("caps unknown-field issues", async () => {
-  const schema = Type.Object({}, { additionalProperties: false });
-  const extraProperties = {};
+  const additionalProperties = {};
   for (let index = 0; index < 75; index += 1) {
-    extraProperties[`extra-${index}`] = true;
+    additionalProperties[`extra-${index}`] = true;
   }
 
   await assert.rejects(
     generateStructuredOutput({
-      schema,
+      schema: Type.Object({}, { additionalProperties: false }),
       schemaVersion: "large-additional.v1",
       maxAttempts: 1,
-      generate: async () => generation(JSON.stringify(extraProperties)),
+      generate: async () =>
+        generation(JSON.stringify(additionalProperties)),
     }),
     (error) => {
       assert.ok(error instanceof StructuredOutputError);
@@ -323,4 +318,3 @@ test("caps unknown-field issues", async () => {
     },
   );
 });
-
