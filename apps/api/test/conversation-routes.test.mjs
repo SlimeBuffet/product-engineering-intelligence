@@ -299,3 +299,43 @@ test("domain conflicts return safe v1 error envelopes", async (t) => {
     false,
   );
 });
+
+test("workspace and conversation routes share one trusted actor resolver", async (t) => {
+  const { service, calls } = createStubService();
+  const resolverCalls = [];
+  const app = buildApp({
+    environment: "test",
+    workspaceProjectService: {
+      listWorkspaces: async (actorId) => {
+        resolverCalls.push({ route: "workspace", actorId });
+        return [];
+      },
+    },
+    conversationService: service,
+    resolveActor: async () => {
+      const actor = { actorId: "shared_trusted_actor" };
+      resolverCalls.push({ route: "resolver", actorId: actor.actorId });
+      return actor;
+    },
+  });
+  t.after(() => app.close());
+
+  const workspaces = await app.inject({
+    method: "GET",
+    url: "/v1/workspaces",
+  });
+  const conversations = await app.inject({
+    method: "GET",
+    url: conversationUrl,
+  });
+
+  assert.equal(workspaces.statusCode, 200);
+  assert.equal(conversations.statusCode, 200);
+  assert.deepEqual(
+    resolverCalls.map((call) => call.actorId),
+    ["shared_trusted_actor", "shared_trusted_actor", "shared_trusted_actor"],
+  );
+  assert.equal(calls[0].method, "listConversations");
+  assert.equal(calls[0].args[0], "shared_trusted_actor");
+});
+
