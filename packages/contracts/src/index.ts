@@ -101,7 +101,7 @@ export const OutboxEnvelopeSchema = Type.Object(
   },
   { additionalProperties: false },
 );
- 
+
 export type DomainEventEnvelope = Type.Static<typeof DomainEventEnvelopeSchema>;
 export type OutboxEnvelope = Type.Static<typeof OutboxEnvelopeSchema>;
 export const ProjectCreatedEventPayloadSchema = Type.Object(
