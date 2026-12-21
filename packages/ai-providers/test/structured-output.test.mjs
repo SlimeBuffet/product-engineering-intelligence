@@ -11,10 +11,7 @@ import {
 const OutputSchema = Type.Object(
   {
     title: Type.String({ minLength: 1, maxLength: 100 }),
-    status: Type.Union([
-      Type.Literal("draft"),
-      Type.Literal("ready"),
-    ]),
+    status: Type.Union([Type.Literal("draft"), Type.Literal("ready")]),
     priority: Type.Integer({ minimum: 1, maximum: 5 }),
   },
   { additionalProperties: false },
@@ -54,9 +51,10 @@ test("parses and validates a structured model response with schema version metad
   });
   assert.equal(result.schemaVersion, "prd.v1");
   assert.equal(result.attemptCount, 1);
-  assert.deepEqual(result.generations.map((item) => item.requestId), [
-    "request-1",
-  ]);
+  assert.deepEqual(
+    result.generations.map((item) => item.requestId),
+    ["request-1"],
+  );
   assert.equal("text" in result, false);
   assert.equal("rawOutput" in result, false);
 });
@@ -240,4 +238,30 @@ test("propagates provider errors instead of silently retrying transport failures
     (error) => error === providerFailure,
   );
   assert.equal(calls, 1);
+});
+
+
+test("reports missing required and unexpected properties with precise paths", async () => {
+  await assert.rejects(
+    generateStructuredOutput({
+      schema: OutputSchema,
+      schemaVersion: "prd.v1",
+      maxAttempts: 1,
+      generate: async () =>
+        generation(
+          JSON.stringify({
+            title: "Incomplete",
+            status: "draft",
+            unexpected: true,
+          }),
+        ),
+    }),
+    (error) => {
+      assert.ok(error instanceof StructuredOutputError);
+      assert.ok(error.issues.some((issue) => issue.path === "/priority"));
+      assert.ok(error.issues.some((issue) => issue.path === "/unexpected"));
+      assert.ok(error.issues.every((issue) => issue.code.length > 0));
+      return true;
+    },
+  );
 });
