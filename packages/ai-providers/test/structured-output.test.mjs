@@ -306,10 +306,7 @@ test("caps validation issues when many required properties are missing", async (
 test("caps validation issues when many additional properties are rejected", async () => {
   const schema = Type.Object({}, { additionalProperties: false });
   const extraProperties = Object.fromEntries(
-    Array.from({ length: 75 }, (_, index) => [
-      `extra-${index}`,
-      true,
-    ]),
+    Array.from({ length: 75 }, (_, index) => [`extra-${index}`, true]),
   );
 
   await assert.rejects(
