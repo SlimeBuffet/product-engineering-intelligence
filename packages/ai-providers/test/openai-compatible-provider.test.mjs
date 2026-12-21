@@ -319,9 +319,7 @@ test("rejects provider redirects without forwarding prompts", async () => {
           modelId: "test-model",
           messages: [{ role: "user", content: "private prompt" }],
         }),
-        (error) =>
-          error instanceof ProviderError &&
-          error.code === "NETWORK_ERROR",
+        (error) => error instanceof ProviderError && error.code === "NETWORK_ERROR",
       );
     },
   );
