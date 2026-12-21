@@ -72,6 +72,10 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npm run check:doc-impact -- "origin/${{ github.base_ref }}"
 
+      - name: Diagnose auth adapter formatting diff
+        run: |
+          node_modules/.bin/prettier packages/auth/test/oidc-jwt-auth-adapter.test.mjs > /tmp/oidc-jwt-auth-adapter.formatted.mjs
+          diff -u packages/auth/test/oidc-jwt-auth-adapter.test.mjs /tmp/oidc-jwt-auth-adapter.formatted.mjs || true
       - name: Check formatting
         run: npm run format:check
 
