@@ -318,7 +318,179 @@ export const conversations = peiSchema.table(
       sql`
         ${table.title} is null or (
           char_length(${table.title}) between 1 and 200
-          and length(btrim(${table.title})) > 0
+          and ${table.title} !~ '^[[:space:]]*
+        )
+      `,
+    ),
+  ],
+);
+
+export const conversationMessages = peiSchema.table(
+  "conversation_messages",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id").notNull(),
+    projectId: text("project_id").notNull(),
+    conversationId: text("conversation_id").notNull(),
+    role: text("role").$type<"user" | "assistant" | "tool">().notNull(),
+    content: text("content").notNull(),
+    clientMessageId: text("client_message_id"),
+    inReplyToMessageId: text("in_reply_to_message_id"),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    foreignKey({
+      name: "conversation_messages_workspace_conversation_fk",
+      columns: [table.workspaceId, table.projectId, table.conversationId],
+      foreignColumns: [
+        conversations.workspaceId,
+        conversations.projectId,
+        conversations.id,
+      ],
+    }).onDelete("cascade"),
+    unique("conversation_messages_workspace_conversation_id_uq").on(
+      table.workspaceId,
+      table.projectId,
+      table.conversationId,
+      table.id,
+    ),
+    uniqueIndex("conversation_messages_client_id_uq").on(
+      table.workspaceId,
+      table.projectId,
+      table.conversationId,
+      table.clientMessageId,
+    ),
+    index("conversation_messages_chronology_idx").on(
+      table.workspaceId,
+      table.projectId,
+      table.conversationId,
+      table.createdAt,
+      table.id,
+    ),
+    check(
+      "conversation_messages_role_check",
+      sql`${table.role} in ('user', 'assistant', 'tool')`,
+    ),
+    check(
+      "conversation_messages_content_check",
+      sql`
+        char_length(${table.content}) between 1 and 40000
+        and ${table.content} !~ '^[[:space:]]*
+      `,
+    ),
+  ],
+);
+
+export const schema = {
+  platformMetadata,
+  workspaces,
+  workspaceMemberships,
+  projects,
+  projectRepositories,
+  conversations,
+  conversationMessages,
+  projectEvents,
+  outboxMessages,
+  processedMessages,
+};
+
+        )
+      `,
+    ),
+  ],
+);
+
+export const conversationMessages = peiSchema.table(
+  "conversation_messages",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id").notNull(),
+    projectId: text("project_id").notNull(),
+    conversationId: text("conversation_id").notNull(),
+    role: text("role").$type<"user" | "assistant" | "tool">().notNull(),
+    content: text("content").notNull(),
+    clientMessageId: text("client_message_id"),
+    inReplyToMessageId: text("in_reply_to_message_id"),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    foreignKey({
+      name: "conversation_messages_workspace_conversation_fk",
+      columns: [table.workspaceId, table.projectId, table.conversationId],
+      foreignColumns: [
+        conversations.workspaceId,
+        conversations.projectId,
+        conversations.id,
+      ],
+    }).onDelete("cascade"),
+    unique("conversation_messages_workspace_conversation_id_uq").on(
+      table.workspaceId,
+      table.projectId,
+      table.conversationId,
+      table.id,
+    ),
+    uniqueIndex("conversation_messages_client_id_uq").on(
+      table.workspaceId,
+      table.projectId,
+      table.conversationId,
+      table.clientMessageId,
+    ),
+    index("conversation_messages_chronology_idx").on(
+      table.workspaceId,
+      table.projectId,
+      table.conversationId,
+      table.createdAt,
+      table.id,
+    ),
+    check(
+      "conversation_messages_role_check",
+      sql`${table.role} in ('user', 'assistant', 'tool')`,
+    ),
+    check(
+      "conversation_messages_content_check",
+      sql`
+        char_length(${table.content}) between 1 and 40000
+        and length(btrim(${table.content})) > 0
+      `,
+    ),
+  ],
+);
+
+export const schema = {
+  platformMetadata,
+  workspaces,
+  workspaceMemberships,
+  projects,
+  projectRepositories,
+  conversations,
+  conversationMessages,
+  projectEvents,
+  outboxMessages,
+  processedMessages,
+};
+
+      `,
+    ),
+  ],
+);
+
+export const schema = {
+  platformMetadata,
+  workspaces,
+  workspaceMemberships,
+  projects,
+  projectRepositories,
+  conversations,
+  conversationMessages,
+  projectEvents,
+  outboxMessages,
+  processedMessages,
+};
+
         )
       `,
     ),
