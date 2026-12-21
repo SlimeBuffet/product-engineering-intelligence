@@ -179,7 +179,7 @@
         },
         "conversation_messages_content_check": {
           "name": "conversation_messages_content_check",
-          "value": "\n        char_length(\"pei\".\"conversation_messages\".\"content\") between 1 and 40000\n        and \"pei\".\"conversation_messages\".\"content\" ~ '^[[:space:]]*[^[:space:]]'\n      "
+          "value": "\n        char_length(\"pei\".\"conversation_messages\".\"content\") between 1 and 40000\n        and length(btrim(\"pei\".\"conversation_messages\".\"content\", ' ' || chr(9) || chr(10) || chr(11) || chr(12) || chr(13))) > 0\n      "
         }
       },
       "isRLSEnabled": false
@@ -301,7 +301,7 @@
         },
         "conversations_title_check": {
           "name": "conversations_title_check",
-          "value": "\n        \"pei\".\"conversations\".\"title\" is null or (\n          char_length(\"pei\".\"conversations\".\"title\") between 1 and 200\n          and \"pei\".\"conversations\".\"title\" ~ '^[[:space:]]*[^[:space:]]'\n        )\n      "
+          "value": "\n        \"pei\".\"conversations\".\"title\" is null or (\n          char_length(\"pei\".\"conversations\".\"title\") between 1 and 200\n          and length(btrim(\"pei\".\"conversations\".\"title\", ' ' || chr(9) || chr(10) || chr(11) || chr(12) || chr(13))) > 0\n        )\n      "
         }
       },
       "isRLSEnabled": false
