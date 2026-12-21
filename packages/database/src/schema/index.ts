@@ -316,7 +316,12 @@ export const conversations = peiSchema.table(
     ),
     check(
       "conversations_title_check",
-      sql`${table.title} is null or (${sql`char_length(${table.title}) between 1 and 200`} and ${sql`length(btrim(${table.title})) > 0`})`,
+      sql`
+        ${table.title} is null or (
+          char_length(${table.title}) between 1 and 200
+          and length(btrim(${table.title})) > 0
+        )
+      `,
     ),
   ],
 );
@@ -373,7 +378,10 @@ export const conversationMessages = peiSchema.table(
     ),
     check(
       "conversation_messages_content_check",
-      sql`${sql`char_length(${table.content}) between 1 and 40000`} and ${sql`length(btrim(${table.content})) > 0`}`,
+      sql`
+        char_length(${table.content}) between 1 and 40000
+        and length(btrim(${table.content})) > 0
+      `,
     ),
   ],
 );
