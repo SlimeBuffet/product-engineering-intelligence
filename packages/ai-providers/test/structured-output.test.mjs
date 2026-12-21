@@ -251,7 +251,6 @@ test("propagates provider errors instead of silently retrying transport failures
   assert.equal(calls, 1);
 });
 
-
 test("reports missing required and unexpected properties with precise paths", async () => {
   await assert.rejects(
     generateStructuredOutput({
@@ -269,12 +268,8 @@ test("reports missing required and unexpected properties with precise paths", as
     }),
     (error) => {
       assert.ok(error instanceof StructuredOutputError);
-      assert.ok(
-        error.issues.some((issue) => issue.path === "/priority"),
-      );
-      assert.ok(
-        error.issues.some((issue) => issue.path === "/unexpected"),
-      );
+      assert.ok(error.issues.some((issue) => issue.path === "/priority"));
+      assert.ok(error.issues.some((issue) => issue.path === "/unexpected"));
       assert.ok(error.issues.every((issue) => issue.code.length > 0));
       return true;
     },
