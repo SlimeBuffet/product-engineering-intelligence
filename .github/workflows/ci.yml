@@ -72,6 +72,11 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npm run check:doc-impact -- "origin/${{ github.base_ref }}"
 
+      - name: Temporary conversation test formatting diagnostic
+        run: |
+          npx prettier --write apps/api/test/conversation-routes.test.mjs
+          git --no-pager diff -- apps/api/test/conversation-routes.test.mjs
+
       - name: Check formatting
         run: npm run format:check
 
