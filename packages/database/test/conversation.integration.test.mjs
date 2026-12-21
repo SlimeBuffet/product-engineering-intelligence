@@ -284,6 +284,69 @@ test("database checks reject unsupported roles, blank content, and invalid title
       status: "active",
     }),
   );
+
+  await assert.rejects(
+    connection.db.insert(conversationMessages).values({
+      id: "msg_tab_newline_content",
+      workspaceId: workspace.id,
+      projectId: project.id,
+      conversationId: conversation.id,
+      role: "user",
+      content: "\t\n\r",
+    }),
+  );
+
+  await assert.rejects(
+    connection.db.insert(conversations).values({
+      id: "conv_tab_newline_title",
+      workspaceId: workspace.id,
+      projectId: project.id,
+      title: "\t\n\r",
+      status: "active",
+    }),
+  );
+});
+
+test("archived conversations allow idempotent replay but reject new messages", async (t) => {
+  const { connection, service, workspace, project } = await createHarness(t);
+  const conversation = await service.createConversation(
+    "owner_one",
+    workspace.id,
+    project.id,
+  );
+  const input = {
+    content: "Submitted before archive",
+    clientMessageId: "client_archived_retry",
+  };
+  const original = await service.createUserMessage(
+    "owner_one",
+    workspace.id,
+    project.id,
+    conversation.id,
+    input,
+  );
+
+  await connection.db.update(conversations).set({ status: "archived" });
+
+  const retry = await service.createUserMessage(
+    "owner_one",
+    workspace.id,
+    project.id,
+    conversation.id,
+    input,
+  );
+  assert.equal(retry.id, original.id);
+
+  await assert.rejects(
+    service.createUserMessage(
+      "owner_one",
+      workspace.id,
+      project.id,
+      conversation.id,
+      { content: "A genuinely new message" },
+    ),
+    (error) => error instanceof ConversationError && error.statusCode === 409,
+  );
 });
 
 test("concurrent retries with the same client message ID persist exactly one message", async (t) => {
