@@ -80,6 +80,8 @@ export {
   outboxMessages,
   processedMessages,
   projectRepositories,
+  conversations,
+  conversationMessages,
   projects,
   schema,
   workspaceMemberships,
