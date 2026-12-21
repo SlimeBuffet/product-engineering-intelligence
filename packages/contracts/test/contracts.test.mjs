@@ -300,20 +300,32 @@ test("rejects invalid conversation states and caller-supplied authority fields",
 });
 
 test("accepts persisted user, assistant, and tool messages with scoped identity", () => {
-  const message = parseConversationContract(ConversationMessageSchema, {
-    schemaVersion: "v1",
-    messageId: "msg_01",
-    workspaceId: "ws_01",
-    projectId: "prj_01",
-    conversationId: "conv_01",
-    role: "assistant",
-    content: "Let's define the product's target users.",
-    inReplyToMessageId: "msg_00",
-    createdAt: timestamp,
+  const roles = ["user", "assistant", "tool"];
+
+  for (const [index, role] of roles.entries()) {
+    const message = parseConversationContract(ConversationMessageSchema, {
+      schemaVersion: "v1",
+      messageId: "msg_0" + index,
+      workspaceId: "ws_01",
+      projectId: "prj_01",
+      conversationId: "conv_01",
+      role,
+      content: "A message with a valid persisted role.",
+      createdAt: timestamp,
+    });
+
+    assert.equal(message.role, role);
+    assert.equal(message.conversationId, "conv_01");
+  }
+});
+
+test("accepts the archived conversation lifecycle state", () => {
+  const archived = parseConversationContract(ConversationSchema, {
+    ...conversationFixture,
+    status: "archived",
   });
 
-  assert.equal(message.role, "assistant");
-  assert.equal(message.conversationId, "conv_01");
+  assert.equal(archived.status, "archived");
 });
 
 test("rejects unsupported message roles, missing scope, and invalid timestamps", () => {
