@@ -328,7 +328,6 @@ test("rejects provider redirects without forwarding prompts", async () => {
   assert.equal(redirectedRequests, 0);
 });
 
-
 function hangingJsonFetcher() {
   return async (_input, init) =>
     new Response(
@@ -337,7 +336,9 @@ function hangingJsonFetcher() {
           init.signal.addEventListener(
             "abort",
             () => {
-              controller.error(new DOMException("Request aborted", "AbortError"));
+              controller.error(
+                new DOMException("Request aborted", "AbortError"),
+              );
             },
             { once: true },
           );
