@@ -1,7 +1,8 @@
 import { ProviderError } from "./errors.js";
 import { throwIfAborted, validateGenerationRequest } from "./validation.js";
-import type {
-  AiGenerationRequest,
+import {
+  MAX_GENERATION_TEXT_CHARACTERS,
+  type AiGenerationRequest,
   AiProvider,
   GenerationEvent,
   GenerationResult,
@@ -66,6 +67,14 @@ export class MockProvider implements AiProvider {
   ): Promise<GenerationResult> {
     validateGenerationRequest(request, this.descriptor.providerId);
     throwIfAborted(this.descriptor.providerId, options.signal);
+    if (this.#responseText.length > MAX_GENERATION_TEXT_CHARACTERS) {
+      throw new ProviderError({
+        providerId: this.descriptor.providerId,
+        code: "PROTOCOL_ERROR",
+        message: "The mock completion exceeded the maximum output size.",
+        retryable: false,
+      });
+    }
 
     return {
       requestId: request.requestId ?? crypto.randomUUID(),
