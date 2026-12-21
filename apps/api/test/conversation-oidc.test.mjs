@@ -7,8 +7,7 @@ import { OidcJwtAuthAdapter } from "@pei/auth";
 
 import { buildApp } from "../dist/app.js";
 
-const conversationUrl =
-  "/v1/workspaces/ws_01/projects/prj_01/conversations";
+const conversationUrl = "/v1/workspaces/ws_01/projects/prj_01/conversations";
 const audience = "pei-api";
 
 async function startJwksServer(publicJwk) {
