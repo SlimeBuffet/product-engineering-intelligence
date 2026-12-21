@@ -246,10 +246,7 @@ test("message retries preserve client idempotency", async (t) => {
 
   assert.equal(first.statusCode, 201);
   assert.equal(retry.statusCode, 201);
-  assert.equal(
-    first.json().message.messageId,
-    retry.json().message.messageId,
-  );
+  assert.equal(first.json().message.messageId, retry.json().message.messageId);
   assert.equal(first.json().message.role, "user");
   assert.deepEqual(
     calls.map((call) => call.args[0]),
