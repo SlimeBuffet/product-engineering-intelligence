@@ -101,6 +101,9 @@ export const OutboxEnvelopeSchema = Type.Object(
   },
   { additionalProperties: false },
 );
+
+export type DomainEventEnvelope = Type.Static<typeof DomainEventEnvelopeSchema>;
+export type OutboxEnvelope = Type.Static<typeof OutboxEnvelopeSchema>;
 export const ProjectCreatedEventPayloadSchema = Type.Object(
   {
     workspaceId: IdentifierSchema,
@@ -133,6 +136,16 @@ export const ProjectRepositoryLinkedEventPayloadSchema = Type.Object(
   },
   { additionalProperties: false },
 );
+
+export type ProjectCreatedEventPayload = Type.Static<
+  typeof ProjectCreatedEventPayloadSchema
+>;
+export type ProjectUpdatedEventPayload = Type.Static<
+  typeof ProjectUpdatedEventPayloadSchema
+>;
+export type ProjectRepositoryLinkedEventPayload = Type.Static<
+  typeof ProjectRepositoryLinkedEventPayloadSchema
+>;
 
 export const ArtifactKindSchema = Type.Union([
   Type.Literal("PRODUCT_BRIEF"),
@@ -368,15 +381,3 @@ export function parseContract<T extends Type.TSchema>(
   }
   return input as Type.Static<T>;
 }
-
-export type DomainEventEnvelope = Type.Static<typeof DomainEventEnvelopeSchema>;
-export type OutboxEnvelope = Type.Static<typeof OutboxEnvelopeSchema>;
-export type ProjectCreatedEventPayload = Type.Static<
-  typeof ProjectCreatedEventPayloadSchema
->;
-export type ProjectUpdatedEventPayload = Type.Static<
-  typeof ProjectUpdatedEventPayloadSchema
->;
-export type ProjectRepositoryLinkedEventPayload = Type.Static<
-  typeof ProjectRepositoryLinkedEventPayloadSchema
->;
