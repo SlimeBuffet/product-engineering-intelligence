@@ -274,10 +274,10 @@ test("rejects blank, oversized, and invalid message content or idempotency keys"
 test("archived conversations remain readable but cannot be renamed or receive messages", async () => {
   const { service, memory } = createService();
   const conversation = await service.createConversation(
-  "actor_1",
-  "ws_1",
-  "prj_1",
-);
+    "actor_1",
+    "ws_1",
+    "prj_1",
+  );
   memory.conversations.set(conversation.id, {
     ...conversation,
     status: "archived",
@@ -309,10 +309,10 @@ test("archived conversations remain readable but cannot be renamed or receive me
 test("message listing is bounded and deterministically chronological", async () => {
   const { service } = createService();
   const conversation = await service.createConversation(
-  "actor_1",
-  "ws_1",
-  "prj_1",
-);
+    "actor_1",
+    "ws_1",
+    "prj_1",
+  );
 
   await service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
     content: "First",
