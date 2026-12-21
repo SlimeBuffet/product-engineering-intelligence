@@ -335,3 +335,82 @@ export function parseContract<T extends Type.TSchema>(
   }
   return input as Type.Static<T>;
 }
+
+
+// Conversation and message contracts. User-facing write inputs deliberately
+// omit role and resource scope; handlers derive those from the authenticated
+// actor and route context instead of trusting caller-supplied authority.
+export const ConversationStatusSchema = Type.Union([
+  Type.Literal("active"),
+  Type.Literal("archived"),
+]);
+
+export const ConversationMessageRoleSchema = Type.Union([
+  Type.Literal("user"),
+  Type.Literal("assistant"),
+  Type.Literal("tool"),
+]);
+
+export const ConversationRefSchema = Type.Object(
+  {
+    workspaceId: IdentifierSchema,
+    projectId: IdentifierSchema,
+    conversationId: IdentifierSchema,
+  },
+  { additionalProperties: false },
+);
+
+export const ConversationSchema = Type.Object(
+  {
+    schemaVersion: Type.Literal(CONTRACT_VERSION),
+    conversationId: IdentifierSchema,
+    workspaceId: IdentifierSchema,
+    projectId: IdentifierSchema,
+    title: Type.Optional(Type.String({ minLength: 1, maxLength: 200 })),
+    status: ConversationStatusSchema,
+    createdAt: UtcTimestampSchema,
+    updatedAt: UtcTimestampSchema,
+  },
+  { additionalProperties: false },
+);
+
+export const ConversationMessageSchema = Type.Object(
+  {
+    schemaVersion: Type.Literal(CONTRACT_VERSION),
+    messageId: IdentifierSchema,
+    workspaceId: IdentifierSchema,
+    projectId: IdentifierSchema,
+    conversationId: IdentifierSchema,
+    role: ConversationMessageRoleSchema,
+    content: Type.String({ minLength: 1, maxLength: 40_000 }),
+    inReplyToMessageId: Type.Optional(IdentifierSchema),
+    createdAt: UtcTimestampSchema,
+  },
+  { additionalProperties: false },
+);
+
+export const CreateConversationInputSchema = Type.Object(
+  {
+    title: Type.Optional(Type.String({ minLength: 1, maxLength: 200 })),
+  },
+  { additionalProperties: false },
+);
+
+export const CreateUserMessageInputSchema = Type.Object(
+  {
+    content: Type.String({ minLength: 1, maxLength: 40_000 }),
+    // A caller-generated key lets the server deduplicate safe client retries.
+    clientMessageId: Type.Optional(IdentifierSchema),
+  },
+  { additionalProperties: false },
+);
+
+export const UpdateConversationInputSchema = Type.Object(
+  {
+    title: Type.Optional(Type.String({ minLength: 1, maxLength: 200 })),
+  },
+  { additionalProperties: false, minProperties: 1 },
+);
+
+export type Conversation = Type.Static<typeof ConversationSchema>;
+export type ConversationMessage = Type.Static<typeof ConversationMessageSchema>;
