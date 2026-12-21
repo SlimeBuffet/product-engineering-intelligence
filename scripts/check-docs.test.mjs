@@ -196,9 +196,9 @@ test("detects numbered ADR files with missing or malformed slugs", async () => {
       "## Alternatives considered",
       "## Consequences",
       "## Validation",
-    ].join("\\n");
+    ].join("\n");
     await write(root, "docs/adr/ADR-0011.md", malformed);
-    await write(root, "docs/adr/README.md", "# ADR index\\n");
+    await write(root, "docs/adr/README.md", "# ADR index\n");
 
     const files = [
       "docs/adr/ADR-0011.md",
