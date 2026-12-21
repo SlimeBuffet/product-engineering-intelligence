@@ -259,7 +259,7 @@ export const outboxMessages = peiSchema.table(
         (${table.status} = 'published' and ${table.attempts} > 0 and ${table.lockedAt} is null and ${table.leaseExpiresAt} is null and ${table.claimToken} is null and ${table.publishedAt} is not null and ${table.lastError} is null)
         or
         (${table.status} = 'dead' and ${table.attempts} > 0 and ${table.lockedAt} is null and ${table.leaseExpiresAt} is null and ${table.claimToken} is null and ${table.publishedAt} is null and ${table.lastError} is not null)
-      )`
+      )`,
     ),
   ],
 );
