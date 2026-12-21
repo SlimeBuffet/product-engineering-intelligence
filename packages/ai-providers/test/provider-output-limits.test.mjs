@@ -26,7 +26,7 @@ function request() {
 
 test("accepts the maximum generation text size and rejects larger JSON responses", async () => {
   let responseText = "x".repeat(MAX_GENERATION_TEXT_CHARACTERS);
-  const adapter = provider(async () =>
+  const fetcher = async () =>
     new Response(
       JSON.stringify({
         id: "bounded-response",
@@ -39,8 +39,8 @@ test("accepts the maximum generation text size and rejects larger JSON responses
         ],
       }),
       { headers: { "content-type": "application/json" } },
-    ),
-  );
+    );
+  const adapter = provider(fetcher);
 
   const result = await adapter.generate(request());
   assert.equal(result.text.length, MAX_GENERATION_TEXT_CHARACTERS);
@@ -71,11 +71,11 @@ test("rejects oversized SSE output before emitting a completion event", async ()
     "data: [DONE]\n\n",
   ].join("");
 
-  const adapter = provider(async () =>
+  const fetcher = async () =>
     new Response(streamBody, {
       headers: { "content-type": "text/event-stream" },
-    }),
-  );
+    });
+  const adapter = provider(fetcher);
   const events = [];
 
   await assert.rejects(
