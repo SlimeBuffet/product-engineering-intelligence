@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { createRemoteJWKSet, customFetch, jwtVerify } from "jose";
 
 import { AuthenticationUnavailableError } from "./errors.js";
 import type {
@@ -188,6 +188,8 @@ export class OidcJwtAuthAdapter implements AuthAdapter {
     this.#clockToleranceSeconds = clockToleranceSeconds;
     this.#maxTokenAgeSeconds = maxTokenAgeSeconds;
     this.#jwks = createRemoteJWKSet(jwksUrl, {
+      [customFetch]: (input, init) =>
+        fetch(input, { ...init, redirect: "error" }),
       timeoutDuration: jwksTimeoutMs,
       cooldownDuration: 30_000,
       cacheMaxAge: jwksCacheMaxAgeMs,
