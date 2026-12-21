@@ -44,7 +44,9 @@ test("shows the permission state without implying client-side authorization", as
       name: "You do not have access to this workspace",
     }),
   ).toBeVisible();
-  await expect(page.getByText(/Access decisions are made by the server API/)).toBeVisible();
+  await expect(
+    page.getByText(/Access decisions are made by the server API/),
+  ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Return to workspace" }),
   ).toHaveAttribute("href", "/");

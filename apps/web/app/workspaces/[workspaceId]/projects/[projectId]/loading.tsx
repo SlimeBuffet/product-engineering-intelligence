@@ -1,6 +1,10 @@
 export default function ProjectLoading() {
   return (
-    <main aria-busy="true" aria-label="Loading project" className="loading-page">
+    <main
+      aria-busy="true"
+      aria-label="Loading project"
+      className="loading-page"
+    >
       <div className="loading-main loading-main-project">
         <span className="skeleton skeleton-heading" />
         <span className="skeleton skeleton-subheading" />

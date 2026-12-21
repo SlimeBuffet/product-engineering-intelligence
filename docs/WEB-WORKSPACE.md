@@ -34,6 +34,7 @@ npm run test:e2e
 ```
 
 The Playwright suite starts the Next.js development server on port 3200 and verifies:
+
 - default workspace navigation and the empty conversation/artifact states;
 - project-to-project navigation;
 - the access-restricted presentation state; and
@@ -44,6 +45,7 @@ CI installs Chromium with its operating-system dependencies and runs the same su
 ## UI state boundaries
 
 The shell includes:
+
 - a loading skeleton while a workspace route is resolving;
 - an empty state when no conversation or artifact is selected;
 - an error boundary with a retry action;

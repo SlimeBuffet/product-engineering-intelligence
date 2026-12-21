@@ -1,6 +1,10 @@
 export default function Loading() {
   return (
-    <main aria-busy="true" aria-label="Loading workspace" className="loading-page">
+    <main
+      aria-busy="true"
+      aria-label="Loading workspace"
+      className="loading-page"
+    >
       <div className="loading-sidebar">
         <span className="skeleton skeleton-brand" />
         <span className="skeleton skeleton-line" />

@@ -18,7 +18,11 @@ export default function GlobalError({
           The page hit an unexpected problem. Your project data has not been
           changed by this screen.
         </p>
-        <button className="primary-button" onClick={() => reset()} type="button">
+        <button
+          className="primary-button"
+          onClick={() => reset()}
+          type="button"
+        >
           Try again
         </button>
       </div>

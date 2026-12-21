@@ -43,10 +43,7 @@ function ProjectLinks({
   );
 }
 
-export function WorkspaceShell({
-  project,
-  workspace,
-}: WorkspaceShellProps) {
+export function WorkspaceShell({ project, workspace }: WorkspaceShellProps) {
   return (
     <div className="application-shell">
       <a className="skip-link" href="#main-content">
@@ -54,7 +51,11 @@ export function WorkspaceShell({
       </a>
 
       <header className="topbar">
-        <Link aria-label="Product Engineering Intelligence home" className="brand" href="/">
+        <Link
+          aria-label="Product Engineering Intelligence home"
+          className="brand"
+          href="/"
+        >
           <span aria-hidden="true" className="brand-mark">
             <span />
             <span />
@@ -107,7 +108,10 @@ export function WorkspaceShell({
             </div>
             <div>
               <strong>Workspace preview</strong>
-              <p>Project navigation is local sample data. Access control is enforced by the API, not this interface.</p>
+              <p>
+                Project navigation is local sample data. Access control is
+                enforced by the API, not this interface.
+              </p>
             </div>
           </div>
         </aside>
@@ -176,7 +180,10 @@ export function WorkspaceShell({
                     you want to explore. Your conversation history will live
                     here.
                   </p>
-                  <div aria-label="Example starting points" className="prompt-examples">
+                  <div
+                    aria-label="Example starting points"
+                    className="prompt-examples"
+                  >
                     <span>Turn an idea into a product brief</span>
                     <span>Explore a user journey</span>
                     <span>Review an existing product</span>
