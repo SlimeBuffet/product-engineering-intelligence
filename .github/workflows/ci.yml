@@ -72,6 +72,11 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npm run check:doc-impact -- "origin/${{ github.base_ref }}"
 
+      - name: Diagnose Prettier output (temporary)
+        run: |
+          npx prettier --write packages/ai-providers/src/openai-compatible-provider.ts
+          git diff -- packages/ai-providers/src/openai-compatible-provider.ts
+
       - name: Check formatting
         run: npm run format:check
 
