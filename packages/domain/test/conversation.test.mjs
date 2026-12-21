@@ -118,28 +118,25 @@ function createService() {
   return { memory, service };
 }
 
-test(
-  "creates and lists conversations within an authorized workspace project",
-  async () => {
-    const { service } = createService();
-    const conversation = await service.createConversation(
-      "actor_1",
-      "ws_1",
-      "prj_1",
-      { title: "  Product discovery  " },
-    );
+test("creates and lists conversations within an authorized workspace project", async () => {
+  const { service } = createService();
+  const conversation = await service.createConversation(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+    { title: "  Product discovery  " },
+  );
 
-    assert.equal(conversation.id, "conv_1");
-    assert.equal(conversation.title, "Product discovery");
-    assert.equal(conversation.status, "active");
-    assert.deepEqual(
-      (await service.listConversations("actor_1", "ws_1", "prj_1")).map(
-        (item) => item.id,
-      ),
-      ["conv_1"],
-    );
-  },
-);
+  assert.equal(conversation.id, "conv_1");
+  assert.equal(conversation.title, "Product discovery");
+  assert.equal(conversation.status, "active");
+  assert.deepEqual(
+    (await service.listConversations("actor_1", "ws_1", "prj_1")).map(
+      (item) => item.id,
+    ),
+    ["conv_1"],
+  );
+});
 
 test("workspace membership and exact project scope are required", async () => {
   const { service, memory } = createService();
@@ -168,28 +165,25 @@ test("workspace membership and exact project scope are required", async () => {
   );
 });
 
-test(
-  "rejects suspended workspaces and archived projects for new conversations",
-  async () => {
-    const { service, memory } = createService();
-    memory.workspaces.set("ws_1", { id: "ws_1", status: "suspended" });
-    await assert.rejects(
-      service.createConversation("actor_1", "ws_1", "prj_1"),
-      (error) => error instanceof ConversationError && error.statusCode === 404,
-    );
+test("rejects suspended workspaces and archived projects for new conversations", async () => {
+  const { service, memory } = createService();
+  memory.workspaces.set("ws_1", { id: "ws_1", status: "suspended" });
+  await assert.rejects(
+    service.createConversation("actor_1", "ws_1", "prj_1"),
+    (error) => error instanceof ConversationError && error.statusCode === 404,
+  );
 
-    memory.workspaces.set("ws_1", { id: "ws_1", status: "active" });
-    memory.projects.set("ws_1:prj_1", {
-      id: "prj_1",
-      workspaceId: "ws_1",
-      status: "archived",
-    });
-    await assert.rejects(
-      service.createConversation("actor_1", "ws_1", "prj_1"),
-      (error) => error instanceof ConversationError && error.statusCode === 409,
-    );
-  },
-);
+  memory.workspaces.set("ws_1", { id: "ws_1", status: "active" });
+  memory.projects.set("ws_1:prj_1", {
+    id: "prj_1",
+    workspaceId: "ws_1",
+    status: "archived",
+  });
+  await assert.rejects(
+    service.createConversation("actor_1", "ws_1", "prj_1"),
+    (error) => error instanceof ConversationError && error.statusCode === 409,
+  );
+});
 
 test("renames active conversations and rejects blank titles", async () => {
   const { service } = createService();
@@ -219,151 +213,139 @@ test("renames active conversations and rejects blank titles", async () => {
   );
 });
 
-test(
-  "client message retries are idempotent and cannot change the original content",
-  async () => {
-    const { service, memory } = createService();
-    const conversation = await service.createConversation(
+test("client message retries are idempotent and cannot change the original content", async () => {
+  const { service, memory } = createService();
+  const conversation = await service.createConversation(
+  "actor_1",
+  "ws_1",
+  "prj_1",
+);
+  const first = await service.createUserMessage(
     "actor_1",
     "ws_1",
     "prj_1",
+    conversation.id,
+    { content: "Hello", clientMessageId: "client_1" },
   );
-    const first = await service.createUserMessage(
-      "actor_1",
-      "ws_1",
-      "prj_1",
-      conversation.id,
-      { content: "Hello", clientMessageId: "client_1" },
-    );
-    const retry = await service.createUserMessage(
-      "actor_1",
-      "ws_1",
-      "prj_1",
-      conversation.id,
-      { content: "Hello", clientMessageId: "client_1" },
-    );
+  const retry = await service.createUserMessage(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+    conversation.id,
+    { content: "Hello", clientMessageId: "client_1" },
+  );
 
-    assert.equal(first.id, retry.id);
-    assert.equal(first.role, "user");
-    assert.equal(memory.messages.size, 1);
-    await assert.rejects(
-      service.createUserMessage(
+  assert.equal(first.id, retry.id);
+  assert.equal(first.role, "user");
+  assert.equal(memory.messages.size, 1);
+  await assert.rejects(
+    service.createUserMessage(
+      "actor_1",
+      "ws_1",
+      "prj_1",
+      conversation.id,
+      { content: "Different content", clientMessageId: "client_1" },
+    ),
+    (error) => error instanceof ConversationError && error.statusCode === 409,
+  );
+});
+
+test("rejects blank, oversized, and invalid message content or idempotency keys", async () => {
+  const { service } = createService();
+  const conversation = await service.createConversation(
+  "actor_1",
+  "ws_1",
+  "prj_1",
+);
+
+  await assert.rejects(
+    service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
+      content: "   ",
+    }),
+    (error) => error instanceof ConversationError && error.statusCode === 400,
+  );
+  await assert.rejects(
+    service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
+      content: "x".repeat(40_001),
+    }),
+    (error) => error instanceof ConversationError && error.statusCode === 400,
+  );
+  await assert.rejects(
+    service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
+      content: "Valid",
+      clientMessageId: "not valid",
+    }),
+    (error) => error instanceof ConversationError && error.statusCode === 400,
+  );
+});
+
+test("archived conversations remain readable but cannot be renamed or receive messages", async () => {
+  const { service, memory } = createService();
+  const conversation = await service.createConversation(
+  "actor_1",
+  "ws_1",
+  "prj_1",
+);
+  memory.conversations.set(conversation.id, {
+    ...conversation,
+    status: "archived",
+  });
+
+  assert.equal(
+    (
+      await service.getConversation(
         "actor_1",
         "ws_1",
         "prj_1",
         conversation.id,
-        { content: "Different content", clientMessageId: "client_1" },
-      ),
-      (error) => error instanceof ConversationError && error.statusCode === 409,
-    );
-  },
-);
-
-test(
-  "rejects blank, oversized, and invalid message content or idempotency keys",
-  async () => {
-    const { service } = createService();
-    const conversation = await service.createConversation(
-    "actor_1",
-    "ws_1",
-    "prj_1",
+      )
+    ).status,
+    "archived",
   );
-
-    await assert.rejects(
-      service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
-        content: "   ",
-      }),
-      (error) => error instanceof ConversationError && error.statusCode === 400,
-    );
-    await assert.rejects(
-      service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
-        content: "x".repeat(40_001),
-      }),
-      (error) => error instanceof ConversationError && error.statusCode === 400,
-    );
-    await assert.rejects(
-      service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
-        content: "Valid",
-        clientMessageId: "not valid",
-      }),
-      (error) => error instanceof ConversationError && error.statusCode === 400,
-    );
-  },
-);
-
-test(
-  "archived conversations remain readable but cannot be renamed or receive messages",
-  async () => {
-    const { service, memory } = createService();
-    const conversation = await service.createConversation(
-    "actor_1",
-    "ws_1",
-    "prj_1",
+  await assert.rejects(
+    service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
+      content: "Too late",
+    }),
+    (error) => error instanceof ConversationError && error.statusCode === 409,
   );
-    memory.conversations.set(conversation.id, {
-      ...conversation,
-      status: "archived",
-    });
-
-    assert.equal(
-      (
-        await service.getConversation(
-          "actor_1",
-          "ws_1",
-          "prj_1",
-          conversation.id,
-        )
-      ).status,
-      "archived",
-    );
-    await assert.rejects(
-      service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
-        content: "Too late",
-      }),
-      (error) => error instanceof ConversationError && error.statusCode === 409,
-    );
-    await assert.rejects(
-      service.renameConversation(
-        "actor_1",
-        "ws_1",
-        "prj_1",
-        conversation.id,
-        "No",
-      ),
-      (error) => error instanceof ConversationError && error.statusCode === 409,
-    );
-  },
-);
-
-test(
-  "message listing is bounded and deterministically chronological",
-  async () => {
-    const { service } = createService();
-    const conversation = await service.createConversation(
-    "actor_1",
-    "ws_1",
-    "prj_1",
-  );
-
-    await service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
-      content: "First",
-    });
-    await service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
-      content: "Second",
-    });
-
-    const messages = await service.listMessages(
+  await assert.rejects(
+    service.renameConversation(
       "actor_1",
       "ws_1",
       "prj_1",
       conversation.id,
-      1,
-    );
-    assert.equal(messages.length, 1);
-    assert.equal(messages[0].content, "First");
-    await assert.rejects(
-      service.listMessages("actor_1", "ws_1", "prj_1", conversation.id, 101),
-      (error) => error instanceof ConversationError && error.statusCode === 400,
-    );
-  },
+      "No",
+    ),
+    (error) => error instanceof ConversationError && error.statusCode === 409,
+  );
+});
+
+test("message listing is bounded and deterministically chronological", async () => {
+  const { service } = createService();
+  const conversation = await service.createConversation(
+  "actor_1",
+  "ws_1",
+  "prj_1",
 );
+
+  await service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
+    content: "First",
+  });
+  await service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
+    content: "Second",
+  });
+
+  const messages = await service.listMessages(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+    conversation.id,
+    1,
+  );
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].content, "First");
+  await assert.rejects(
+    service.listMessages("actor_1", "ws_1", "prj_1", conversation.id, 101),
+    (error) => error instanceof ConversationError && error.statusCode === 400,
+  );
+});
