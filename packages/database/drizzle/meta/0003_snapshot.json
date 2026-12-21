@@ -144,16 +144,8 @@
           "tableFrom": "conversation_messages",
           "tableTo": "conversations",
           "schemaTo": "pei",
-          "columnsFrom": [
-            "workspace_id",
-            "project_id",
-            "conversation_id"
-          ],
-          "columnsTo": [
-            "workspace_id",
-            "project_id",
-            "id"
-          ],
+          "columnsFrom": ["workspace_id", "project_id", "conversation_id"],
+          "columnsTo": ["workspace_id", "project_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -179,7 +171,7 @@
         },
         "conversation_messages_content_check": {
           "name": "conversation_messages_content_check",
-          "value": "char_length(\"pei\".\"conversation_messages\".\"content\") between 1 and 40000 and length(btrim(\"pei\".\"conversation_messages\".\"content\")) > 0"
+          "value": "\n        char_length(\"pei\".\"conversation_messages\".\"content\") between 1 and 40000\n        and length(btrim(\"pei\".\"conversation_messages\".\"content\")) > 0\n      "
         }
       },
       "isRLSEnabled": false
@@ -269,14 +261,8 @@
           "tableFrom": "conversations",
           "tableTo": "projects",
           "schemaTo": "pei",
-          "columnsFrom": [
-            "workspace_id",
-            "project_id"
-          ],
-          "columnsTo": [
-            "workspace_id",
-            "id"
-          ],
+          "columnsFrom": ["workspace_id", "project_id"],
+          "columnsTo": ["workspace_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -286,11 +272,7 @@
         "conversations_workspace_project_id_uq": {
           "name": "conversations_workspace_project_id_uq",
           "nullsNotDistinct": false,
-          "columns": [
-            "workspace_id",
-            "project_id",
-            "id"
-          ]
+          "columns": ["workspace_id", "project_id", "id"]
         }
       },
       "policies": {},
@@ -301,7 +283,7 @@
         },
         "conversations_title_check": {
           "name": "conversations_title_check",
-          "value": "\"pei\".\"conversations\".\"title\" is null or (char_length(\"pei\".\"conversations\".\"title\") between 1 and 200 and length(btrim(\"pei\".\"conversations\".\"title\")) > 0)"
+          "value": "\n        \"pei\".\"conversations\".\"title\" is null or (\n          char_length(\"pei\".\"conversations\".\"title\") between 1 and 200\n          and length(btrim(\"pei\".\"conversations\".\"title\")) > 0\n        )\n      "
         }
       },
       "isRLSEnabled": false
@@ -476,14 +458,8 @@
           "tableFrom": "outbox_messages",
           "tableTo": "project_events",
           "schemaTo": "pei",
-          "columnsFrom": [
-            "workspace_id",
-            "event_id"
-          ],
-          "columnsTo": [
-            "workspace_id",
-            "id"
-          ],
+          "columnsFrom": ["workspace_id", "event_id"],
+          "columnsTo": ["workspace_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -734,14 +710,8 @@
           "tableFrom": "project_events",
           "tableTo": "projects",
           "schemaTo": "pei",
-          "columnsFrom": [
-            "workspace_id",
-            "project_id"
-          ],
-          "columnsTo": [
-            "workspace_id",
-            "id"
-          ],
+          "columnsFrom": ["workspace_id", "project_id"],
+          "columnsTo": ["workspace_id", "id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -882,14 +852,8 @@
           "tableFrom": "project_repositories",
           "tableTo": "projects",
           "schemaTo": "pei",
-          "columnsFrom": [
-            "workspace_id",
-            "project_id"
-          ],
-          "columnsTo": [
-            "workspace_id",
-            "id"
-          ],
+          "columnsFrom": ["workspace_id", "project_id"],
+          "columnsTo": ["workspace_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
