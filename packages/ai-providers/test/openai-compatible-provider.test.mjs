@@ -481,7 +481,10 @@ test("rejects oversized SSE output before emitting a completion event", async ()
       assert.equal(events.length, 1);
       assert.equal(events[0].type, "text_delta");
       assert.equal(events[0].text.length, firstChunk.length);
-      assert.equal(events.some((event) => event.type === "completed"), false);
+      assert.equal(
+        events.some((event) => event.type === "completed"),
+        false,
+      );
     },
   );
 });
