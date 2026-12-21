@@ -330,80 +330,80 @@ test("archived conversations remain readable, replay idempotent messages, and re
 });
 
 test("archived projects are read-only", async () => {
-    const { service, memory } = createService();
-    const conversation = await service.createConversation(
-      "actor_1",
-      "ws_1",
-      "prj_1",
-    );
-    const original = await service.createUserMessage(
+  const { service, memory } = createService();
+  const conversation = await service.createConversation(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+  );
+  const original = await service.createUserMessage(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+    conversation.id,
+    {
+      content: "Saved before project archive",
+      clientMessageId: "client_before_project_archive",
+    },
+  );
+
+  memory.projects.set("ws_1:prj_1", {
+    id: "prj_1",
+    workspaceId: "ws_1",
+    status: "archived",
+  });
+
+  const existingConversation = await service.getConversation(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+    conversation.id,
+  );
+  assert.equal(existingConversation.id, conversation.id);
+
+  const existingMessages = await service.listMessages(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+    conversation.id,
+  );
+  assert.deepEqual(
+    existingMessages.map((message) => message.id),
+    [original.id],
+  );
+
+  const retry = await service.createUserMessage(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+    conversation.id,
+    {
+      content: "Saved before project archive",
+      clientMessageId: "client_before_project_archive",
+    },
+  );
+  assert.equal(retry.id, original.id);
+
+  await assert.rejects(
+    service.renameConversation(
       "actor_1",
       "ws_1",
       "prj_1",
       conversation.id,
-      {
-        content: "Saved before project archive",
-        clientMessageId: "client_before_project_archive",
-      },
-    );
-
-    memory.projects.set("ws_1:prj_1", {
-      id: "prj_1",
-      workspaceId: "ws_1",
-      status: "archived",
-    });
-
-    const existingConversation = await service.getConversation(
+      "Should not be accepted",
+    ),
+    (error) => error instanceof ConversationError && error.statusCode === 409,
+  );
+  await assert.rejects(
+    service.createUserMessage(
       "actor_1",
       "ws_1",
       "prj_1",
       conversation.id,
-    );
-    assert.equal(existingConversation.id, conversation.id);
-
-    const existingMessages = await service.listMessages(
-      "actor_1",
-      "ws_1",
-      "prj_1",
-      conversation.id,
-    );
-    assert.deepEqual(
-      existingMessages.map((message) => message.id),
-      [original.id],
-    );
-
-    const retry = await service.createUserMessage(
-      "actor_1",
-      "ws_1",
-      "prj_1",
-      conversation.id,
-      {
-        content: "Saved before project archive",
-        clientMessageId: "client_before_project_archive",
-      },
-    );
-    assert.equal(retry.id, original.id);
-
-    await assert.rejects(
-      service.renameConversation(
-        "actor_1",
-        "ws_1",
-        "prj_1",
-        conversation.id,
-        "Should not be accepted",
-      ),
-      (error) => error instanceof ConversationError && error.statusCode === 409,
-    );
-    await assert.rejects(
-      service.createUserMessage(
-        "actor_1",
-        "ws_1",
-        "prj_1",
-        conversation.id,
-        { content: "A new message must be rejected." },
-      ),
-      (error) => error instanceof ConversationError && error.statusCode === 409,
-    );
+      { content: "A new message must be rejected." },
+    ),
+    (error) => error instanceof ConversationError && error.statusCode === 409,
+  );
   assert.equal(memory.messages.size, 1);
 });
 
