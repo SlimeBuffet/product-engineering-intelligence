@@ -115,7 +115,10 @@ test("unclassified client errors retain a safe client-error envelope", async (t)
   assert.equal(body.schemaVersion, "v1");
   assert.equal(body.error.code, "VALIDATION_ERROR");
   assert.equal(body.error.message, "The request could not be processed.");
-  assert.equal(JSON.stringify(body).includes("private validation details"), false);
+  assert.equal(
+    JSON.stringify(body).includes("private validation details"),
+    false,
+  );
   assert.equal("stack" in body.error, false);
 });
 
