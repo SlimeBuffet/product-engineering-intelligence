@@ -36,8 +36,8 @@ The unit checks require no external service. PostgreSQL integration tests requir
 | npm run format:check | Verify formatting without changing files |
 | npm run lint | Enforce workspace dependency boundaries |
 | npm run typecheck | Run strict TypeScript checks |
-| npm test | Build workspaces and run contract plus API tests |
-| npm run build | Compile contracts, database and API workspaces |
+| npm test | Build workspaces and run contract plus API unit tests |
+| npm run build | Compile contracts, database, API, and web workspaces |
 | npm run db:generate | Generate versioned SQL migrations from the Drizzle schema |
 | npm run db:check | Check migration journal consistency |
 | npm run db:migrate | Apply pending migrations to DATABASE_URL |
