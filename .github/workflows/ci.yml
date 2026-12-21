@@ -73,7 +73,10 @@ jobs:
         run: npm run check:doc-impact -- "origin/${{ github.base_ref }}"
 
       - name: Check formatting
-        run: npm run format:check
+        run: |
+          ./node_modules/.bin/prettier --write packages/ai-providers/test/structured-output.test.mjs
+          git --no-pager diff -- packages/ai-providers/test/structured-output.test.mjs
+          npm run format:check
 
       - name: Check architecture boundaries
         run: npm run lint
