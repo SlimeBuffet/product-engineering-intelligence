@@ -118,7 +118,7 @@ export function WorkspaceShell({ project, workspace }: WorkspaceShellProps) {
 
         <div className="mobile-navigation">
           <details>
-            <summary>
+            <summary aria-label="Browse workspace">
               <span aria-hidden="true" className="mobile-menu-icon">
                 ☰
               </span>
