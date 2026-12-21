@@ -51,14 +51,16 @@ Inspect `packages/auth/src/config.ts`, `packages/auth/src/oidc-jwt-auth-adapter.
 - [ ] Confirm production requires issuer, audience, and JWKS URL together and fails startup when configuration is absent or partial.
 - [ ] Confirm production issuer and JWKS endpoints require HTTPS, and development-only HTTP exceptions are restricted to explicit loopback hosts.
 - [ ] Confirm URL parsing rejects embedded credentials and fragments; verify the exact issuer comparison is not altered by URL normalization.
-- [ ] Review whether JWKS URL query parameters, HTTP redirects, DNS changes, private/link-local destinations, proxy settings, and outbound egress create an SSRF or trust-redirection risk in the actual deployment.
+- [ ] Confirm the JWKS resolver uses the pinned JOSE `customFetch` hook with `redirect: "error"`, and inspect the regression test proving a redirect destination is never contacted.
+- [ ] Confirm the configured JWKS URL is administrator-controlled and direct (no HTTP redirect); review any query parameters against provider requirements.
+- [ ] Confirm production egress policy allowlists the intended identity-provider/JWKS destinations and blocks unintended private, link-local, and metadata endpoints. The application-level redirect guard does not itself prevent DNS rebinding or an incorrectly trusted JWKS host.
 - [ ] Confirm only administrator-controlled configuration can change the trusted issuer, audience, JWKS URL, algorithm allowlist, or cache policy.
 - [ ] Confirm key selection is bound to the verified token algorithm and the provider's published public keys; private key material is never requested or stored by this resource server.
 - [ ] Confirm network, timeout, malformed-JWKS, and unknown-key behavior fails closed without silently falling back to a previously trusted identity.
 
 Reviewer notes / evidence:
 
-> Explicitly record deployment assumptions about outbound network policy and whether the JWKS endpoint may redirect.
+> Explicitly record the approved JWKS destination/host, the direct-response behavior, outbound egress controls, proxy/DNS assumptions, and any reason private endpoints are intentionally trusted.
 
 NOT RECORDED
 
