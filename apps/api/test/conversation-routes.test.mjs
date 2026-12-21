@@ -338,4 +338,3 @@ test("workspace and conversation routes share one trusted actor resolver", async
   assert.equal(calls[0].method, "listConversations");
   assert.equal(calls[0].args[0], "shared_trusted_actor");
 });
-
