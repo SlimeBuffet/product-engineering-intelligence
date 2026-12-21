@@ -249,6 +249,18 @@ export const outboxMessages = peiSchema.table(
       sql`${table.status} in ('pending', 'processing', 'published', 'dead')`,
     ),
     check("outbox_messages_attempts_check", sql`${table.attempts} >= 0`),
+    check(
+      "outbox_messages_lease_state_check",
+      sql`(
+        (${table.status} = 'pending' and ${table.lockedAt} is null and ${table.leaseExpiresAt} is null and ${table.claimToken} is null and ${table.publishedAt} is null)
+        or
+        (${table.status} = 'processing' and ${table.attempts} > 0 and ${table.lockedAt} is not null and ${table.leaseExpiresAt} is not null and ${table.claimToken} is not null and ${table.publishedAt} is null)
+        or
+        (${table.status} = 'published' and ${table.attempts} > 0 and ${table.lockedAt} is null and ${table.leaseExpiresAt} is null and ${table.claimToken} is null and ${table.publishedAt} is not null and ${table.lastError} is null)
+        or
+        (${table.status} = 'dead' and ${table.attempts} > 0 and ${table.lockedAt} is null and ${table.leaseExpiresAt} is null and ${table.claimToken} is null and ${table.publishedAt} is null and ${table.lastError} is not null)
+      )`
+    ),
   ],
 );
 
