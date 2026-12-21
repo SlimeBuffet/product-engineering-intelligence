@@ -15,6 +15,7 @@ import type {
   ProviderCallOptions,
   ProviderDescriptor,
 } from "./types.js";
+import { MAX_GENERATION_TEXT_CHARACTERS } from "./types.js";
 
 export interface OpenAiCompatibleProviderOptions {
   baseUrl: string;
@@ -31,8 +32,6 @@ interface RequestContext {
   timeoutSignal: AbortSignal;
   callerSignal?: AbortSignal;
 }
-
-const MAX_GENERATION_TEXT_CHARACTERS = 2_000_000;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
