@@ -77,10 +77,17 @@ test("OIDC bearer token resolves a trusted conversation actor and ignores spoofe
     allowInsecureLoopback: true,
   });
   const calls = [];
+  const workspaceActorIds = [];
   const app = buildApp({
     environment: "test",
     logger: false,
     metricsEnabled: false,
+    workspaceProjectService: {
+      listWorkspaces: async (actorId) => {
+        workspaceActorIds.push(actorId);
+        return [];
+      },
+    },
     conversationService: conversationService(calls),
     authAdapter: adapter,
   });
@@ -90,18 +97,28 @@ test("OIDC bearer token resolves a trusted conversation actor and ignores spoofe
   });
 
   const token = await makeAccessToken(privateKey, kid, jwks.issuer);
+  const headers = {
+    authorization: `Bearer ${token}`,
+    "x-actor-id": "spoofed_actor",
+  };
+  const workspaceResponse = await app.inject({
+    method: "GET",
+    url: "/v1/workspaces",
+    headers,
+  });
   const response = await app.inject({
     method: "GET",
     url: conversationUrl,
-    headers: {
-      authorization: `Bearer ${token}`,
-      "x-actor-id": "spoofed_actor",
-    },
+    headers,
   });
+  assert.equal(workspaceResponse.statusCode, 200);
+  assert.deepEqual(workspaceResponse.json().workspaces, []);
   assert.equal(response.statusCode, 200);
   assert.deepEqual(response.json().conversations, []);
+  assert.equal(workspaceActorIds.length, 1);
   assert.equal(calls.length, 1);
-  assert.match(calls[0][0], /^act_[a-f0-9]{64}$/);
+  assert.match(workspaceActorIds[0], /^act_[a-f0-9]{64}$/);
+  assert.equal(workspaceActorIds[0], calls[0][0]);
   assert.notEqual(calls[0][0], "spoofed_actor");
 });
 
