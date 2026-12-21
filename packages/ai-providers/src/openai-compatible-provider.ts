@@ -170,15 +170,11 @@ export class OpenAiCompatibleProvider implements AiProvider {
       throw this.#httpError(response);
     }
 
-    let payload: unknown;
-    try {
-      payload = await response.json();
-    } catch (error) {
-      throw this.#protocolError(
-        "The provider returned invalid model data.",
-        error,
-      );
-    }
+    const payload = await this.#readJsonResponse(
+      response,
+      context,
+      "The provider returned invalid model data.",
+    );
 
     if (!isRecord(payload) || !Array.isArray(payload["data"])) {
       throw this.#protocolError("The provider returned an invalid model list.");
@@ -225,15 +221,11 @@ export class OpenAiCompatibleProvider implements AiProvider {
       throw this.#httpError(response);
     }
 
-    let payload: unknown;
-    try {
-      payload = await response.json();
-    } catch (error) {
-      throw this.#protocolError(
-        "The provider returned an invalid generation response.",
-        error,
-      );
-    }
+    const payload = await this.#readJsonResponse(
+      response,
+      context,
+      "The provider returned an invalid generation response.",
+    );
 
     if (!isRecord(payload) || !Array.isArray(payload["choices"])) {
       throw this.#protocolError("The provider returned an invalid completion.");
@@ -490,6 +482,27 @@ export class OpenAiCompatibleProvider implements AiProvider {
         context.timeoutSignal,
         context.callerSignal,
       );
+    }
+  }
+
+  async #readJsonResponse(
+    response: Response,
+    context: RequestContext,
+    invalidMessage: string,
+  ): Promise<unknown> {
+    try {
+      return await response.json();
+    } catch (error) {
+      if (context.signal.aborted) {
+        throw normalizeTransportError(
+          this.descriptor.providerId,
+          error,
+          context.timeoutSignal,
+          context.callerSignal,
+        );
+      }
+
+      throw this.#protocolError(invalidMessage, error);
     }
   }
 
