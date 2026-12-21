@@ -1,0 +1,239 @@
+import Value from "typebox/value";
+import type { Static, TSchema } from "typebox";
+
+import type { GenerationResult } from "./types.js";
+
+export type StructuredOutputErrorCode =
+  | "CANCELLED"
+  | "OUTPUT_TOO_LARGE"
+  | "RETRY_EXHAUSTED";
+
+export interface StructuredOutputIssue {
+  path: string;
+  code: string;
+  message: string;
+}
+
+export class StructuredOutputError extends Error {
+  readonly code: StructuredOutputErrorCode;
+  readonly schemaVersion: string;
+  readonly attempts: number;
+  readonly issues: readonly StructuredOutputIssue[];
+
+  constructor(options: {
+    code: StructuredOutputErrorCode;
+    schemaVersion: string;
+    attempts: number;
+    issues?: readonly StructuredOutputIssue[];
+  }) {
+    super(
+      options.code === "CANCELLED"
+        ? "Structured output generation was cancelled."
+        : options.code === "OUTPUT_TOO_LARGE"
+          ? "The model output exceeded the configured size limit."
+          : "The model output did not satisfy the requested schema within the attempt limit.",
+    );
+    this.name = "StructuredOutputError";
+    this.code = options.code;
+    this.schemaVersion = options.schemaVersion;
+    this.attempts = options.attempts;
+    this.issues = options.issues ?? [];
+  }
+}
+
+export interface StructuredOutputGenerationContext {
+  attempt: number;
+  maxAttempts: number;
+  previousOutput?: string;
+  previousIssues?: readonly StructuredOutputIssue[];
+  signal?: AbortSignal;
+}
+
+export interface StructuredOutputAttemptMetadata {
+  requestId: string;
+  providerId: string;
+  modelId: string;
+  completedAt: string;
+  usage?: GenerationResult["usage"];
+}
+
+export interface StructuredOutputResult<TSchema extends TSchema> {
+  value: Static<TSchema>;
+  schemaVersion: string;
+  attemptCount: number;
+  generations: readonly StructuredOutputAttemptMetadata[];
+}
+
+export interface StructuredOutputOptions<TSchema extends TSchema> {
+  schema: TSchema;
+  schemaVersion: string;
+  generate: (
+    context: StructuredOutputGenerationContext,
+  ) => Promise<GenerationResult>;
+  maxAttempts?: number;
+  maxOutputCharacters?: number;
+  signal?: AbortSignal;
+}
+
+const DEFAULT_MAX_ATTEMPTS = 2;
+const MAX_ALLOWED_ATTEMPTS = 3;
+const DEFAULT_MAX_OUTPUT_CHARACTERS = 200_000;
+const MAX_ALLOWED_OUTPUT_CHARACTERS = 2_000_000;
+const MAX_VALIDATION_ISSUES = 50;
+
+function validateOptions<TSchema extends TSchema>(
+  options: StructuredOutputOptions<TSchema>,
+): { maxAttempts: number; maxOutputCharacters: number } {
+  if (
+    typeof options.schemaVersion !== "string" ||
+    options.schemaVersion.trim().length === 0 ||
+    options.schemaVersion.length > 64 ||
+    options.schemaVersion !== options.schemaVersion.trim()
+  ) {
+    throw new Error(
+      "schemaVersion must contain 1-64 non-padded characters.",
+    );
+  }
+
+  const maxAttempts = options.maxAttempts ?? DEFAULT_MAX_ATTEMPTS;
+  if (
+    !Number.isInteger(maxAttempts) ||
+    maxAttempts < 1 ||
+    maxAttempts > MAX_ALLOWED_ATTEMPTS
+  ) {
+    throw new Error(
+      `maxAttempts must be an integer between 1 and ${MAX_ALLOWED_ATTEMPTS}.`,
+    );
+  }
+
+  const maxOutputCharacters =
+    options.maxOutputCharacters ?? DEFAULT_MAX_OUTPUT_CHARACTERS;
+  if (
+    !Number.isInteger(maxOutputCharacters) ||
+    maxOutputCharacters < 1 ||
+    maxOutputCharacters > MAX_ALLOWED_OUTPUT_CHARACTERS
+  ) {
+    throw new Error(
+      `maxOutputCharacters must be an integer between 1 and ${MAX_ALLOWED_OUTPUT_CHARACTERS}.`,
+    );
+  }
+
+  return { maxAttempts, maxOutputCharacters };
+}
+
+function toValidationIssues(
+  schema: TSchema,
+  value: unknown,
+): StructuredOutputIssue[] {
+  return [...Value.Errors(schema, value)]
+    .slice(0, MAX_VALIDATION_ISSUES)
+    .map((error) => ({
+      path: error.path || "/",
+      code: String(error.type),
+      message: error.message,
+    }));
+}
+
+/**
+ * Parse and validate a model response without coercing values or retaining raw
+ * model text in the returned result or thrown validation errors.
+ *
+ * The caller controls provider invocation and any repair prompt. On a failed
+ * validation, the next attempt receives the previous response and machine-
+ * readable issues in memory only. Provider/network errors are propagated and
+ * are not retried here.
+ */
+export async function generateStructuredOutput<TSchema extends TSchema>(
+  options: StructuredOutputOptions<TSchema>,
+): Promise<StructuredOutputResult<TSchema>> {
+  const { maxAttempts, maxOutputCharacters } = validateOptions(options);
+  const generations: StructuredOutputAttemptMetadata[] = [];
+  let previousOutput: string | undefined;
+  let previousIssues: StructuredOutputIssue[] = [];
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    if (options.signal?.aborted) {
+      throw new StructuredOutputError({
+        code: "CANCELLED",
+        schemaVersion: options.schemaVersion,
+        attempts: generations.length,
+      });
+    }
+
+    const generated = await options.generate({
+      attempt,
+      maxAttempts,
+      ...(previousOutput !== undefined ? { previousOutput } : {}),
+      ...(previousIssues.length > 0 ? { previousIssues } : {}),
+      ...(options.signal ? { signal: options.signal } : {}),
+    });
+
+    if (options.signal?.aborted) {
+      throw new StructuredOutputError({
+        code: "CANCELLED",
+        schemaVersion: options.schemaVersion,
+        attempts: generations.length,
+      });
+    }
+
+    generations.push({
+      requestId: generated.requestId,
+      providerId: generated.providerId,
+      modelId: generated.modelId,
+      completedAt: generated.completedAt,
+      ...(generated.usage ? { usage: generated.usage } : {}),
+    });
+
+    if (generated.text.length > maxOutputCharacters) {
+      throw new StructuredOutputError({
+        code: "OUTPUT_TOO_LARGE",
+        schemaVersion: options.schemaVersion,
+        attempts: generations.length,
+      });
+    }
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(generated.text);
+    } catch {
+      previousOutput = generated.text;
+      previousIssues = [
+        {
+          path: "/",
+          code: "INVALID_JSON",
+          message: "The model response is not valid JSON.",
+        },
+      ];
+      continue;
+    }
+
+    if (!Value.Check(options.schema, parsed)) {
+      previousOutput = generated.text;
+      previousIssues = toValidationIssues(options.schema, parsed);
+      if (previousIssues.length === 0) {
+        previousIssues = [
+          {
+            path: "/",
+            code: "SCHEMA_VALIDATION_FAILED",
+            message: "The model response does not satisfy the requested schema.",
+          },
+        ];
+      }
+      continue;
+    }
+
+    return {
+      value: parsed as Static<TSchema>,
+      schemaVersion: options.schemaVersion,
+      attemptCount: generations.length,
+      generations,
+    };
+  }
+
+  throw new StructuredOutputError({
+    code: "RETRY_EXHAUSTED",
+    schemaVersion: options.schemaVersion,
+    attempts: generations.length,
+    issues: previousIssues,
+  });
+}
