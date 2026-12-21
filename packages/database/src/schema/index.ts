@@ -275,7 +275,6 @@ export const processedMessages = peiSchema.table(
   ],
 );
 
-
 export const conversations = peiSchema.table(
   "conversations",
   {
@@ -333,9 +332,7 @@ export const conversationMessages = peiSchema.table(
     workspaceId: text("workspace_id").notNull(),
     projectId: text("project_id").notNull(),
     conversationId: text("conversation_id").notNull(),
-    role: text("role")
-      .$type<"user" | "assistant" | "tool">()
-      .notNull(),
+    role: text("role").$type<"user" | "assistant" | "tool">().notNull(),
     content: text("content").notNull(),
     clientMessageId: text("client_message_id"),
     inReplyToMessageId: text("in_reply_to_message_id"),
