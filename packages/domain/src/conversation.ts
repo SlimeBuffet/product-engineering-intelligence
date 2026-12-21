@@ -177,10 +177,7 @@ function normalizeContent(value: string): string {
 
 function normalizeClientMessageId(value: string | undefined): string | null {
   if (value === undefined) return null;
-  if (
-    value.length > 128 ||
-    !/^[a-zA-Z0-9][a-zA-Z0-9._:-]*$/.test(value)
-  ) {
+  if (value.length > 128 || !/^[a-zA-Z0-9][a-zA-Z0-9._:-]*$/.test(value)) {
     throw new ConversationError(
       "INVALID_INPUT",
       "Client message ID must be a valid identifier of at most 128 characters.",
@@ -207,9 +204,7 @@ export class ConversationService {
     options: ConversationServiceOptions = {},
   ) {
     this.now = options.now ?? (() => new Date());
-    this.createId =
-      options.createId ??
-      ((prefix) => prefix + "_" + randomUUID());
+    this.createId = options.createId ?? ((prefix) => prefix + "_" + randomUUID());
   }
 
   async createConversation(
