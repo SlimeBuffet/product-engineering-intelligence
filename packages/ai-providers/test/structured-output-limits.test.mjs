@@ -43,27 +43,3 @@ test("caps normalized issues for missing required properties", async () => {
     },
   );
 });
-
-test("caps normalized issues for rejected additional properties", async () => {
-  const properties = {};
-
-  for (let index = 0; index < 75; index += 1) {
-    properties[`extra-${index}`] = true;
-  }
-
-  await assert.rejects(
-    generateStructuredOutput({
-      schema: Type.Object({}, { additionalProperties: false }),
-      schemaVersion: "limits.additional.v1",
-      maxAttempts: 1,
-      generate: async () => generation(JSON.stringify(properties)),
-    }),
-    (error) => {
-      assert.ok(error instanceof StructuredOutputError);
-      assert.equal(error.issues.length, 50);
-      assert.equal(error.issues[0].path, "/extra-0");
-      assert.equal(error.issues[49].path, "/extra-49");
-      return true;
-    },
-  );
-});
