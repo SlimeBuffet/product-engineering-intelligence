@@ -131,7 +131,7 @@ function toValidationIssues(
 
   const appendPath = (basePath: string, property: string): string => {
     const base = basePath === "/" ? "" : basePath;
-    const escaped = property.replace(/~/g, "~0").replace(/\\//g, "~1");
+    const escaped = property.split("~").join("~0").split("/").join("~1");
     return `${base}/${escaped}`;
   };
 
