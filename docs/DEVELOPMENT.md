@@ -75,6 +75,8 @@ A workspace package must expose only its intended public entry point. Do not imp
 - Every response includes the x-request-id header.
 - Health liveness does not depend on downstream services. Readiness checks are injected when a real dependency is introduced.
 - Error responses use the shared v1 envelope and never return stack traces or raw internal exception messages.
+- Error envelopes preserve dedicated codes for known HTTP statuses (400, 401, 403, 404, 409, 429, and 503). Other 4xx statuses use `VALIDATION_ERROR` with a generic client-safe message; unclassified 5xx statuses use `INTERNAL_ERROR` and a generic server-error message. Raw exception messages and stacks are never returned.
+
 - Pino structured logs redact authorization, cookie, API-key, password, access-token, refresh-token, and secret paths.
 - OpenAPI is available at /openapi.json.
 - SIGINT and SIGTERM trigger Fastify's graceful close sequence.
