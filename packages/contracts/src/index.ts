@@ -336,7 +336,6 @@ export function parseContract<T extends Type.TSchema>(
   return input as Type.Static<T>;
 }
 
-
 // Conversation and message contracts. User-facing write inputs deliberately
 // omit role and resource scope; handlers derive those from the authenticated
 // actor and route context instead of trusting caller-supplied authority.
@@ -413,4 +412,6 @@ export const UpdateConversationInputSchema = Type.Object(
 );
 
 export type Conversation = Type.Static<typeof ConversationSchema>;
-export type ConversationMessage = Type.Static<typeof ConversationMessageSchema>;
+export type ConversationMessage = Type.Static<
+  typeof ConversationMessageSchema
+>;
