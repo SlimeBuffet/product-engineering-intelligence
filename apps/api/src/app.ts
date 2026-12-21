@@ -93,7 +93,9 @@ function errorCodeFor(statusCode: number): ApiErrorCode {
     case 503:
       return "SERVICE_UNAVAILABLE";
     default:
-      return "INTERNAL_ERROR";
+      return statusCode >= 400 && statusCode < 500
+        ? "VALIDATION_ERROR"
+        : "INTERNAL_ERROR";
   }
 }
 
@@ -114,7 +116,9 @@ function safeErrorMessage(statusCode: number): string {
     case 503:
       return "The service is temporarily unavailable.";
     default:
-      return "An unexpected server error occurred.";
+      return statusCode >= 400 && statusCode < 500
+        ? "The request could not be processed."
+        : "An unexpected server error occurred.";
   }
 }
 
