@@ -271,13 +271,24 @@ test("rejects blank, oversized, and invalid message content or idempotency keys"
   );
 });
 
-test("archived conversations remain readable but cannot be renamed or receive messages", async () => {
+test("archived conversations remain readable, replay idempotent messages, and reject new writes", async () => {
   const { service, memory } = createService();
   const conversation = await service.createConversation(
     "actor_1",
     "ws_1",
     "prj_1",
   );
+  const original = await service.createUserMessage(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+    conversation.id,
+    {
+      content: "Submitted before archive",
+      clientMessageId: "client_before_archive",
+    },
+  );
+
   memory.conversations.set(conversation.id, {
     ...conversation,
     status: "archived",
@@ -288,9 +299,21 @@ test("archived conversations remain readable but cannot be renamed or receive me
       .status,
     "archived",
   );
+  const retry = await service.createUserMessage(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+    conversation.id,
+    {
+      content: "Submitted before archive",
+      clientMessageId: "client_before_archive",
+    },
+  );
+  assert.equal(retry.id, original.id);
+
   await assert.rejects(
     service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
-      content: "Too late",
+      content: "A genuinely new message",
     }),
     (error) => error instanceof ConversationError && error.statusCode === 409,
   );
