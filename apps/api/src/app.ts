@@ -151,6 +151,16 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     );
   }
 
+  if (
+    environment === "production" &&
+    hasProtectedRoutes &&
+    options.resolveActor
+  ) {
+    throw new Error(
+      "A custom actor resolver cannot override the configured OIDC authentication adapter in production.",
+    );
+  }
+
   const logger =
     options.logger ??
     (environment === "test"
