@@ -76,6 +76,9 @@ export { loadDatabaseConfig } from "./config.js";
 export {
   peiSchema,
   platformMetadata,
+  projectEvents,
+  outboxMessages,
+  processedMessages,
   projectRepositories,
   projects,
   schema,
@@ -90,3 +93,4 @@ export {
 } from "./migrations.js";
 
 export { createWorkspaceProjectStore } from "./workspace-project-store.js";
+export { createOutboxRelayStore, processMessageOnce } from "./outbox-store.js";

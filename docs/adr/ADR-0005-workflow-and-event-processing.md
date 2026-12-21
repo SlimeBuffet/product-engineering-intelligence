@@ -42,6 +42,14 @@ For later durable workflows:
 - BASE-010 (#26) is the implementation and verification gate for transactional outbox behavior. Its required evidence includes transaction atomicity, safe handling of publisher failure, idempotent duplicate delivery, and bounded retry behavior; these outcomes must not be treated as validated until the task's CI checks pass.
 - Temporal has not been adopted. Before a Phase 7–8 adoption, a separate decision must include workflow-resume/retry tests, workflow-versioning and upgrade planning, and operational cost analysis.
 
+## Implementation evidence — BASE-010
+
+- Project mutations persist the versioned domain event and its outbox envelope in the same PostgreSQL transaction.
+- The event log is workspace-scoped and append-only; database constraints and triggers prevent mutation of committed event history.
+- The relay claims pending or expired-lease messages with `FOR UPDATE SKIP LOCKED`, fences acknowledgement and retry updates with claim tokens, and applies bounded exponential backoff before dead-lettering.
+- Delivery is explicitly at-least-once. Consumers use the stable message ID as an idempotency key; database-only consumer effects and processed-message markers commit atomically.
+- Unit and PostgreSQL integration tests cover rollback, append-only enforcement, concurrent claims, acknowledgement, retry, dead-lettering, and duplicate delivery. The original implementation head passed CI run [#70](https://github.com/SlimeBuffet/product-engineering-intelligence/actions/runs/50600258510); the synchronized branch is being revalidated separately.
+
 ## Consequences
 
 - The project event log and outbox are durable domain infrastructure.
