@@ -181,3 +181,39 @@ test("requires every numbered ADR to appear in the ADR index", async () => {
     ]);
   });
 });
+
+
+test("detects numbered ADR files with missing or malformed slugs", async () => {
+  await withFixture(async (root) => {
+    const malformed = [
+      "# ADR-0011: Missing filename slug",
+      "- Status: Proposed",
+      "- Date: 2026-12-20",
+      "- Decision owners: Maintainers",
+      "- Scope: Test",
+      "## Context",
+      "## Decision",
+      "## Alternatives considered",
+      "## Consequences",
+      "## Validation",
+    ].join("\\n");
+    await write(root, "docs/adr/ADR-0011.md", malformed);
+    await write(root, "docs/adr/README.md", "# ADR index\\n");
+
+    const files = [
+      "docs/adr/ADR-0011.md",
+      "docs/adr/README.md",
+    ];
+    const standards = await checkAdrStandards(root, files);
+    const index = await checkAdrIndex(root, files);
+
+    assert.ok(
+      standards.findings.some((finding) =>
+        finding.includes("ADR filename must use the format ADR-####-slug.md"),
+      ),
+    );
+    assert.deepEqual(index.findings, [
+      "docs/adr/README.md: ADR is missing from the index: docs/adr/ADR-0011.md",
+    ]);
+  });
+});
