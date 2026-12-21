@@ -279,10 +279,7 @@ test("reports missing required and unexpected properties with precise paths", as
 test("caps validation issues when many required properties are missing", async () => {
   const schema = Type.Object(
     Object.fromEntries(
-      Array.from({ length: 75 }, (_, index) => [
-        `field-${index}`,
-        Type.String(),
-      ]),
+      Array.from({ length: 75 }, (_, index) => [`field-${index}`, Type.String()]),
     ),
   );
 
