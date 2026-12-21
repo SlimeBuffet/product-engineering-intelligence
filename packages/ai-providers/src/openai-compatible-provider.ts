@@ -481,6 +481,7 @@ export class OpenAiCompatibleProvider implements AiProvider {
         ...init,
         headers,
         signal: context.signal,
+        redirect: "error",
       });
     } catch (error) {
       throw normalizeTransportError(

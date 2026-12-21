@@ -31,6 +31,7 @@ The initial generation contract supports text messages and JSON-object response 
 - API keys are accepted only by server-side adapter configuration.
 - The key is kept in a private class field and is never included in descriptors, results, or normalized error messages.
 - Remote HTTP endpoints are rejected; HTTPS is required. Plain HTTP is allowed only for loopback development endpoints.
+- HTTP redirects are rejected so prompts and request bodies are never forwarded to a second endpoint.
 - Upstream error bodies are not copied into public exception messages.
 - The adapter does not log prompts, completions, authorization headers, or raw upstream payloads.
 - Model identifiers may be constrained with a server-configured allowlist.
