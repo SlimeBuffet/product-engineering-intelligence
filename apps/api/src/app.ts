@@ -139,7 +139,11 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   const hasProtectedRoutes = Boolean(
     options.workspaceProjectService || options.conversationService,
   );
-  if (environment === "production" && hasProtectedRoutes && !options.resolveActor) {
+  if (
+    environment === "production" &&
+    hasProtectedRoutes &&
+    !options.resolveActor
+  ) {
     throw new Error(
       "An authenticated actor resolver must be configured before registering protected routes in production.",
     );
