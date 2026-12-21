@@ -188,7 +188,7 @@ test("rejects an SSE stream that closes before the completion marker", async () 
         "cache-control": "no-cache",
       });
       response.end(
-        'data: {"id":"partial_stream","choices":[{"delta":{"content":"partial"},"finish_reason":null}]}\\n\\n',
+        'data: {"id":"partial_stream","choices":[{"delta":{"content":"partial"},"finish_reason":null}]}\n\n',
       );
     },
     async (baseUrl) => {
