@@ -103,7 +103,7 @@ function createApp(t, service, resolveActor) {
   return app;
 }
 
-test("fails closed without a resolver despite actor header spoofing", async (t) => {
+test("fails closed without a resolver despite actor spoofing", async (t) => {
   const { service } = createStubService();
   const app = createApp(t, service);
 
@@ -118,7 +118,7 @@ test("fails closed without a resolver despite actor header spoofing", async (t) 
   assert.equal(response.json().error.code, "UNAUTHENTICATED");
 });
 
-test("conversation creation uses the trusted actor and v1 response", async (t) => {
+test("create route uses trusted actor and v1 response", async (t) => {
   const { service, calls } = createStubService();
   const app = createApp(t, service, async () => ({
     actorId: "trusted_actor",
@@ -151,7 +151,7 @@ test("conversation creation uses the trusted actor and v1 response", async (t) =
   assert.equal(calls[0].args[2], projectId);
 });
 
-test("conversation writes reject caller-supplied actor and scope", async (t) => {
+test("write contract rejects caller actor and scope", async (t) => {
   const { service, calls } = createStubService();
   const app = createApp(t, service, async () => ({ actorId: "trusted_actor" }));
 
