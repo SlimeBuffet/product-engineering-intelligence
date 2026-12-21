@@ -301,13 +301,7 @@ export class ConversationService {
     const updatedAt = this.now();
 
     return this.store.transaction(async (transaction) => {
-      await this.requireScope(
-        transaction,
-        actor,
-        workspaceId,
-        projectId,
-        true,
-      );
+      await this.requireScope(transaction, actor, workspaceId, projectId, true);
       const conversation = await transaction.findConversation(
         workspaceId,
         projectId,
