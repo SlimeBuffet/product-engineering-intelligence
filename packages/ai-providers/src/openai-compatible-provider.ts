@@ -32,6 +32,8 @@ interface RequestContext {
   callerSignal?: AbortSignal;
 }
 
+const MAX_GENERATION_TEXT_CHARACTERS = 2_000_000;
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -241,6 +243,11 @@ export class OpenAiCompatibleProvider implements AiProvider {
         "The provider completion did not contain text content.",
       );
     }
+    if (message["content"].length > MAX_GENERATION_TEXT_CHARACTERS) {
+      throw this.#protocolError(
+        "The provider completion exceeded the maximum output size.",
+      );
+    }
 
     const result: GenerationResult = {
       requestId:
@@ -295,6 +302,7 @@ export class OpenAiCompatibleProvider implements AiProvider {
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     const textParts: string[] = [];
+    let textLength = 0;
     let usage: GenerationUsage | undefined;
     let finishReason = "stop";
     let responseId: string | undefined;
@@ -342,6 +350,12 @@ export class OpenAiCompatibleProvider implements AiProvider {
 
       const text = delta["content"];
       if (!text) return [];
+      textLength += text.length;
+      if (textLength > MAX_GENERATION_TEXT_CHARACTERS) {
+        throw this.#protocolError(
+          "The provider stream exceeded the maximum output size.",
+        );
+      }
       textParts.push(text);
       return [{ type: "text_delta", text }];
     };
