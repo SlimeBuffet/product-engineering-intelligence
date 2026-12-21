@@ -9,7 +9,7 @@ import {
   processMessageOnce,
 } from "../dist/index.js";
 import { createIsolatedTestDatabase } from "../dist/testing.js";
-import { WorkspaceProjectService } from "@pei/domain";
+import { WorkspaceProjectError, WorkspaceProjectService } from "@pei/domain";
 import { createWorkspaceProjectStore } from "../dist/workspace-project-store.js";
 
 async function createHarness(t) {
@@ -49,6 +49,64 @@ async function createProjectWithEvent(service) {
   });
   return { workspace, project };
 }
+
+test("duplicate workspace, project, and repository keys map to safe conflicts", async (t) => {
+  const { connection, service } = await createHarness(t);
+  const workspace = await service.createWorkspace("event_owner", {
+    name: "Unique Workspace",
+    slug: "unique-workspace",
+  });
+
+  await assert.rejects(
+    service.createWorkspace("another_owner", {
+      name: "Duplicate Workspace",
+      slug: "unique-workspace",
+    }),
+    (error) =>
+      error instanceof WorkspaceProjectError && error.statusCode === 409,
+  );
+
+  const project = await service.createProject("event_owner", workspace.id, {
+    name: "Unique Project",
+    slug: "unique-project",
+  });
+
+  await assert.rejects(
+    service.createProject("event_owner", workspace.id, {
+      name: "Duplicate Project",
+      slug: "unique-project",
+    }),
+    (error) =>
+      error instanceof WorkspaceProjectError && error.statusCode === 409,
+  );
+
+  await service.linkRepository("event_owner", workspace.id, project.id, {
+    repositoryUrl: "https://github.com/example/unique-repository",
+  });
+
+  await assert.rejects(
+    service.linkRepository("event_owner", workspace.id, project.id, {
+      repositoryUrl: "https://github.com/example/unique-repository",
+    }),
+    (error) =>
+      error instanceof WorkspaceProjectError && error.statusCode === 409,
+  );
+
+  const counts = await connection.pool.query(
+    `select
+       (select count(*)::int from pei.workspaces where slug = $1) as workspaces,
+       (select count(*)::int from pei.projects where workspace_id = $2) as projects,
+       (select count(*)::int from pei.project_repositories where workspace_id = $2) as repositories,
+       (select count(*)::int from pei.project_events where workspace_id = $2) as events`,
+    ["unique-workspace", workspace.id],
+  );
+  assert.deepEqual(counts.rows[0], {
+    workspaces: 1,
+    projects: 1,
+    repositories: 1,
+    events: 3,
+  });
+});
 
 test("project changes write append-only event records and matching outbox envelopes in the same transaction", async (t) => {
   const { connection, service } = await createHarness(t);
