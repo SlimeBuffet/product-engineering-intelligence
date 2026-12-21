@@ -72,6 +72,11 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npm run check:doc-impact -- "origin/${{ github.base_ref }}"
 
+      - name: Diagnose snapshot formatting
+        run: |
+          npx prettier --write packages/database/drizzle/meta/0002_snapshot.json
+          git diff -- packages/database/drizzle/meta/0002_snapshot.json
+
       - name: Check formatting
         run: npm run format:check
 
