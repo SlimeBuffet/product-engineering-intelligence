@@ -354,72 +354,72 @@ test(
   async (t) => {
     const { service, workspaceService, workspace, project } =
       await createHarness(t);
-  const conversation = await service.createConversation(
-    "owner_one",
-    workspace.id,
-    project.id,
-  );
-  const original = await service.createUserMessage(
-    "owner_one",
-    workspace.id,
-    project.id,
-    conversation.id,
-    {
-      content: "Message saved before project archive",
-      clientMessageId: "client_before_project_archive",
-    },
-  );
-
-  await workspaceService.updateProject("owner_one", workspace.id, project.id, {
-    status: "archived",
-  });
-
-  assert.equal(
-    (await service.getConversation(
+    const conversation = await service.createConversation(
+      "owner_one",
+      workspace.id,
+      project.id,
+    );
+    const original = await service.createUserMessage(
       "owner_one",
       workspace.id,
       project.id,
       conversation.id,
-    )).id,
-    conversation.id,
-  );
-  assert.deepEqual(
-    (await service.listMessages(
-      "owner_one",
-      workspace.id,
-      project.id,
-      conversation.id,
-    )).map((message) => message.id),
-    [original.id],
-  );
+      {
+        content: "Message saved before project archive",
+        clientMessageId: "client_before_project_archive",
+      },
+    );
 
-  await assert.rejects(
-    service.renameConversation(
-      "owner_one",
-      workspace.id,
-      project.id,
-      conversation.id,
-      "Must not rename an archived project's conversation",
-    ),
-    (error) => error instanceof ConversationError && error.statusCode === 409,
-  );
-  await assert.rejects(
-    service.createUserMessage(
-      "owner_one",
-      workspace.id,
-      project.id,
-      conversation.id,
-      { content: "A new message must be rejected." },
-    ),
-    (error) => error instanceof ConversationError && error.statusCode === 409,
-  );
+    await workspaceService.updateProject("owner_one", workspace.id, project.id, {
+      status: "archived",
+    });
 
-  const afterRejectedWrites = await service.listMessages(
-    "owner_one",
-    workspace.id,
-    project.id,
-    conversation.id,
-  );
+    const existingConversation = await service.getConversation(
+      "owner_one",
+      workspace.id,
+      project.id,
+      conversation.id,
+    );
+    assert.equal(existingConversation.id, conversation.id);
+
+    const existingMessages = await service.listMessages(
+      "owner_one",
+      workspace.id,
+      project.id,
+      conversation.id,
+    );
+    assert.deepEqual(
+      existingMessages.map((message) => message.id),
+      [original.id],
+    );
+
+    await assert.rejects(
+      service.renameConversation(
+        "owner_one",
+        workspace.id,
+        project.id,
+        conversation.id,
+        "Must not rename an archived project's conversation",
+      ),
+      (error) => error instanceof ConversationError && error.statusCode === 409,
+    );
+    await assert.rejects(
+      service.createUserMessage(
+        "owner_one",
+        workspace.id,
+        project.id,
+        conversation.id,
+        { content: "A new message must be rejected." },
+      ),
+      (error) => error instanceof ConversationError && error.statusCode === 409,
+    );
+
+    const afterRejectedWrites = await service.listMessages(
+      "owner_one",
+      workspace.id,
+      project.id,
+      conversation.id,
+    );
     assert.deepEqual(
       afterRejectedWrites.map((message) => message.id),
       [original.id],
