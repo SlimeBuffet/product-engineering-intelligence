@@ -478,7 +478,6 @@ test("failed consumer transaction rolls back its processed marker and can be ret
   assert.deepEqual(retry, { processed: true, result: "complete" });
 });
 
-
 test("outbox status rows must keep lease and publication metadata consistent", async (t) => {
   const { connection, service } = await createHarness(t);
   const { workspace } = await createProjectWithEvent(service);
