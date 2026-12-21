@@ -103,9 +103,7 @@ function createApp(t, service, resolveActor) {
   return app;
 }
 
-test(
-  "conversation routes fail closed without a trusted actor, even with a caller-supplied actor header",
-  async (t) => {
+test("fails closed without a resolver despite actor header spoofing", async (t) => {
   const { service } = createStubService();
   const app = createApp(t, service);
 
@@ -120,9 +118,7 @@ test(
   assert.equal(response.json().error.code, "UNAUTHENTICATED");
 });
 
-test(
-  "conversation creation derives the actor from the resolver and serializes the shared v1 contract",
-  async (t) => {
+test("conversation creation uses the trusted actor and v1 response", async (t) => {
   const { service, calls } = createStubService();
   const app = createApp(t, service, async () => ({
     actorId: "trusted_actor",
@@ -155,9 +151,7 @@ test(
   assert.equal(calls[0].args[2], projectId);
 });
 
-test(
-  "conversation write contracts reject caller-supplied resource and actor scope",
-  async (t) => {
+test("conversation writes reject caller-supplied actor and scope", async (t) => {
   const { service, calls } = createStubService();
   const app = createApp(t, service, async () => ({ actorId: "trusted_actor" }));
 
@@ -177,9 +171,7 @@ test(
   assert.equal(calls.length, 0);
 });
 
-test(
-  "conversation read routes pass exact resource scope to the domain service",
-  async (t) => {
+test("conversation reads preserve exact resource scope", async (t) => {
   const { service, calls } = createStubService();
   const app = createApp(t, service, async () => ({ actorId: "trusted_actor" }));
 
@@ -205,9 +197,7 @@ test(
   );
 });
 
-test(
-  "message creation rejects role or resource scope supplied by the caller",
-  async (t) => {
+test("message input rejects role and resource scope injection", async (t) => {
   const { service, calls } = createStubService();
   const app = createApp(t, service, async () => ({ actorId: "trusted_actor" }));
 
@@ -227,9 +217,7 @@ test(
   assert.equal(calls.length, 0);
 });
 
-test(
-  "message creation preserves client-message idempotency for safe retries",
-  async (t) => {
+test("message retries preserve client idempotency", async (t) => {
   const { service, calls } = createStubService();
   const app = createApp(t, service, async () => ({ actorId: "trusted_actor" }));
   const payload = {
@@ -258,9 +246,7 @@ test(
   );
 });
 
-test(
-  "message listing enforces the bounded limit and uses the chronological service result",
-  async (t) => {
+test("message listing enforces the bounded limit", async (t) => {
   const { service, calls } = createStubService();
   const app = createApp(t, service, async () => ({ actorId: "trusted_actor" }));
 
