@@ -360,21 +360,24 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     );
   });
 
-  if (options.workspaceProjectService) {
-    app.register(async (instance) => {
-      registerWorkspaceProjectRoutes(instance, {
-        service: options.workspaceProjectService!,
-        resolveActor: options.resolveActor ?? (async () => null),
-      });
-    });
-  }
+  if (options.workspaceProjectService || options.conversationService) {
+    const resolveActor: ResolveActor =
+      options.resolveActor ?? (async () => null);
 
-  if (options.conversationService) {
     app.register(async (instance) => {
-      registerConversationRoutes(instance, {
-        service: options.conversationService!,
-        resolveActor: options.resolveActor ?? (async () => null),
-      });
+      if (options.workspaceProjectService) {
+        registerWorkspaceProjectRoutes(instance, {
+          service: options.workspaceProjectService,
+          resolveActor,
+        });
+      }
+
+      if (options.conversationService) {
+        registerConversationRoutes(instance, {
+          service: options.conversationService,
+          resolveActor,
+        });
+      }
     });
   }
 
