@@ -147,6 +147,16 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     );
   }
 
+  if (
+    environment === "production" &&
+    options.workspaceProjectService &&
+    options.resolveActor
+  ) {
+    throw new Error(
+      "Custom actor resolvers are not allowed for protected workspace routes in production.",
+    );
+  }
+
   const logger =
     options.logger ??
     (environment === "test"

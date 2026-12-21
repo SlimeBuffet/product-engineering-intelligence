@@ -30,6 +30,20 @@ test("production workspace routes refuse to start without the OIDC authenticatio
   );
 });
 
+test("production workspace routes reject custom actor resolvers even when an OIDC adapter is configured", () => {
+  assert.throws(
+    () =>
+      buildApp({
+        environment: "production",
+        logger: false,
+        workspaceProjectService: stubWorkspaceService(),
+        authAdapter: { authenticate: async () => null },
+        resolveActor: async () => ({ actorId: "unverified_actor" }),
+      }),
+    /Custom actor resolvers are not allowed/,
+  );
+});
+
 test("workspace routes fail closed without an authenticated actor", async (t) => {
   const app = buildApp({
     environment: "test",
