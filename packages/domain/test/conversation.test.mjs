@@ -234,13 +234,10 @@ test("client message retries are idempotent and cannot change the original conte
   assert.equal(first.role, "user");
   assert.equal(memory.messages.size, 1);
   await assert.rejects(
-    service.createUserMessage(
-      "actor_1",
-      "ws_1",
-      "prj_1",
-      conversation.id,
-      { content: "Different content", clientMessageId: "client_1" },
-    ),
+    service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
+      content: "Different content",
+      clientMessageId: "client_1",
+    }),
     (error) => error instanceof ConversationError && error.statusCode === 409,
   );
 });
@@ -248,10 +245,10 @@ test("client message retries are idempotent and cannot change the original conte
 test("rejects blank, oversized, and invalid message content or idempotency keys", async () => {
   const { service } = createService();
   const conversation = await service.createConversation(
-  "actor_1",
-  "ws_1",
-  "prj_1",
-);
+    "actor_1",
+    "ws_1",
+    "prj_1",
+  );
 
   await assert.rejects(
     service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
@@ -287,14 +284,8 @@ test("archived conversations remain readable but cannot be renamed or receive me
   });
 
   assert.equal(
-    (
-      await service.getConversation(
-        "actor_1",
-        "ws_1",
-        "prj_1",
-        conversation.id,
-      )
-    ).status,
+    (await service.getConversation("actor_1", "ws_1", "prj_1", conversation.id))
+      .status,
     "archived",
   );
   await assert.rejects(
