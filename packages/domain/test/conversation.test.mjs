@@ -40,7 +40,9 @@ function createMemoryStore() {
     findConversation: async (workspaceId, projectId, conversationId) => {
       const value = conversations.get(conversationId);
       return (
-        value && value.workspaceId === workspaceId && value.projectId === projectId
+        value &&
+        value.workspaceId === workspaceId &&
+        value.projectId === projectId
       );
         ? value
         : null;
@@ -189,7 +191,11 @@ test(
 
 test("renames active conversations and rejects blank titles", async () => {
   const { service } = createService();
-  const conversation = await service.createConversation("actor_1", "ws_1", "prj_1");
+  const conversation = await service.createConversation(
+    "actor_1",
+    "ws_1",
+    "prj_1",
+  );
   const renamed = await service.renameConversation(
     "actor_1",
     "ws_1",
@@ -200,7 +206,13 @@ test("renames active conversations and rejects blank titles", async () => {
 
   assert.equal(renamed.title, "New title");
   await assert.rejects(
-    service.renameConversation("actor_1", "ws_1", "prj_1", conversation.id, "  "),
+    service.renameConversation(
+      "actor_1",
+      "ws_1",
+      "prj_1",
+      conversation.id,
+      "  ",
+    ),
     (error) => error instanceof ConversationError && error.statusCode === 400,
   );
 });
