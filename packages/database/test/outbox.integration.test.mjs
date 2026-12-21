@@ -254,6 +254,72 @@ test("outbox claim leases prevent concurrent workers from claiming the same mess
   assert.equal(pending.rows[0].count, 1 - claimedIds.length);
 });
 
+test("expired leases can be reclaimed and stale workers cannot ack or retry", async (t) => {
+  const { connection, service } = await createHarness(t);
+  const { workspace } = await createProjectWithEvent(service);
+  const store = createOutboxRelayStore(connection.pool);
+  const leaseStartedAt = new Date();
+  const originalClaim = await store.claimAvailableMessages({
+    now: leaseStartedAt,
+    limit: 1,
+    leaseMs: 30_000,
+  });
+
+  assert.equal(originalClaim.length, 1);
+  const original = originalClaim[0];
+
+  const reclaimed = await store.claimAvailableMessages({
+    now: new Date(leaseStartedAt.getTime() + 31_000),
+    limit: 1,
+    leaseMs: 30_000,
+  });
+
+  assert.equal(reclaimed.length, 1);
+  const current = reclaimed[0];
+  assert.equal(current.messageId, original.messageId);
+  assert.notEqual(current.claimToken, original.claimToken);
+  assert.equal(current.attempt, original.attempt + 1);
+
+  assert.equal(
+    await store.markPublished(
+      original.messageId,
+      original.claimToken,
+      new Date(leaseStartedAt.getTime() + 32_000),
+    ),
+    false,
+  );
+  assert.equal(
+    await store.scheduleRetry({
+      messageId: original.messageId,
+      claimToken: original.claimToken,
+      availableAt: new Date(leaseStartedAt.getTime() + 33_000),
+      deadLetter: false,
+      errorCode: "STALE_WORKER",
+    }),
+    false,
+  );
+
+  assert.equal(
+    await store.markPublished(
+      current.messageId,
+      current.claimToken,
+      new Date(leaseStartedAt.getTime() + 34_000),
+    ),
+    true,
+  );
+
+  const stored = await connection.pool.query(
+    "select status, attempts, last_error from pei.outbox_messages where id = $1",
+    [current.messageId],
+  );
+  assert.deepEqual(stored.rows[0], {
+    status: "published",
+    attempts: 2,
+    last_error: null,
+  });
+  assert.ok(workspace.id);
+});
+
 test("outbox messages can be acknowledged, retried, and dead-lettered only by the current claim", async (t) => {
   const { connection, service } = await createHarness(t);
   const { workspace } = await createProjectWithEvent(service);
