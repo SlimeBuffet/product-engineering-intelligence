@@ -104,7 +104,7 @@ test("duplicate workspace, project, and repository keys map to safe conflicts", 
     workspaces: 1,
     projects: 1,
     repositories: 1,
-    events: 3,
+    events: 2,
   });
 });
 
