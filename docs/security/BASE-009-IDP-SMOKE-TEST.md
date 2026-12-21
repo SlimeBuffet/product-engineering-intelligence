@@ -37,17 +37,18 @@ AUTH_JWKS_TIMEOUT_MS=5000
 AUTH_JWKS_CACHE_MAX_AGE_MS=300000
 ```
 
-Production requires HTTPS for both issuer and JWKS URLs, and the issuer must not contain query parameters. The JWKS URL must not contain embedded credentials or a fragment. The issuer value must exactly match the token's `iss` claim, including path and case.
+Production requires HTTPS for both issuer and JWKS URLs, and the issuer must not contain query parameters. The JWKS URL must not contain embedded credentials or a fragment. The issuer value must exactly match the token's `iss` claim, including path and case. JWKS retrieval refuses HTTP redirects; configure a direct canonical JWKS URL. Enforce outbound network allowlists at the deployment layer because URL validation does not prevent DNS rebinding or access to private/link-local destinations.
 
 The API is a resource server: it verifies access tokens using public JWKS keys. It does not need the provider's private signing key. Do not add a client secret unless a separately designed feature explicitly requires one.
 
 ## 3. Provider preflight
 
 1. Confirm the provider's metadata identifies the expected issuer and JWKS URI.
-2. Fetch the configured JWKS URL from the same network environment as the API.
+2. Fetch the configured JWKS URL from the same network environment as the API and confirm it returns a direct HTTP 200 response without a redirect. When the provider advertises a redirecting URL, configure the canonical JWKS endpoint that serves the key set directly.
 3. Confirm the response is valid JSON with a `keys` array containing public signing keys for the configured algorithms.
-4. Record the public `kid` values and algorithms. Never export or record private key material.
-5. Obtain a test access token for this API. Inspect its claims locally in a secure environment and confirm:
+4. Confirm deployment egress policy permits the API to reach only the expected identity-provider/JWKS destinations required by the service. Do not rely on URL validation alone to prevent access to private, link-local, or metadata endpoints.
+5. Record the public `kid` values and algorithms. Never export or record private key material.
+6. Obtain a test access token for this API. Inspect its claims locally in a secure environment and confirm:
    - JOSE `typ` is `at+jwt` or `application/at+jwt`.
    - `alg` is in the resource-server allowlist.
    - `iss` exactly matches `AUTH_ISSUER`.
