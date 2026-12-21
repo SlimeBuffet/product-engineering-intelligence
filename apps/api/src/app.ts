@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
 
 import swagger from "@fastify/swagger";
+import type { AuthAdapter } from "@pei/auth";
 import Fastify, {
   type FastifyError,
   type FastifyInstance,
@@ -41,6 +42,7 @@ export interface BuildAppOptions {
   workspaceProjectService?: WorkspaceProjectService;
   conversationService?: ConversationService;
   resolveActor?: ResolveActor;
+  authAdapter?: AuthAdapter;
   metricsEnabled?: boolean;
   metrics?: HttpMetrics;
 }
@@ -142,10 +144,10 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   if (
     environment === "production" &&
     hasProtectedRoutes &&
-    !options.resolveActor
+    !options.authAdapter
   ) {
     throw new Error(
-      "An authenticated actor resolver must be configured before registering protected routes in production.",
+      "An OIDC authentication adapter is required before registering protected routes in production.",
     );
   }
 
@@ -374,8 +376,20 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   });
 
   if (options.workspaceProjectService || options.conversationService) {
+    const authAdapter = options.authAdapter;
     const resolveActor: ResolveActor =
-      options.resolveActor ?? (async () => null);
+      options.resolveActor ??
+      (authAdapter
+        ? async (request) => {
+            const authorizationHeader = request.headers.authorization;
+            const identity = await authAdapter.authenticate({
+              ...(typeof authorizationHeader === "string"
+                ? { authorizationHeader }
+                : {}),
+            });
+            return identity ? { actorId: identity.actorId } : null;
+          }
+        : async () => null);
 
     app.register(async (instance) => {
       if (options.workspaceProjectService) {
