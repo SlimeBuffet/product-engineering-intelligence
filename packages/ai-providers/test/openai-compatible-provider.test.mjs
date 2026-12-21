@@ -389,3 +389,100 @@ test("normalizes a timeout while reading the model-list response body", async ()
       error.retryable,
   );
 });
+
+test("enforces the provider generation output size limit", async () => {
+  let responseText = "x".repeat(2_000_000);
+
+  await withServer(
+    async (_request, response) => {
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end(
+        JSON.stringify({
+          id: "bounded-response",
+          model: "test-model",
+          choices: [
+            {
+              message: { role: "assistant", content: responseText },
+              finish_reason: "stop",
+            },
+          ],
+        }),
+      );
+    },
+    async (baseUrl) => {
+      const adapter = provider(baseUrl);
+      const result = await adapter.generate({
+        providerId: "openai-compatible",
+        modelId: "test-model",
+        messages: [{ role: "user", content: "Generate a response." }],
+      });
+
+      assert.equal(result.text.length, 2_000_000);
+
+      responseText += "x";
+      await assert.rejects(
+        adapter.generate({
+          providerId: "openai-compatible",
+          modelId: "test-model",
+          messages: [{ role: "user", content: "Generate a response." }],
+        }),
+        (error) =>
+          error instanceof ProviderError &&
+          error.code === "PROTOCOL_ERROR" &&
+          error.message.includes("maximum output size"),
+      );
+    },
+  );
+});
+
+test("rejects oversized SSE output before emitting a completion event", async () => {
+  const firstChunk = "a".repeat(1_000_000);
+  const secondChunk = "b".repeat(1_000_001);
+
+  await withServer(
+    async (_request, response) => {
+      response.writeHead(200, {
+        "content-type": "text/event-stream",
+        connection: "close",
+        "cache-control": "no-cache",
+      });
+      response.write(
+        `data: ${JSON.stringify({
+          choices: [{ delta: { content: firstChunk } }],
+        })}\n\n`,
+      );
+      response.write(
+        `data: ${JSON.stringify({
+          choices: [{ delta: { content: secondChunk } }],
+        })}\n\n`,
+      );
+      response.end("data: [DONE]\n\n");
+    },
+    async (baseUrl) => {
+      const adapter = provider(baseUrl);
+      const events = [];
+
+      await assert.rejects(
+        async () => {
+          for await (const event of adapter.stream({
+            providerId: "openai-compatible",
+            modelId: "test-model",
+            messages: [{ role: "user", content: "Generate a response." }],
+          })) {
+            events.push(event);
+          }
+        },
+        (error) =>
+          error instanceof ProviderError &&
+          error.code === "PROTOCOL_ERROR" &&
+          error.message.includes("maximum output size"),
+      );
+
+      assert.equal(events.length, 1);
+      assert.equal(events[0].type, "text_delta");
+      assert.equal(events[0].text.length, firstChunk.length);
+      assert.equal(events.some((event) => event.type === "completed"), false);
+    },
+  );
+});
+
