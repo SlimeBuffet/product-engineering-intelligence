@@ -72,6 +72,10 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npm run check:doc-impact -- "origin/${{ github.base_ref }}"
 
+      - name: Temporary inspect provider test formatting
+        run: |
+          ./node_modules/.bin/prettier packages/ai-providers/test/openai-compatible-provider.test.mjs | tail -n 105
+
       - name: Check formatting
         run: npm run format:check
 
