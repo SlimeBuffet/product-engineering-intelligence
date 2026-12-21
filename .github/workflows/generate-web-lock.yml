@@ -8,7 +8,7 @@ on:
       - apps/web/package.json
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   generate-lockfile:
@@ -29,10 +29,16 @@ jobs:
           test "$(npm --version)" = "11.21.3"
       - name: Generate the workspace lockfile
         run: npm install --package-lock-only --ignore-scripts --no-audit --fund=false
-      - name: Upload generated lockfile
-        uses: actions/upload-artifact@v4
-        with:
-          name: base-014-package-lock
-          path: package-lock.json
-          if-no-files-found: error
-          retention-days: 1
+      - name: Commit generated lockfile to feature branch
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "Lockfile is already up to date."
+            exit 0
+          fi
+          git commit -m "build(base-014): update npm workspace lockfile"
+          git push origin "HEAD:${TARGET_BRANCH}"
