@@ -144,16 +144,8 @@
           "tableFrom": "conversation_messages",
           "tableTo": "conversations",
           "schemaTo": "pei",
-          "columnsFrom": [
-            "workspace_id",
-            "project_id",
-            "conversation_id"
-          ],
-          "columnsTo": [
-            "workspace_id",
-            "project_id",
-            "id"
-          ],
+          "columnsFrom": ["workspace_id", "project_id", "conversation_id"],
+          "columnsTo": ["workspace_id", "project_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -163,12 +155,7 @@
         "conversation_messages_workspace_conversation_id_uq": {
           "name": "conversation_messages_workspace_conversation_id_uq",
           "nullsNotDistinct": false,
-          "columns": [
-            "workspace_id",
-            "project_id",
-            "conversation_id",
-            "id"
-          ]
+          "columns": ["workspace_id", "project_id", "conversation_id", "id"]
         }
       },
       "policies": {},
@@ -269,14 +256,8 @@
           "tableFrom": "conversations",
           "tableTo": "projects",
           "schemaTo": "pei",
-          "columnsFrom": [
-            "workspace_id",
-            "project_id"
-          ],
-          "columnsTo": [
-            "workspace_id",
-            "id"
-          ],
+          "columnsFrom": ["workspace_id", "project_id"],
+          "columnsTo": ["workspace_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -286,11 +267,7 @@
         "conversations_workspace_project_id_uq": {
           "name": "conversations_workspace_project_id_uq",
           "nullsNotDistinct": false,
-          "columns": [
-            "workspace_id",
-            "project_id",
-            "id"
-          ]
+          "columns": ["workspace_id", "project_id", "id"]
         }
       },
       "policies": {},
@@ -476,14 +453,8 @@
           "tableFrom": "outbox_messages",
           "tableTo": "project_events",
           "schemaTo": "pei",
-          "columnsFrom": [
-            "workspace_id",
-            "event_id"
-          ],
-          "columnsTo": [
-            "workspace_id",
-            "id"
-          ],
+          "columnsFrom": ["workspace_id", "event_id"],
+          "columnsTo": ["workspace_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -589,12 +560,8 @@
           "tableFrom": "processed_messages",
           "tableTo": "outbox_messages",
           "schemaTo": "pei",
-          "columnsFrom": [
-            "message_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["message_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -602,10 +569,7 @@
       "compositePrimaryKeys": {
         "processed_messages_consumer_message_pk": {
           "name": "processed_messages_consumer_message_pk",
-          "columns": [
-            "consumer_name",
-            "message_id"
-          ]
+          "columns": ["consumer_name", "message_id"]
         }
       },
       "uniqueConstraints": {},
@@ -734,14 +698,8 @@
           "tableFrom": "project_events",
           "tableTo": "projects",
           "schemaTo": "pei",
-          "columnsFrom": [
-            "workspace_id",
-            "project_id"
-          ],
-          "columnsTo": [
-            "workspace_id",
-            "id"
-          ],
+          "columnsFrom": ["workspace_id", "project_id"],
+          "columnsTo": ["workspace_id", "id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -751,10 +709,7 @@
         "project_events_workspace_id_id_uq": {
           "name": "project_events_workspace_id_id_uq",
           "nullsNotDistinct": false,
-          "columns": [
-            "workspace_id",
-            "id"
-          ]
+          "columns": ["workspace_id", "id"]
         }
       },
       "policies": {},
@@ -882,14 +837,8 @@
           "tableFrom": "project_repositories",
           "tableTo": "projects",
           "schemaTo": "pei",
-          "columnsFrom": [
-            "workspace_id",
-            "project_id"
-          ],
-          "columnsTo": [
-            "workspace_id",
-            "id"
-          ],
+          "columnsFrom": ["workspace_id", "project_id"],
+          "columnsTo": ["workspace_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1011,12 +960,8 @@
           "tableFrom": "projects",
           "tableTo": "workspaces",
           "schemaTo": "pei",
-          "columnsFrom": [
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1026,10 +971,7 @@
         "projects_workspace_id_id_uq": {
           "name": "projects_workspace_id_id_uq",
           "nullsNotDistinct": false,
-          "columns": [
-            "workspace_id",
-            "id"
-          ]
+          "columns": ["workspace_id", "id"]
         }
       },
       "policies": {},
@@ -1121,12 +1063,8 @@
           "tableFrom": "workspace_memberships",
           "tableTo": "workspaces",
           "schemaTo": "pei",
-          "columnsFrom": [
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
