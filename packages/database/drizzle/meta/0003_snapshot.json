@@ -155,12 +155,7 @@
         "conversation_messages_workspace_conversation_id_uq": {
           "name": "conversation_messages_workspace_conversation_id_uq",
           "nullsNotDistinct": false,
-          "columns": [
-            "workspace_id",
-            "project_id",
-            "conversation_id",
-            "id"
-          ]
+          "columns": ["workspace_id", "project_id", "conversation_id", "id"]
         }
       },
       "policies": {},
