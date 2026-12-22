@@ -537,91 +537,91 @@ test("concurrent reuse of one client message ID with different content conflicts
 test(
   "cursor pagination traverses identical-timestamp messages without gaps, duplicates, or cross-conversation reuse",
   async (t) => {
-  const { connection, workspace, project } = await createHarness(t);
-  let sequence = 0;
-  const fixedTime = new Date("2026-12-21T00:00:00.000Z");
-  const service = new ConversationService(
-    createConversationStore(connection.db),
-    {
-      now: () => fixedTime,
-      createId: (prefix) =>
-        `${prefix}_${String(++sequence).padStart(4, "0")}`,
-    },
-  );
-  const conversation = await service.createConversation(
-    "owner_one",
-    workspace.id,
-    project.id,
-  );
-
-  for (let index = 0; index < 125; index += 1) {
-    await service.createUserMessage(
+    const { connection, workspace, project } = await createHarness(t);
+    let sequence = 0;
+    const fixedTime = new Date("2026-12-21T00:00:00.000Z");
+    const service = new ConversationService(
+      createConversationStore(connection.db),
+      {
+        now: () => fixedTime,
+        createId: (prefix) =>
+          `${prefix}_${String(++sequence).padStart(4, "0")}`,
+      },
+    );
+    const conversation = await service.createConversation(
       "owner_one",
       workspace.id,
       project.id,
-      conversation.id,
-      { content: `Message ${String(index).padStart(3, "0")}` },
     );
-  }
 
-  let page = await service.listMessages(
-    "owner_one",
-    workspace.id,
-    project.id,
-    conversation.id,
-    50,
-  );
-  assert.equal(page.messages.length, 50);
-  assert.equal(page.hasMore, true);
-  assert.ok(page.nextCursor);
+    for (let index = 0; index < 125; index += 1) {
+      await service.createUserMessage(
+        "owner_one",
+        workspace.id,
+        project.id,
+        conversation.id,
+        { content: `Message ${String(index).padStart(3, "0")}` },
+      );
+    }
 
-  const allMessages = [...page.messages];
-  while (page.nextCursor) {
-    page = await service.listMessages(
+    let page = await service.listMessages(
       "owner_one",
       workspace.id,
       project.id,
       conversation.id,
       50,
-      page.nextCursor,
     );
-    allMessages.push(...page.messages);
-  }
+    assert.equal(page.messages.length, 50);
+    assert.equal(page.hasMore, true);
+    assert.ok(page.nextCursor);
 
-  assert.equal(allMessages.length, 125);
-  assert.equal(new Set(allMessages.map((message) => message.id)).size, 125);
-  assert.deepEqual(
-    allMessages.map((message) => message.content),
-    Array.from(
-      { length: 125 },
-      (_, index) => `Message ${String(index).padStart(3, "0")}`,
-    ),
-  );
-  assert.equal(page.hasMore, false);
-  assert.equal(page.nextCursor, null);
+    const allMessages = [...page.messages];
+    while (page.nextCursor) {
+      page = await service.listMessages(
+        "owner_one",
+        workspace.id,
+        project.id,
+        conversation.id,
+        50,
+        page.nextCursor,
+      );
+      allMessages.push(...page.messages);
+    }
 
-  const otherConversation = await service.createConversation(
-    "owner_one",
-    workspace.id,
-    project.id,
-  );
-  const firstPage = await service.listMessages(
-    "owner_one",
-    workspace.id,
-    project.id,
-    conversation.id,
-    10,
-  );
-  await assert.rejects(
-    service.listMessages(
+    assert.equal(allMessages.length, 125);
+    assert.equal(new Set(allMessages.map((message) => message.id)).size, 125);
+    assert.deepEqual(
+      allMessages.map((message) => message.content),
+      Array.from(
+        { length: 125 },
+        (_, index) => `Message ${String(index).padStart(3, "0")}`,
+      ),
+    );
+    assert.equal(page.hasMore, false);
+    assert.equal(page.nextCursor, null);
+
+    const otherConversation = await service.createConversation(
       "owner_one",
       workspace.id,
       project.id,
-      otherConversation.id,
+    );
+    const firstPage = await service.listMessages(
+      "owner_one",
+      workspace.id,
+      project.id,
+      conversation.id,
       10,
-      firstPage.nextCursor,
-    ),
-    (error) => error instanceof ConversationError && error.statusCode === 400,
-  );
+    );
+    await assert.rejects(
+      service.listMessages(
+        "owner_one",
+        workspace.id,
+        project.id,
+        otherConversation.id,
+        10,
+        firstPage.nextCursor,
+      ),
+      (error) => error instanceof ConversationError && error.statusCode === 400,
+    );
   },
 );
