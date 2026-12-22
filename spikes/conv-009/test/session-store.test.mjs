@@ -588,6 +588,7 @@ test("re-resolves rotated IdP client secrets from the same provider reference", 
   validRefreshTokens.add("refresh-secret-rotation");
   refreshCounter = 0;
 
+  const readsBefore = secretManagerReadCount;
   const oldConfiguration = await resolveOidcConfiguration();
   testSecrets.set(CLIENT_SECRET_REFERENCE, ROTATED_CLIENT_SECRET);
   activeClientSecret = ROTATED_CLIENT_SECRET;
@@ -598,6 +599,7 @@ test("re-resolves rotated IdP client secrets from the same provider reference", 
   );
 
   const freshConfiguration = await resolveOidcConfiguration();
+  assert.equal(secretManagerReadCount, readsBefore + 2);
   const rotated = await oidc.refreshTokenGrant(
     freshConfiguration,
     "refresh-secret-rotation",
@@ -609,8 +611,14 @@ test("re-resolves rotated IdP client secrets from the same provider reference", 
     `SELECT "client_secret_ref" FROM "oidc_provider_config" WHERE "id" = $1`,
     [PROVIDER_CONFIG_ID],
   );
-  assert.equal(storedProvider.rows[0].client_secret_ref, CLIENT_SECRET_REFERENCE);
-  assert.equal(JSON.stringify(storedProvider.rows).includes(ROTATED_CLIENT_SECRET), false);
+  assert.equal(
+    storedProvider.rows[0].client_secret_ref,
+    CLIENT_SECRET_REFERENCE,
+  );
+  assert.equal(
+    JSON.stringify(storedProvider.rows).includes(ROTATED_CLIENT_SECRET),
+    false,
+  );
 });
 
 test("stores only a session-token digest and encrypted OIDC tokens, then restores by cookie", async () => {
