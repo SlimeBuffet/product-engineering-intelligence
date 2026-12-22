@@ -1,8 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { DEMO_PROJECTS, DEMO_WORKSPACE } from "./src/lib/workspace-data";
 
-const PROJECT_ROUTE =
-  /^\/workspaces\/([^/]+)\/projects\/([^/]+)\/?$/;
+const PROJECT_ROUTE = /^\/workspaces\/([^/]+)\/projects\/([^/]+)\/?$/;
 
 export function proxy(request: NextRequest) {
   const match = PROJECT_ROUTE.exec(request.nextUrl.pathname);
