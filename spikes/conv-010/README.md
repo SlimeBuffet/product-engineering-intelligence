@@ -1,0 +1,42 @@
+# CONV-010 — Better Auth OIDC/session parity spike
+
+This is an isolated integration spike for [CONV-010](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/61). It is intentionally not wired into an application workspace and does not modify the root lockfile.
+
+## Run
+
+Use the repository-pinned Node.js/npm toolchain and a disposable PostgreSQL database:
+
+```sh
+npm install --prefix spikes/conv-010 --no-save --no-package-lock --ignore-scripts --no-audit --no-fund
+node --test spikes/conv-010/test/*.test.mjs
+```
+
+Pinned packages:
+- `better-auth@1.7.31`
+- `@better-auth/sso@1.7.31`
+- `pg@8.23.1`
+
+The SSO plugin is a separate package. The prototype uses a statically configured `defaultSSO` provider and disables runtime provider registration (`providersLimit: 0`). It does not use the SSO provider table to store a client secret.
+
+## What the harness exercises
+
+- Real Better Auth SSO handler with a local mock OIDC issuer.
+- Authorization Code + PKCE S256, state and nonce.
+- ID-token issuer/audience/nonce/signature checks and UserInfo subject matching.
+- Single-use callback behavior.
+- Database-backed sessions, session cookie attributes and revocation.
+- OAuth token encryption using `account.encryptOAuthTokens: true`, verified by querying PostgreSQL for plaintext test credentials.
+- Trusted-origin rejection for an untrusted browser Origin.
+- A report of whether the database session token is distinct from the value sent in the cookie (ADR-0009 requires a digest-only database representation).
+
+The mock server runs on loopback HTTP, uses an ephemeral RSA key, and never represents a live identity provider. The app origin is synthetic and requests are passed directly to Better Auth's Request handler; no real browser or TLS termination is exercised.
+
+## Known limits
+
+- The test does not prove the production `__Host-` cookie behavior in a real browser, proxy or HTTPS deployment; it checks the emitted Set-Cookie attributes only.
+- The mock does not prove DNS rebinding resistance or production egress isolation. Better Auth's SSO discovery checks trusted origins/private hosts, but its current documentation says resolved addresses are not pinned for later requests.
+- It does not prove production multi-instance refresh serialization, provider-specific refresh-token replay handling, secret-manager integration, key rotation under live traffic, BFF route allowlisting, or exact Host/proxy header policy.
+- The SSO plugin's documentation states that dynamic-provider `oidcConfig` is stored as JSON including the client secret without encryption. This spike avoids that path by using `defaultSSO`; dynamic registration must not be enabled without a separate protected-secret design.
+- Better Auth's `account.encryptOAuthTokens` is enabled for this test, but its cryptographic key-management/rotation properties still need a separate ADR-0009 review.
+
+Passing CI proves only the tested mock integration and database behavior. It does not complete CONV-007, select Better Auth for production, satisfy the BASE-009 independent security review, or replace the live IdP smoke test.
