@@ -105,4 +105,33 @@ The first migration creates only the pei schema and platform_metadata table. Wor
 - Members may read/create projects. Only owner/admin roles may update projects or link repository metadata.
 - Repository links store credential-free HTTPS GitHub URL metadata only; OAuth tokens and installation secrets belong in the auth/integration secret store, not this table.
 - Composite database constraints prevent a repository link from pairing a project ID with a different workspace ID.
-- API identity routes are registered behind an injected actor resolver. Until BASE-009 integrates authentication, the default resolver denies all identity API requests with 401.
+- Protected API routes use the configured `@pei/auth` adapter to derive actor identity from a verified Bearer access token. When no adapter is configured in development/test, the default resolver denies protected requests with 401; production startup requires complete OIDC issuer, audience, and JWKS configuration.
+
+ 
+## Authentication and authorization
+
+The API uses a replaceable resource-server adapter in `@pei/auth`. Its initial implementation verifies OAuth JWT access tokens using the [RFC 9068 access-token profile](https://www.rfc-editor.org/rfc/rfc9068.html) and a configured remote JWKS endpoint. The verifier requires `typ=at+jwt` or `typ=application/at+jwt`, plus the profile's `client_id` and `jti` claims, to prevent an OpenID Connect ID token from being accepted as an API access token. Providers that issue proprietary JWT access-token formats must use a separately reviewed adapter/profile rather than weakening this verifier. It does not implement an identity-provider login page or issue tokens itself.
+
+Configure these values in `apps/api/.env` or the deployment secret/configuration system:
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `AUTH_ISSUER` | Together with audience and JWKS URL | — | Exact JWT issuer |
+| `AUTH_AUDIENCE` | Together with issuer and JWKS URL | — | This API's audience |
+| `AUTH_JWKS_URL` | Together with issuer and audience | — | Trusted signing-key set URL |
+| `AUTH_ALLOWED_ALGORITHMS` | No | `RS256,ES256` | Asymmetric signing algorithms |
+| `AUTH_MAX_TOKEN_AGE_SECONDS` | No | `3600` | Maximum token age, 60–86400 seconds |
+| `AUTH_CLOCK_TOLERANCE_SECONDS` | No | `5` | Clock skew allowance, 0–60 seconds |
+| `AUTH_JWKS_TIMEOUT_MS` | No | `5000` | Remote signing-key fetch timeout |
+| `AUTH_JWKS_CACHE_MAX_AGE_MS` | No | `300000` | Maximum age of a cached signing-key set, 30000–3600000 milliseconds |
+
+- Configure issuer, audience, and JWKS URL together. A partial configuration prevents startup.
+- Production startup fails if authentication is not configured. Development/test may omit it, but protected workspace routes still return 401.
+- Remote identity/JWKS URLs must use HTTPS. HTTP is accepted only for loopback development/test endpoints.
+- Only compact RFC 9068 JWT Bearer access tokens are accepted. The JOSE `typ` header must be `at+jwt` or `application/at+jwt`; `client_id` and `jti` are required. Tokens in cookies, query strings, request bodies, and custom actor headers are not accepted.
+- The configured issuer is matched as an exact string, as required by the access-token profile.
+- Actor IDs are derived from a SHA-256 digest of issuer plus subject. Membership and workspace roles remain authoritative in PostgreSQL; token scopes do not grant workspace membership.
+- A JWKS/network outage fails closed with a generic 503 response. Invalid, expired, wrong-issuer, wrong-audience, or incorrectly signed tokens return 401.
+- A cached JWKS may continue trusting a removed signing key until the cache expires. The default window is five minutes; set `AUTH_JWKS_CACHE_MAX_AGE_MS` to match the identity provider's key-revocation requirements.
+- Do not place bearer tokens or identity-provider secrets in source control, screenshots, task prompts, or logs.
+- The initial baseline does not create browser sessions. Before adding cookie sessions, define HttpOnly/Secure/SameSite, token rotation, logout/revocation, CSRF, and origin protections.

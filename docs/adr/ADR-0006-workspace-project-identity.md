@@ -19,7 +19,7 @@ PEI needs a tenant boundary for teams that may own multiple projects and reposit
 - Workspace roles are `owner`, `admin`, and `member`. Members can read and create projects; owner/admin can update projects and link repositories.
 - Project queries always include workspace ID and project ID. Composite database constraints bind repository links to a matching project/workspace pair.
 - Repository links store only credential-free HTTPS GitHub repository metadata. No access tokens, installation tokens, private keys, or webhook secrets are persisted in these rows.
-- API routes accept actor identity only from an injected trusted resolver. Until authentication is implemented in BASE-009, the default resolver fails closed with 401.
+- API routes accept actor identity only from a trusted authentication adapter/resolver. BASE-009 now supplies the OIDC JWT access-token adapter; if it is not configured in development/test, the default resolver still fails closed with 401. Production startup requires complete OIDC issuer, audience, and JWKS configuration.
 
 ## Alternatives considered
 
