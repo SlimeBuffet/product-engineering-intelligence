@@ -60,17 +60,17 @@ test("constructs only the six allowlisted conversation API operations", async ()
   await client.getConversation(identifiers);
   await client.renameConversation({ ...identifiers, title: "Renamed" });
   await client.listMessages(identifiers);
-  await client.listMessages({ ...identifiers, limit: 20, before: "opaque_cursor" });
+  await client.listMessages({
+    ...identifiers,
+    limit: 20,
+    before: "opaque_cursor",
+  });
 
   assert.equal(calls.length, 6);
-  assert.deepEqual(calls.map((call) => call.init.method), [
-    "GET",
-    "POST",
-    "GET",
-    "PATCH",
-    "GET",
-    "GET",
-  ]);
+  assert.deepEqual(
+    calls.map((call) => call.init.method),
+    ["GET", "POST", "GET", "PATCH", "GET", "GET"],
+  );
   assert.ok(
     calls.every(
       (call) => new URL(call.url).origin === "https://api.example.test",
@@ -149,7 +149,8 @@ test("returns a safe 401 when the server session resolver has no access token", 
 test("rejects non-HTTPS, non-loopback HTTP, path-bearing and credential-bearing API origins", () => {
   const options = {
     getAccessToken: async () => "token",
-    fetchImpl: async () => jsonResponse(200, { schemaVersion: "v1", conversations: [] }),
+    fetchImpl: async () =>
+      jsonResponse(200, { schemaVersion: "v1", conversations: [] }),
   };
   assert.throws(
     () =>
@@ -220,7 +221,12 @@ test("rejects caller-controlled paths, unsupported fields and invalid cursors be
     TypeError,
   );
   assert.throws(
-    () => client.appendUserMessage({ ...identifiers, content: "x", actorId: "root" }),
+    () =>
+      client.appendUserMessage({
+        ...identifiers,
+        content: "x",
+        actorId: "root",
+      }),
     TypeError,
   );
   assert.equal(requests, 0);
@@ -265,7 +271,10 @@ test("sanitizes malformed upstream errors and network failures", async () => {
   });
   assert.equal(result.status, 500);
   assert.equal(result.body.error.code, "SERVICE_UNAVAILABLE");
-  assert.equal(JSON.stringify(result.body).includes("database password"), false);
+  assert.equal(
+    JSON.stringify(result.body).includes("database password"),
+    false,
+  );
 
   const offline = createConversationApiClient({
     apiBaseUrl: "https://api.example.test",
