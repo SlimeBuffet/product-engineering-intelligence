@@ -83,6 +83,11 @@ jobs:
           npx prettier --write spikes/conv-009/test/session-store.test.mjs
           git diff --no-ext-diff -- spikes/conv-009/test/session-store.test.mjs
 
+      - name: Temporary CONV-011 final Prettier diagnostic
+        run: |
+          npx prettier --write spikes/conv-009/test/session-store.test.mjs
+          git diff --no-ext-diff -- spikes/conv-009/test/session-store.test.mjs
+
       - name: Check formatting
         run: npm run format:check
 
