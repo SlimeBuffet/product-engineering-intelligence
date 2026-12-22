@@ -145,3 +145,16 @@ The `@pei/ai-providers` workspace package exposes a provider-neutral interface, 
 - The mock adapter is deterministic and requires no paid API or external network service; it is used by unit/contract tests.
 
 The first adapter intentionally does not claim support for tool calling, image/audio inputs, embeddings, or provider-specific fine-tuning. Add those capabilities through explicit interface changes and adapter contract tests rather than leaking vendor fields into application modules.
+
+
+## Web workspace
+
+`apps/web` is the user-facing Next.js App Router shell. It owns layout, navigation, responsive presentation, and browser interactions. Authentication, authorization, workspace membership, and product rules remain server-owned responsibilities.
+
+Run the web shell from the repository root with `npm run dev:web`. It currently uses explicitly labelled demo workspace/project data; it does not persist conversations, call the API, or establish an authenticated session. The composer remains disabled until the authenticated conversation API and browser session are integrated.
+
+Browser smoke tests use Playwright Chromium. Install it locally with `npx playwright install chromium`, then run `npm run test:e2e`. CI installs Chromium with operating-system dependencies and runs the same tests after the quality-gate build.
+
+The preview routes are generated only for known demo workspace/project combinations and return HTTP 404 for unknown combinations. This is static preview behavior, not an authentication or authorization control. Protected API operations must continue to verify the actor and workspace/project membership server-side.
+
+The shell includes loading, error, not-found, empty, and access-restricted presentation states. Extend it with semantic landmarks, visible keyboard focus, reduced-motion support, and responsive navigation; do not import database or domain implementation modules into the browser application.
