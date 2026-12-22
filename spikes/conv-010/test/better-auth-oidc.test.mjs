@@ -43,6 +43,7 @@ let authPool;
 let adminPool;
 let latestProtocolObservation = null;
 let nextIdTokenOverrides = {};
+let nextUserInfoSubject = "pei-mock-subject-001";
 let refreshGrantCount = 0;
 
 function json(response, status, payload) {
@@ -249,7 +250,7 @@ const issuerServer = createServer(async (request, response) => {
       email_verified: true,
       name: "PEI Mock User",
       picture: "https://example.test/avatar.png",
-      sub: "pei-mock-subject-001",
+      sub: nextUserInfoSubject,
     });
     return;
   }
@@ -306,6 +307,8 @@ async function callAuth(
 
 async function beginLogin(overrides = {}) {
   nextIdTokenOverrides = overrides;
+  nextUserInfoSubject =
+    overrides.userInfoSubject ?? "pei-mock-subject-001";
   const response = await callAuth("/sign-in/sso", {
     method: "POST",
     body: {
@@ -633,6 +636,99 @@ test("rejects ID tokens with an invalid JWS signature", async () => {
   const flow = await beginLogin({ badSignature: true });
   const callback = await completeLogin(flow);
   assertErrorRedirect(callback, "invalid JWS signature", "/sso-error");
+});
+
+test("rejects UserInfo when its subject does not match the verified ID token", async () => {
+  const flow = await beginLogin({ userInfoSubject: "different-user-subject" });
+  const callback = await completeLogin(flow);
+  assertErrorRedirect(callback, "mismatched UserInfo subject", "/sso-error");
+});
+
+test("rejects an untrusted OIDC discovery origin before making an outbound request", async () => {
+  const flow = await beginLogin();
+  const signedIn = await finishLogin(flow);
+  assert.ok(
+    signedIn.response.status === 302 || signedIn.response.status === 200,
+  );
+
+  const registrationAuth = betterAuth({
+    appName: "PEI CONV-010 untrusted discovery test",
+    baseURL: APP_ORIGIN,
+    database: authPool,
+    secret: "conv-010-test-only-secret-at-least-thirty-two-bytes",
+    trustedOrigins: [APP_ORIGIN, issuer],
+    session: {
+      expiresIn: 3600,
+      updateAge: 300,
+      cookieCache: { enabled: false },
+    },
+    advanced: {
+      useSecureCookies: false,
+      cookies: {
+        session_token: {
+          name: "__Host-pei_session",
+          attributes: {
+            path: "/",
+            secure: true,
+            httpOnly: true,
+            sameSite: "lax",
+          },
+        },
+      },
+    },
+    plugins: [sso({ providersLimit: 1 })],
+  });
+
+  let untrustedFetchAttempts = 0;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init) => {
+    const requestUrl = new URL(
+      typeof input === "string" ? input : input.url,
+    );
+    if (requestUrl.hostname === "attacker.invalid") {
+      untrustedFetchAttempts += 1;
+      throw new Error("untrusted discovery request must be blocked");
+    }
+    return originalFetch(input, init);
+  };
+
+  let response;
+  try {
+    response = await registrationAuth.handler(
+      new Request(`${APP_ORIGIN}/api/auth/sso/register`, {
+        method: "POST",
+        headers: {
+          origin: APP_ORIGIN,
+          cookie: signedIn.cookie,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          providerId: "untrusted-discovery-provider",
+          issuer: "https://attacker.invalid",
+          domain: "attacker.invalid",
+          oidcConfig: {
+            clientId: "untrusted-client",
+            clientSecret: "untrusted-client-secret",
+          },
+        }),
+      }),
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+
+  const responseBody = await response.text();
+  assert.equal(
+    response.status,
+    400,
+    `untrusted issuer should fail discovery validation: ${responseBody}`,
+  );
+  assert.match(responseBody, /discovery_untrusted_origin/i);
+  assert.equal(
+    untrustedFetchAttempts,
+    0,
+    "the server must reject the untrusted discovery origin before egress",
+  );
 });
 
 test("records that Better Auth core refresh does not support SSO provider accounts", async () => {
