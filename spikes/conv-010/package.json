@@ -1,0 +1,14 @@
+{
+  "name": "@pei/conv-010-better-auth-spike",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.15.1 <27"
+  },
+  "dependencies": {
+    "@better-auth/sso": "1.7.31",
+    "better-auth": "1.7.31",
+    "pg": "8.23.1"
+  }
+}
