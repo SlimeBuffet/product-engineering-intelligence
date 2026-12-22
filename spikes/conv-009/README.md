@@ -40,6 +40,12 @@ explicitly whether signature non-repudiation checks are also required, because
 the library can rely on TLS server validation for ID Tokens received directly
 from a TLS-secured token endpoint.
 
+## Dynamic IdP credential reference (CONV-011)
+
+The session-store test also writes a mock provider record containing only `issuer`, `client_id`, and a `client_secret_ref`. The runtime resolver reads the secret from an injected test secret-manager interface, creates an `openid-client` configuration with `client_secret_basic`, and the loopback issuer rejects token requests unless the resolved secret is correct. The test asserts that the raw secret is absent from the provider row.
+
+This is a resolver-contract test, not a production KMS/Vault integration. Production still needs an approved secret-manager adapter, access policy, rotation/revocation behavior and audit controls.
+
 ## Explicit limits
 
 This is not a live identity-provider smoke test and does not select an OIDC
