@@ -521,7 +521,10 @@ test("resolves dynamic IdP credentials from a secret reference without persistin
     [PROVIDER_CONFIG_ID],
   );
   assert.equal(storedProvider.rowCount, 1);
-  assert.equal(storedProvider.rows[0].client_secret_ref, CLIENT_SECRET_REFERENCE);
+  assert.equal(
+    storedProvider.rows[0].client_secret_ref,
+    CLIENT_SECRET_REFERENCE,
+  );
   assert.equal(
     JSON.stringify(storedProvider.rows[0]).includes(CLIENT_SECRET),
     false,
