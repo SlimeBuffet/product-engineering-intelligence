@@ -434,189 +434,189 @@ test("archived projects are read-only", async () => {
 test(
   "message history starts with the latest page and traverses older pages without gaps or duplicates",
   async () => {
-  const { service } = createService();
-  const conversation = await service.createConversation(
-    "actor_1",
-    "ws_1",
-    "prj_1",
-  );
-
-  for (let index = 0; index < 205; index += 1) {
-    await service.createUserMessage(
+    const { service } = createService();
+    const conversation = await service.createConversation(
       "actor_1",
       "ws_1",
       "prj_1",
-      conversation.id,
-      { content: `Message ${index}` },
     );
-  }
 
-  let page = await service.listMessages(
-    "actor_1",
-    "ws_1",
-    "prj_1",
-    conversation.id,
-    50,
-  );
-  assert.deepEqual(
-    page.messages.map((message) => message.content),
-    Array.from({ length: 50 }, (_, index) => `Message ${index + 155}`),
-  );
-  assert.equal(page.hasMore, true);
-  assert.ok(page.nextCursor);
+    for (let index = 0; index < 205; index += 1) {
+      await service.createUserMessage(
+        "actor_1",
+        "ws_1",
+        "prj_1",
+        conversation.id,
+        { content: `Message ${index}` },
+      );
+    }
 
-  const traversed = [...page.messages];
-  while (page.nextCursor) {
-    page = await service.listMessages(
+    let page = await service.listMessages(
       "actor_1",
       "ws_1",
       "prj_1",
       conversation.id,
       50,
-      page.nextCursor,
     );
-    traversed.push(...page.messages);
-  }
+    assert.deepEqual(
+      page.messages.map((message) => message.content),
+      Array.from({ length: 50 }, (_, index) => `Message ${index + 155}`),
+    );
+    assert.equal(page.hasMore, true);
+    assert.ok(page.nextCursor);
 
-  assert.equal(traversed.length, 205);
-  assert.equal(new Set(traversed.map((message) => message.id)).size, 205);
-  assert.deepEqual(
-    traversed.map((message) => message.content),
-    Array.from({ length: 205 }, (_, index) => `Message ${index}`),
-  );
-  assert.equal(page.hasMore, false);
-  assert.equal(page.nextCursor, null);
+    const traversed = [...page.messages];
+    while (page.nextCursor) {
+      page = await service.listMessages(
+        "actor_1",
+        "ws_1",
+        "prj_1",
+        conversation.id,
+        50,
+        page.nextCursor,
+      );
+      traversed.push(...page.messages);
+    }
 
-  await assert.rejects(
-    service.listMessages("actor_1", "ws_1", "prj_1", conversation.id, 101),
-    (error) => error instanceof ConversationError && error.statusCode === 400,
-  );
+    assert.equal(traversed.length, 205);
+    assert.equal(new Set(traversed.map((message) => message.id)).size, 205);
+    assert.deepEqual(
+      traversed.map((message) => message.content),
+      Array.from({ length: 205 }, (_, index) => `Message ${index}`),
+    );
+    assert.equal(page.hasMore, false);
+    assert.equal(page.nextCursor, null);
+
+    await assert.rejects(
+      service.listMessages("actor_1", "ws_1", "prj_1", conversation.id, 101),
+      (error) => error instanceof ConversationError && error.statusCode === 400,
+    );
   },
 );
 test(
   "cursor tie-breaking is deterministic for messages with identical timestamps",
   async () => {
-  const { service, memory } = createService();
-  const conversation = await service.createConversation(
-    "actor_1",
-    "ws_1",
-    "prj_1",
-  );
-  const createdAt = new Date("2026-12-21T00:00:00.000Z");
-  for (let index = 0; index < 5; index += 1) {
-    const id = `msg_${String(index).padStart(3, "0")}`;
-    memory.messages.set(id, {
-      id,
-      workspaceId: "ws_1",
-      projectId: "prj_1",
-      conversationId: conversation.id,
-      role: "user",
-      content: `Equal timestamp ${index}`,
-      clientMessageId: null,
-      inReplyToMessageId: null,
-      createdAt,
-    });
-  }
+    const { service, memory } = createService();
+    const conversation = await service.createConversation(
+      "actor_1",
+      "ws_1",
+      "prj_1",
+    );
+    const createdAt = new Date("2026-12-21T00:00:00.000Z");
+    for (let index = 0; index < 5; index += 1) {
+      const id = `msg_${String(index).padStart(3, "0")}`;
+      memory.messages.set(id, {
+        id,
+        workspaceId: "ws_1",
+        projectId: "prj_1",
+        conversationId: conversation.id,
+        role: "user",
+        content: `Equal timestamp ${index}`,
+        clientMessageId: null,
+        inReplyToMessageId: null,
+        createdAt,
+      });
+    }
 
-  const latest = await service.listMessages(
-    "actor_1",
-    "ws_1",
-    "prj_1",
-    conversation.id,
-    2,
-  );
-  assert.deepEqual(latest.messages.map((message) => message.id), [
-    "msg_003",
-    "msg_004",
-  ]);
-  assert.equal(latest.hasMore, true);
+    const latest = await service.listMessages(
+      "actor_1",
+      "ws_1",
+      "prj_1",
+      conversation.id,
+      2,
+    );
+    assert.deepEqual(latest.messages.map((message) => message.id), [
+      "msg_003",
+      "msg_004",
+    ]);
+    assert.equal(latest.hasMore, true);
 
-  const middle = await service.listMessages(
-    "actor_1",
-    "ws_1",
-    "prj_1",
-    conversation.id,
-    2,
-    latest.nextCursor,
-  );
-  assert.deepEqual(middle.messages.map((message) => message.id), [
-    "msg_001",
-    "msg_002",
-  ]);
+    const middle = await service.listMessages(
+      "actor_1",
+      "ws_1",
+      "prj_1",
+      conversation.id,
+      2,
+      latest.nextCursor,
+    );
+    assert.deepEqual(middle.messages.map((message) => message.id), [
+      "msg_001",
+      "msg_002",
+    ]);
 
-  const first = await service.listMessages(
-    "actor_1",
-    "ws_1",
-    "prj_1",
-    conversation.id,
-    2,
-    middle.nextCursor,
-  );
-  assert.deepEqual(first.messages.map((message) => message.id), ["msg_000"]);
-  assert.equal(first.hasMore, false);
-  assert.equal(first.nextCursor, null);
+    const first = await service.listMessages(
+      "actor_1",
+      "ws_1",
+      "prj_1",
+      conversation.id,
+      2,
+      middle.nextCursor,
+    );
+    assert.deepEqual(first.messages.map((message) => message.id), ["msg_000"]);
+    assert.equal(first.hasMore, false);
+    assert.equal(first.nextCursor, null);
   },
 );
 test(
   "message cursors are rejected when malformed or replayed in another scope",
   async () => {
-  const { service, memory } = createService();
-  const first = await service.createConversation(
-    "actor_1",
-    "ws_1",
-    "prj_1",
-  );
-  await service.createUserMessage("actor_1", "ws_1", "prj_1", first.id, {
-    content: "Anchor",
-  });
-  const page = await service.listMessages(
-    "actor_1",
-    "ws_1",
-    "prj_1",
-    first.id,
-    1,
-  );
-  assert.ok(page.nextCursor);
-
-  await assert.rejects(
-    service.listMessages(
+    const { service, memory } = createService();
+    const first = await service.createConversation(
+      "actor_1",
+      "ws_1",
+      "prj_1",
+    );
+    await service.createUserMessage("actor_1", "ws_1", "prj_1", first.id, {
+      content: "Anchor",
+    });
+    const page = await service.listMessages(
       "actor_1",
       "ws_1",
       "prj_1",
       first.id,
-      10,
-      "not-a-cursor",
-    ),
-    (error) => error instanceof ConversationError && error.statusCode === 400,
-  );
+      1,
+    );
+    assert.ok(page.nextCursor);
 
-  memory.workspaces.set("ws_2", { id: "ws_2", status: "active" });
-  memory.memberships.set("ws_2:actor_1", {
-    workspaceId: "ws_2",
-    actorId: "actor_1",
-    role: "owner",
-  });
-  memory.projects.set("ws_2:prj_2", {
-    id: "prj_2",
-    workspaceId: "ws_2",
-    status: "active",
-  });
-  const second = await service.createConversation(
-    "actor_1",
-    "ws_2",
-    "prj_2",
-  );
+    await assert.rejects(
+      service.listMessages(
+        "actor_1",
+        "ws_1",
+        "prj_1",
+        first.id,
+        10,
+        "not-a-cursor",
+      ),
+      (error) => error instanceof ConversationError && error.statusCode === 400,
+    );
 
-  await assert.rejects(
-    service.listMessages(
+    memory.workspaces.set("ws_2", { id: "ws_2", status: "active" });
+    memory.memberships.set("ws_2:actor_1", {
+      workspaceId: "ws_2",
+      actorId: "actor_1",
+      role: "owner",
+    });
+    memory.projects.set("ws_2:prj_2", {
+      id: "prj_2",
+      workspaceId: "ws_2",
+      status: "active",
+    });
+    const second = await service.createConversation(
       "actor_1",
       "ws_2",
       "prj_2",
-      second.id,
-      10,
-      page.nextCursor,
-    ),
-    (error) => error instanceof ConversationError && error.statusCode === 400,
-  );
+    );
+
+    await assert.rejects(
+      service.listMessages(
+        "actor_1",
+        "ws_2",
+        "prj_2",
+        second.id,
+        10,
+        page.nextCursor,
+      ),
+      (error) => error instanceof ConversationError && error.statusCode === 400,
+    );
   },
 );
