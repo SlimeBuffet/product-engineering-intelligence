@@ -51,7 +51,7 @@ function signIdToken(nonce, overrides = {}) {
   const payload = Buffer.from(
     JSON.stringify({
       aud: overrides.audience ?? CLIENT_ID,
-      exp: now + 300,
+      exp: overrides.exp ?? now + 300,
       iat: now,
       iss: overrides.issuer ?? issuer,
       nonce: overrides.nonce ?? nonce,
@@ -342,6 +342,14 @@ test("accepts a valid code flow with PKCE, state, and nonce", async () => {
   assert.ok(tokens.refresh_token);
 });
 
+test("rejects an expired ID token", async () => {
+  const callbackUrl = await issueAuthorizationCallback({
+    exp: Math.floor(Date.now() / 1000) - 60,
+  });
+
+  await assert.rejects(() => completeCallback(callbackUrl));
+});
+
 test("rejects an ID token with a mismatched nonce", async () => {
   const callbackUrl = await issueAuthorizationCallback({
     nonce: "attacker-controlled-nonce",
@@ -381,6 +389,19 @@ test("consumes callback transaction state exactly once", async () => {
     () => completeCallback(callbackUrl),
     /Unknown or replayed authorization state/,
   );
+});
+
+test("rejects concurrent reuse of one callback transaction", async () => {
+  const callbackUrl = await issueAuthorizationCallback();
+  const results = await Promise.allSettled([
+    completeCallback(callbackUrl),
+    completeCallback(callbackUrl),
+  ]);
+
+  assert.equal(results.filter((result) => result.status === "fulfilled").length, 1);
+  const rejected = results.find((result) => result.status === "rejected");
+  assert.ok(rejected && rejected.status === "rejected");
+  assert.match(String(rejected.reason), /Unknown or replayed authorization state/);
 });
 
 test("rotates refresh tokens and rejects reuse of the old token", async () => {
