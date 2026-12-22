@@ -534,7 +534,9 @@ test("concurrent reuse of one client message ID with different content conflicts
   assert.equal(messages.messages.length, 1);
 });
 
-test("cursor pagination traverses identical-timestamp messages without gaps, duplicates, or cross-conversation reuse", async (t) => {
+test(
+  "cursor pagination traverses identical-timestamp messages without gaps, duplicates, or cross-conversation reuse",
+  async (t) => {
   const { connection, workspace, project } = await createHarness(t);
   let sequence = 0;
   const fixedTime = new Date("2026-12-21T00:00:00.000Z");
@@ -621,4 +623,5 @@ test("cursor pagination traverses identical-timestamp messages without gaps, dup
     ),
     (error) => error instanceof ConversationError && error.statusCode === 400,
   );
-});
+  },
+);
