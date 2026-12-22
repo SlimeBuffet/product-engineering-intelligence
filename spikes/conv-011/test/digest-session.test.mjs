@@ -216,7 +216,6 @@ function createDigestSessionDatabase(databasePool) {
           return adapter.findOne({ model, where, select, join });
         }
         if (!where?.length) return null;
-        if (!where?.length) return null;
         const rows = await selectSessions(where, { limit: 1 });
         if (!rows.length) return null;
         const tokenMap = tokenValuesFor(where);
@@ -252,6 +251,7 @@ function createDigestSessionDatabase(databasePool) {
 
       update: async ({ model, where, update }) => {
         if (!isSession(model)) return adapter.update({ model, where, update });
+        if (!where?.length) return null;
 
         const rows = await selectSessions(where, { limit: 1 });
         if (!rows.length) return null;
