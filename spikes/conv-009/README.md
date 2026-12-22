@@ -32,8 +32,13 @@ and committed as a separate change.
 
 The test-only authorization server runs on loopback HTTP, uses an ephemeral
 RSA signing key, and exists only inside the test process. The harness invokes
-`allowInsecureRequests` solely to permit this local HTTP test server. Never
-carry that setting into a production configuration.
+`allowInsecureRequests` solely to permit this local HTTP test server, and
+explicitly enables `enableNonRepudiationChecks` so the mock ID-token signature
+is verified despite the absence of TLS. Never carry `allowInsecureRequests`
+into a production configuration. In production, keep HTTPS enforcement; decide
+explicitly whether signature non-repudiation checks are also required, because
+the library can rely on TLS server validation for ID Tokens received directly
+from a TLS-secured token endpoint.
 
 ## Explicit limits
 
