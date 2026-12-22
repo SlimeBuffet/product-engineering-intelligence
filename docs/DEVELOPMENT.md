@@ -130,3 +130,16 @@ In production, enabling workspace or conversation services without a configured 
 
 User message submissions may include `clientMessageId` to make retries safe. Reusing the same ID with the same content returns the original message; reusing it with different content returns 409. The API does not invoke a model and does not stream assistant responses yet.
 
+## AI provider adapter
+
+The `@pei/ai-providers` workspace package exposes a provider-neutral interface, model registry, deterministic mock adapter, and an OpenAI-compatible HTTP adapter. Business modules should depend on the internal interface and must not import vendor SDKs directly.
+
+- Configure `AI_OPENAI_COMPATIBLE_BASE_URL` and `AI_OPENAI_COMPATIBLE_API_KEY` in the server environment. Keep the key out of frontend configuration, source control, task artifacts, and logs.
+- The adapter accepts HTTPS endpoints. Plain HTTP is allowed only for loopback development endpoints such as `127.0.0.1`.
+- `AI_OPENAI_COMPATIBLE_MODELS` optionally restricts enabled model IDs using a comma-separated allowlist.
+- `AI_OPENAI_COMPATIBLE_TIMEOUT_MS` defaults to 60000 and is bounded to 100–600000 milliseconds.
+- Generation supports text messages and JSON-object response mode. Streaming uses server-sent events and reports a normalized completion record with model identity, latency, and token usage when the provider supplies it.
+- Provider errors use stable codes and do not copy raw upstream response bodies into public error messages.
+- The mock adapter is deterministic and requires no paid API or external network service; it is used by unit/contract tests.
+
+The first adapter intentionally does not claim support for tool calling, image/audio inputs, embeddings, or provider-specific fine-tuning. Add those capabilities through explicit interface changes and adapter contract tests rather than leaking vendor fields into application modules.
