@@ -73,6 +73,8 @@ The current default `AUTH_JWKS_CACHE_MAX_AGE_MS` is 300,000 ms (five minutes); t
 - [ ] Confirm the staging test proves both old and new keys work during overlap and that the old key is rejected after removal and cache refresh/expiry.
 - [ ] Confirm outage behavior returns a generic 503 and does not authorize requests using stale assumptions or caller-provided identity.
 - [ ] Define the operational response for suspected signing-key compromise, including how to force/accelerate trust refresh or disable the affected issuer while avoiding an undocumented bypass.
+- [ ] Confirm the emergency procedure removes the compromised key at the provider and rolls/restarts **every** API replica to discard each process-local JWKS cache; verify old replicas are drained.
+- [ ] Decide whether restart-based invalidation meets the required revocation response time. The pinned JOSE resolver exposes `reload()`, but this adapter does not expose an operator control. If a manual refresh control is required, specify privileged authorization, audit logging, and rate limiting; never expose an unauthenticated refresh route.
 
 Reviewer decision on residual key-revocation window:
 
