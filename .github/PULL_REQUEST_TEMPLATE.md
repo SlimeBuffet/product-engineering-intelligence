@@ -16,6 +16,11 @@ Describe the change and its user or system impact.
 
 **Documentation impact / rationale:**
 
+## Merge readiness
+
+- [ ] The branch is synchronized with the latest target branch and has no unresolved merge conflicts.
+- [ ] Required CI checks pass on the exact head commit proposed for merge.
+
 ## Validation
 
 List the commands and checks run, including any checks that could not be run and why.
