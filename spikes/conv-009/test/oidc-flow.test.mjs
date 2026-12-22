@@ -319,10 +319,7 @@ before(async () => {
     },
     oidc.None(),
     {
-      execute: [
-        oidc.allowInsecureRequests,
-        oidc.enableNonRepudiationChecks,
-      ],
+      execute: [oidc.allowInsecureRequests, oidc.enableNonRepudiationChecks],
     },
   );
 });
