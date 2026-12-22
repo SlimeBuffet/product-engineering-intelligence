@@ -95,6 +95,32 @@ test("unknown routes return the versioned error envelope without stack traces", 
   assert.equal("stack" in body.error, false);
 });
 
+test("unclassified client errors retain a safe client-error envelope", async (t) => {
+  const app = buildApp({ environment: "test" });
+  app.get("/__test/unprocessable", async () => {
+    const error = new Error("private validation details must not leak");
+    Object.assign(error, { statusCode: 422 });
+    throw error;
+  });
+  t.after(() => app.close());
+
+  const response = await app.inject({
+    method: "GET",
+    url: "/__test/unprocessable",
+  });
+  const body = response.json();
+
+  assert.equal(response.statusCode, 422);
+  assert.equal(body.schemaVersion, "v1");
+  assert.equal(body.error.code, "VALIDATION_ERROR");
+  assert.equal(body.error.message, "The request could not be processed.");
+  assert.equal(
+    JSON.stringify(body).includes("private validation details"),
+    false,
+  );
+  assert.equal("stack" in body.error, false);
+});
+
 test("internal errors return a generic envelope without leaking messages or stacks", async (t) => {
   const app = buildApp({ environment: "test" });
   app.get("/__test/failure", async () => {
