@@ -20,6 +20,8 @@ const APP_ORIGIN = "https://pei.example.test";
 const USER_EMAIL = "trader@example.test";
 const ACCESS_TOKEN = "conv010-plaintext-access-token";
 const REFRESH_TOKEN = "conv010-plaintext-refresh-token";
+const ROTATED_ACCESS_TOKEN = "conv010-rotated-access-token";
+const ROTATED_REFRESH_TOKEN = "conv010-rotated-refresh-token";
 const KEY_ID = "conv010-signing-key";
 const DB_SCHEMA = "pei_conv010_better_auth_spike";
 
@@ -41,6 +43,7 @@ let authPool;
 let adminPool;
 let latestProtocolObservation = null;
 let nextIdTokenOverrides = {};
+let refreshGrantCount = 0;
 
 function json(response, status, payload) {
   response.writeHead(status, {
@@ -69,9 +72,11 @@ function signIdToken(nonce, overrides = {}) {
   const signer = createSign("RSA-SHA256");
   signer.update(input);
   signer.end();
-  const signature = signer
-    .sign(overrides.badSignature ? generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey : privateKey)
-    .toString("base64url");
+  const signature = signer.sign(
+    overrides.badSignature
+      ? generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey
+      : privateKey,
+  ).toString("base64url");
   return `${input}.${signature}`;
 }
 
@@ -161,18 +166,43 @@ const issuerServer = createServer(async (request, response) => {
     const expectedBasic = `Basic ${Buffer.from(
       `${CLIENT_ID}:${CLIENT_SECRET}`,
     ).toString("base64")}`;
+
+    if (authorization !== expectedBasic) {
+      json(response, 401, { error: "invalid_client" });
+      return;
+    }
+
+    if (form.get("grant_type") === "refresh_token") {
+      const previousToken = form.get("refresh_token");
+      if (!previousToken || !issuedRefreshTokens.delete(previousToken)) {
+        json(response, 400, { error: "invalid_grant" });
+        return;
+      }
+
+      refreshGrantCount += 1;
+      issuedRefreshTokens.add(ROTATED_REFRESH_TOKEN);
+      json(response, 200, {
+        access_token: ROTATED_ACCESS_TOKEN,
+        expires_in: 600,
+        refresh_token: ROTATED_REFRESH_TOKEN,
+        scope: "openid email profile offline_access",
+        token_type: "Bearer",
+      });
+      return;
+    }
+
+    if (form.get("grant_type") !== "authorization_code") {
+      json(response, 400, { error: "unsupported_grant_type" });
+      return;
+    }
+
     const code = form.get("code");
     const stored = authorizationCodes.get(code);
     authorizationCodes.delete(code);
-
     const verifier = form.get("code_verifier") ?? "";
-    const challenge = createHash("sha256")
-      .update(verifier)
-      .digest("base64url");
+    const challenge = createHash("sha256").update(verifier).digest("base64url");
 
     if (
-      authorization !== expectedBasic ||
-      form.get("grant_type") !== "authorization_code" ||
       !stored ||
       stored.clientId !== CLIENT_ID ||
       form.get("client_id") !== null ||
@@ -181,19 +211,18 @@ const issuerServer = createServer(async (request, response) => {
     ) {
       json(response, 400, {
         error: "invalid_grant",
-        error_description: "Client authentication, authorization code, redirect URI or PKCE validation failed",
+        error_description:
+          "Authorization code, redirect URI or PKCE validation failed",
       });
       return;
     }
 
-    const overrides = stored.claimsOverrides;
-    const refresh = REFRESH_TOKEN;
-    issuedRefreshTokens.add(refresh);
+    issuedRefreshTokens.add(REFRESH_TOKEN);
     json(response, 200, {
       access_token: ACCESS_TOKEN,
       expires_in: 300,
-      id_token: signIdToken(stored.nonce, overrides),
-      refresh_token: refresh,
+      id_token: signIdToken(stored.nonce, stored.claimsOverrides),
+      refresh_token: REFRESH_TOKEN,
       scope: "openid email profile offline_access",
       token_type: "Bearer",
     });
@@ -224,15 +253,19 @@ const issuerServer = createServer(async (request, response) => {
 });
 
 function setCookiePairs(headers) {
-  const values = typeof headers.getSetCookie === "function"
-    ? headers.getSetCookie()
-    : [headers.get("set-cookie")].filter(Boolean);
+  const values =
+    typeof headers.getSetCookie === "function"
+      ? headers.getSetCookie()
+      : [headers.get("set-cookie")].filter(Boolean);
   return values;
 }
 
 function mergeCookieHeader(existing, setCookies) {
   const jar = new Map();
-  for (const pair of (existing ?? "").split(";").map((part) => part.trim()).filter(Boolean)) {
+  for (const pair of (existing ?? "")
+    .split(";")
+    .map((part) => part.trim())
+    .filter(Boolean)) {
     const index = pair.indexOf("=");
     if (index > 0) jar.set(pair.slice(0, index), pair.slice(index + 1));
   }
@@ -245,10 +278,15 @@ function mergeCookieHeader(existing, setCookies) {
     if (value === "") jar.delete(name);
     else jar.set(name, value);
   }
-  return [...jar.entries()].map(([name, value]) => `${name}=${value}`).join("; ");
+  return [...jar.entries()]
+    .map(([name, value]) => `${name}=${value}`)
+    .join("; ");
 }
 
-async function callAuth(path, { method = "GET", body, cookie, origin = APP_ORIGIN } = {}) {
+async function callAuth(
+  path,
+  { method = "GET", body, cookie, origin = APP_ORIGIN } = {},
+) {
   const headers = new Headers({ origin });
   if (cookie) headers.set("cookie", cookie);
   if (body !== undefined) headers.set("content-type", "application/json");
@@ -273,11 +311,19 @@ async function beginLogin(overrides = {}) {
 
   assert.equal(response.status, 200, "Better Auth should start an SSO sign-in");
   const payload = await response.json();
-  assert.equal(typeof payload.url, "string", "SSO response should include the IdP URL");
+  assert.equal(
+    typeof payload.url,
+    "string",
+    "SSO response should include the IdP URL",
+  );
 
   const cookie = mergeCookieHeader("", setCookiePairs(response.headers));
   const authorizeResponse = await fetch(payload.url, { redirect: "manual" });
-  assert.equal(authorizeResponse.status, 302, "mock IdP should redirect to callback");
+  assert.equal(
+    authorizeResponse.status,
+    302,
+    "mock IdP should redirect to callback",
+  );
 
   const callback = authorizeResponse.headers.get("location");
   assert.ok(callback, "mock IdP should return callback URL");
@@ -285,22 +331,32 @@ async function beginLogin(overrides = {}) {
 }
 
 async function completeLogin(flow) {
-  return callAuth(new URL(flow.callback).pathname.replace("/api/auth", "") + new URL(flow.callback).search, {
-    method: "GET",
-    cookie: flow.cookie,
-    origin: undefined,
-  });
+  return callAuth(
+    new URL(flow.callback).pathname.replace("/api/auth", "") +
+      new URL(flow.callback).search,
+    {
+      method: "GET",
+      cookie: flow.cookie,
+      origin: undefined,
+    },
+  );
 }
 
 async function finishLogin(flow) {
   const response = await completeLogin(flow);
-  const cookie = mergeCookieHeader(flow.cookie, setCookiePairs(response.headers));
+  const cookie = mergeCookieHeader(
+    flow.cookie,
+    setCookiePairs(response.headers),
+  );
   return { response, cookie, setCookies: setCookiePairs(response.headers) };
 }
 
 before(async () => {
   const databaseUrl = process.env.DATABASE_URL;
-  assert.ok(databaseUrl, "DATABASE_URL is required for the isolated PostgreSQL test");
+  assert.ok(
+    databaseUrl,
+    "DATABASE_URL is required for the isolated PostgreSQL test",
+  );
 
   adminPool = new Pool({ connectionString: databaseUrl });
   await adminPool.query(`DROP SCHEMA IF EXISTS ${DB_SCHEMA} CASCADE`);
@@ -427,20 +483,27 @@ test("completes OIDC callback, creates a database session and emits the configur
   assert.match(cookieHeader, /; SameSite=Lax/i);
   assert.doesNotMatch(cookieHeader, /; Domain=/i);
 
-  const sessionResponse = await callAuth("/get-session", { cookie: result.cookie });
+  const sessionResponse = await callAuth("/get-session", {
+    cookie: result.cookie,
+  });
   assert.equal(sessionResponse.status, 200);
   const session = await sessionResponse.json();
   assert.ok(session?.user?.id);
   assert.equal(session.user.email, USER_EMAIL);
 
   const table = `"${DB_SCHEMA}"."session"`;
-  const stored = await authPool.query(`SELECT token FROM ${table} ORDER BY "createdAt" DESC LIMIT 1`);
+  const stored = await authPool.query(
+    `SELECT token FROM ${table} ORDER BY "createdAt" DESC LIMIT 1`,
+  );
   assert.equal(stored.rowCount, 1);
   assert.ok(stored.rows[0].token);
 
   const cookieToken = sessionCookie.slice("__Host-pei_session=".length);
-  const dbMatchesCookie = stored.rows[0].token === decodeURIComponent(cookieToken);
-  console.log(`CONV010_SESSION_TOKEN_STORAGE=${dbMatchesCookie ? "RAW_MATCH" : "DISTINCT_FROM_COOKIE"}`);
+  const dbMatchesCookie =
+    stored.rows[0].token === decodeURIComponent(cookieToken);
+  console.log(
+    `CONV010_SESSION_TOKEN_STORAGE=${dbMatchesCookie ? "RAW_MATCH" : "DISTINCT_FROM_COOKIE"}`,
+  );
 });
 
 test("stores OAuth access and refresh tokens encrypted in PostgreSQL", async () => {
@@ -480,31 +543,77 @@ test("rejects an untrusted browser Origin", async () => {
     },
     origin: "https://attacker.invalid",
   });
-  assert.ok(response.status >= 400, `untrusted Origin should be rejected, got ${response.status}`);
+  assert.ok(
+    response.status >= 400,
+    `untrusted Origin should be rejected, got ${response.status}`,
+  );
 });
 
 test("rejects ID tokens with an invalid nonce", async () => {
   const flow = await beginLogin({ nonce: "wrong-nonce" });
   const callback = await completeLogin(flow);
-  assert.ok(callback.status >= 400, `wrong nonce should be rejected, got ${callback.status}`);
+  assert.ok(
+    callback.status >= 400,
+    `wrong nonce should be rejected, got ${callback.status}`,
+  );
 });
 
 test("rejects ID tokens with a mismatched issuer", async () => {
   const flow = await beginLogin({ issuer: `${issuer}/wrong` });
   const callback = await completeLogin(flow);
-  assert.ok(callback.status >= 400, `wrong issuer should be rejected, got ${callback.status}`);
+  assert.ok(
+    callback.status >= 400,
+    `wrong issuer should be rejected, got ${callback.status}`,
+  );
 });
 
 test("rejects ID tokens for another audience", async () => {
   const flow = await beginLogin({ audience: "other-client" });
   const callback = await completeLogin(flow);
-  assert.ok(callback.status >= 400, `wrong audience should be rejected, got ${callback.status}`);
+  assert.ok(
+    callback.status >= 400,
+    `wrong audience should be rejected, got ${callback.status}`,
+  );
 });
 
 test("rejects ID tokens with an invalid JWS signature", async () => {
   const flow = await beginLogin({ badSignature: true });
   const callback = await completeLogin(flow);
-  assert.ok(callback.status >= 400, `invalid signature should be rejected, got ${callback.status}`);
+  assert.ok(
+    callback.status >= 400,
+    `invalid signature should be rejected, got ${callback.status}`,
+  );
+});
+
+test("refreshes an SSO account token and persists the rotated encrypted credentials", async () => {
+  const flow = await beginLogin();
+  const result = await finishLogin(flow);
+  assert.ok(result.response.status === 302 || result.response.status === 200);
+
+  const table = `"${DB_SCHEMA}"."account"`;
+  const account = await authPool.query(
+    `SELECT id, "accessToken", "refreshToken" FROM ${table} ORDER BY "createdAt" DESC LIMIT 1`,
+  );
+  assert.equal(account.rowCount, 1);
+
+  const refreshed = await auth.api.refreshToken({
+    body: { accountId: account.rows[0].id },
+    headers: new Headers({ cookie: result.cookie }),
+  });
+  assert.ok(refreshed, "Better Auth should complete its account refresh API");
+  assert.equal(
+    refreshGrantCount,
+    1,
+    "the mock issuer should receive exactly one refresh grant",
+  );
+
+  const rotated = await authPool.query(
+    `SELECT "accessToken", "refreshToken" FROM ${table} WHERE id = $1`,
+    [account.rows[0].id],
+  );
+  assert.equal(rotated.rowCount, 1);
+  assert.notEqual(rotated.rows[0].accessToken, ROTATED_ACCESS_TOKEN);
+  assert.notEqual(rotated.rows[0].refreshToken, ROTATED_REFRESH_TOKEN);
 });
 
 test("revokes the database-backed session on sign-out", async () => {
