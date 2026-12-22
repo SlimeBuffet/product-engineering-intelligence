@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
-import { createHash, createSign, generateKeyPairSync, randomBytes } from "node:crypto";
+import {
+  createHash,
+  createSign,
+  generateKeyPairSync,
+  randomBytes,
+} from "node:crypto";
 import { createServer } from "node:http";
 import test, { after, before } from "node:test";
 import * as oidc from "openid-client";
@@ -7,6 +12,9 @@ import * as oidc from "openid-client";
 const CLIENT_ID = "pei-conv-009-spike";
 const signingKeyId = "conv-009-test-key";
 const { privateKey, publicKey } = generateKeyPairSync("rsa", {
+  modulusLength: 2048,
+});
+const { privateKey: wrongPrivateKey } = generateKeyPairSync("rsa", {
   modulusLength: 2048,
 });
 const exportedPublicKey = publicKey.export({ format: "jwk" });
@@ -56,7 +64,9 @@ function signIdToken(nonce, overrides = {}) {
   const signer = createSign("RSA-SHA256");
   signer.update(signingInput);
   signer.end();
-  const signature = signer.sign(privateKey).toString("base64url");
+  const signature = signer
+    .sign(overrides.badSignature ? wrongPrivateKey : privateKey)
+    .toString("base64url");
   return `${signingInput}.${signature}`;
 }
 
@@ -85,7 +95,10 @@ function invalidGrant(response, description) {
 const mockServer = createServer(async (request, response) => {
   const url = new URL(request.url ?? "/", issuer);
 
-  if (request.method === "GET" && url.pathname === "/.well-known/openid-configuration") {
+  if (
+    request.method === "GET" &&
+    url.pathname === "/.well-known/openid-configuration"
+  ) {
     sendJson(response, 200, {
       authorization_endpoint: `${issuer}/authorize`,
       code_challenge_methods_supported: ["S256"],
@@ -162,7 +175,10 @@ const mockServer = createServer(async (request, response) => {
         form.get("redirect_uri") !== authorization.redirectUri ||
         authorization.clientId !== CLIENT_ID
       ) {
-        invalidGrant(response, "Unknown, reused, or mismatched authorization code");
+        invalidGrant(
+          response,
+          "Unknown, reused, or mismatched authorization code",
+        );
         return;
       }
 
@@ -192,7 +208,10 @@ const mockServer = createServer(async (request, response) => {
     if (grantType === "refresh_token") {
       const previousToken = form.get("refresh_token");
       if (!previousToken || !refreshTokens.delete(previousToken)) {
-        invalidGrant(response, "Refresh token is invalid or has already been rotated");
+        invalidGrant(
+          response,
+          "Refresh token is invalid or has already been rotated",
+        );
         return;
       }
 
@@ -241,7 +260,7 @@ async function completeCallback(callbackUrl) {
     throw new Error("Unknown or replayed authorization state");
   }
 
-  // Consume before the network exchange so concurrent callbacks cannot both use it.
+  // Consume state before I/O to prevent concurrent callback reuse.
   transactions.delete(state);
 
   return oidc.authorizationCodeGrant(configuration, url, {
@@ -254,9 +273,16 @@ async function completeCallback(callbackUrl) {
 async function issueAuthorizationCallback() {
   const authorizationUrl = await beginAuthorization();
   const response = await fetch(authorizationUrl, { redirect: "manual" });
-  assert.equal(response.status, 302, "mock authorization endpoint should redirect");
+  assert.equal(
+    response.status,
+    302,
+    "mock authorization endpoint should redirect",
+  );
   const callbackUrl = response.headers.get("location");
-  assert.ok(callbackUrl, "authorization response should include a callback URL");
+  assert.ok(
+    callbackUrl,
+    "authorization response should include a callback URL",
+  );
   return callbackUrl;
 }
 
@@ -295,7 +321,9 @@ after(async () => {
   });
 });
 
-test("discovers metadata and completes Authorization Code with S256 PKCE, state, and nonce", async () => {
+test(
+  "discovers metadata and completes Authorization Code with S256 PKCE, state, and nonce",
+  async () => {
   const { tokens } = await performAuthorizationCodeFlow();
   const claims = tokens.claims();
 
@@ -328,6 +356,13 @@ test("rejects an ID token for a different audience", async () => {
   await assert.rejects(() => completeCallback(callbackUrl));
 });
 
+test("rejects an ID token with an invalid signature", async () => {
+  nextIdTokenOverrides = { badSignature: true };
+  const callbackUrl = await issueAuthorizationCallback();
+
+  await assert.rejects(() => completeCallback(callbackUrl));
+});
+
 test("consumes callback transaction state exactly once", async () => {
   const { callbackUrl } = await performAuthorizationCodeFlow();
 
@@ -351,7 +386,8 @@ test("rotates refresh tokens and rejects reuse of the previous token", async () 
   assert.ok(refreshed.refresh_token);
   assert.notEqual(refreshed.refresh_token, originalRefreshToken);
 
-  await assert.rejects(() =>
-    oidc.refreshTokenGrant(configuration, originalRefreshToken),
-  );
-});
+    await assert.rejects(() =>
+      oidc.refreshTokenGrant(configuration, originalRefreshToken),
+    );
+  },
+);
