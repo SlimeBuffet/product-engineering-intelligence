@@ -42,7 +42,7 @@ from a TLS-secured token endpoint.
 
 ## Dynamic IdP credential reference (CONV-011)
 
-The session-store test also writes a mock provider record containing only `issuer`, `client_id`, and a `client_secret_ref`. The runtime resolver reads the secret from an injected test secret-manager interface, creates an `openid-client` configuration with `client_secret_basic`, and the loopback issuer rejects token requests unless the resolved secret is correct. The test asserts that the raw secret is absent from the provider row.
+The session-store test also writes a mock provider record containing only `issuer`, `client_id`, and a `client_secret_ref`. The runtime resolver reads the secret from an injected test secret-manager interface, creates an `openid-client` configuration with `client_secret_basic`, and the loopback issuer rejects token requests unless the resolved secret is correct. A rotation test changes the secret behind the same reference, confirms the old client configuration is rejected, and proves a newly resolved configuration succeeds. The test asserts that neither the original nor rotated raw secret is stored in the provider row.
 
 This is a resolver-contract test, not a production KMS/Vault integration. Production still needs an approved secret-manager adapter, access policy, rotation/revocation behavior and audit controls.
 
