@@ -1,0 +1,554 @@
+import assert from "node:assert/strict";
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  randomBytes,
+  randomUUID,
+} from "node:crypto";
+import { createServer } from "node:http";
+import test, { after, before } from "node:test";
+import * as oidc from "openid-client";
+import pg from "pg";
+
+const { Pool } = pg;
+
+const COOKIE_NAME = "__Host-pei_session";
+const CLIENT_ID = "pei-conv-011-session-spike";
+const SCHEMA = "pei_conv011_openid_session";
+const TABLE = '"session"';
+const ADVISORY_LOCK_NAMESPACE = 41101;
+const SESSION_TTL_SECONDS = 3600;
+const ACTIVE_KEY_VERSION = 1;
+const KEY_RING = new Map([[ACTIVE_KEY_VERSION, randomBytes(32)]]);
+
+let adminPool;
+let pool;
+let mockServer;
+let issuer;
+let redirectUri;
+let oidcConfiguration;
+let refreshCounter = 0;
+const validRefreshTokens = new Set(["refresh-initial"]);
+
+function sendJson(response, statusCode, payload) {
+  response.writeHead(statusCode, {
+    "cache-control": "no-store",
+    "content-type": "application/json; charset=utf-8",
+    pragma: "no-cache",
+  });
+  response.end(JSON.stringify(payload));
+}
+
+async function readForm(request) {
+  const chunks = [];
+  for await (const chunk of request) chunks.push(chunk);
+  return new URLSearchParams(Buffer.concat(chunks).toString("utf8"));
+}
+
+function digestSessionToken(token) {
+  return createHash("sha256").update(token, "utf8").digest("hex");
+}
+
+function associatedData(sessionId, principalKey, keyVersion) {
+  return Buffer.from(
+    `pei-session:v${keyVersion}:${sessionId}:${principalKey}`,
+    "utf8",
+  );
+}
+
+function encryptTokenSet(tokenSet, sessionId, principalKey) {
+  const keyVersion = ACTIVE_KEY_VERSION;
+  const key = KEY_RING.get(keyVersion);
+  assert.ok(key, `missing test encryption key version ${keyVersion}`);
+
+  const nonce = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", key, nonce);
+  cipher.setAAD(associatedData(sessionId, principalKey, keyVersion));
+  const ciphertext = Buffer.concat([
+    cipher.update(JSON.stringify(tokenSet), "utf8"),
+    cipher.final(),
+  ]);
+
+  return {
+    version: keyVersion,
+    nonce: nonce.toString("base64url"),
+    tag: cipher.getAuthTag().toString("base64url"),
+    ciphertext: ciphertext.toString("base64url"),
+  };
+}
+
+function decryptTokenSet(envelope, sessionId, principalKey) {
+  const key = KEY_RING.get(envelope.version);
+  if (!key) {
+    throw new Error(`unknown session encryption key version: ${envelope.version}`);
+  }
+
+  const decipher = createDecipheriv(
+    "aes-256-gcm",
+    key,
+    Buffer.from(envelope.nonce, "base64url"),
+  );
+  decipher.setAAD(
+    associatedData(sessionId, principalKey, envelope.version),
+  );
+  decipher.setAuthTag(Buffer.from(envelope.tag, "base64url"));
+  const plaintext = Buffer.concat([
+    decipher.update(Buffer.from(envelope.ciphertext, "base64url")),
+    decipher.final(),
+  ]).toString("utf8");
+  return JSON.parse(plaintext);
+}
+
+function cookieFor(rawToken) {
+  return `${COOKIE_NAME}=${rawToken}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${SESSION_TTL_SECONDS}`;
+}
+
+async function createSession({
+  principalKey,
+  issuerUrl,
+  subject,
+  tokenSet,
+  expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000),
+}) {
+  const sessionId = randomUUID();
+  const rawToken = randomBytes(32).toString("base64url");
+  const tokenDigest = digestSessionToken(rawToken);
+  const tokenEnvelope = encryptTokenSet(tokenSet, sessionId, principalKey);
+  await pool.query(
+    `INSERT INTO ${TABLE}
+      ("id", "token_digest", "principal_key", "issuer", "subject",
+       "expires_at", "token_envelope")
+     VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)`,
+    [
+      sessionId,
+      tokenDigest,
+      principalKey,
+      issuerUrl,
+      subject,
+      expiresAt,
+      JSON.stringify(tokenEnvelope),
+    ],
+  );
+  return {
+    id: sessionId,
+    principalKey,
+    rawToken,
+    cookie: cookieFor(rawToken),
+  };
+}
+
+async function lookupSession(rawToken) {
+  const result = await pool.query(
+    `SELECT "id", "principal_key", "issuer", "subject", "expires_at",
+            "token_envelope", "refresh_generation"
+       FROM ${TABLE}
+      WHERE "token_digest" = $1
+        AND "revoked_at" IS NULL
+        AND "expires_at" > now()
+      LIMIT 1`,
+    [digestSessionToken(rawToken)],
+  );
+  const row = result.rows[0];
+  if (!row) return null;
+
+  return {
+    id: row.id,
+    principalKey: row.principal_key,
+    issuer: row.issuer,
+    subject: row.subject,
+    expiresAt: new Date(row.expires_at),
+    refreshGeneration: Number(row.refresh_generation),
+    tokenSet: decryptTokenSet(
+      row.token_envelope,
+      row.id,
+      row.principal_key,
+    ),
+  };
+}
+
+async function rotateSessionToken(oldRawToken) {
+  const newRawToken = randomBytes(32).toString("base64url");
+  const result = await pool.query(
+    `UPDATE ${TABLE}
+        SET "token_digest" = $1,
+            "updated_at" = now()
+      WHERE "token_digest" = $2
+        AND "revoked_at" IS NULL
+        AND "expires_at" > now()
+      RETURNING "id"`,
+    [digestSessionToken(newRawToken), digestSessionToken(oldRawToken)],
+  );
+  if (result.rowCount !== 1) return null;
+
+  return {
+    id: result.rows[0].id,
+    rawToken: newRawToken,
+    cookie: cookieFor(newRawToken),
+  };
+}
+
+async function revokeSession(rawToken) {
+  const result = await pool.query(
+    `UPDATE ${TABLE}
+        SET "revoked_at" = now(),
+            "updated_at" = now()
+      WHERE "token_digest" = $1
+        AND "revoked_at" IS NULL`,
+    [digestSessionToken(rawToken)],
+  );
+  return result.rowCount ?? 0;
+}
+
+async function revokePrincipalSessions(principalKey) {
+  const result = await pool.query(
+    `UPDATE ${TABLE}
+        SET "revoked_at" = now(),
+            "updated_at" = now()
+      WHERE "principal_key" = $1
+        AND "revoked_at" IS NULL`,
+    [principalKey],
+  );
+  return result.rowCount ?? 0;
+}
+
+/**
+ * Serialize provider refresh calls across application instances with a
+ * PostgreSQL session-level advisory lock. The lock is held across the remote
+ * refresh call; the final UPDATE is also compare-and-swap guarded by generation.
+ */
+async function refreshSessionTokens(sessionId, refreshGrant) {
+  const client = await pool.connect();
+  let lockAcquired = false;
+  try {
+    await client.query(
+      "SELECT pg_advisory_lock($1, hashtext($2))",
+      [ADVISORY_LOCK_NAMESPACE, sessionId],
+    );
+    lockAcquired = true;
+
+    const selected = await client.query(
+      `SELECT "id", "principal_key", "token_envelope", "refresh_generation"
+         FROM ${TABLE}
+        WHERE "id" = $1
+          AND "revoked_at" IS NULL
+          AND "expires_at" > now()
+        LIMIT 1`,
+      [sessionId],
+    );
+    const row = selected.rows[0];
+    if (!row) {
+      throw new Error("session is missing, expired, or revoked");
+    }
+
+    const generation = Number(row.refresh_generation);
+    const currentTokens = decryptTokenSet(
+      row.token_envelope,
+      row.id,
+      row.principal_key,
+    );
+    if (!currentTokens.refresh_token) {
+      throw new Error("session has no refresh token");
+    }
+
+    // This is the only call site that talks to the issuer token endpoint.
+    const nextTokens = await refreshGrant(currentTokens.refresh_token);
+    if (!nextTokens.access_token || !nextTokens.refresh_token) {
+      throw new Error("issuer did not return a complete rotated token pair");
+    }
+
+    const envelope = encryptTokenSet(
+      { ...currentTokens, ...nextTokens },
+      row.id,
+      row.principal_key,
+    );
+    const updated = await client.query(
+      `UPDATE ${TABLE}
+          SET "token_envelope" = $1::jsonb,
+              "refresh_generation" = "refresh_generation" + 1,
+              "updated_at" = now()
+        WHERE "id" = $2
+          AND "refresh_generation" = $3
+          AND "revoked_at" IS NULL
+      RETURNING "refresh_generation"`,
+      [JSON.stringify(envelope), row.id, generation],
+    );
+    if (updated.rowCount !== 1) {
+      throw new Error("session refresh compare-and-swap failed");
+    }
+
+    return {
+      tokenSet: { ...currentTokens, ...nextTokens },
+      refreshGeneration: Number(updated.rows[0].refresh_generation),
+    };
+  } finally {
+    if (lockAcquired) {
+      await client.query(
+        "SELECT pg_advisory_unlock($1, hashtext($2))",
+        [ADVISORY_LOCK_NAMESPACE, sessionId],
+      );
+    }
+    client.release();
+  }
+}
+
+mockServer = createServer(async (request, response) => {
+  const url = new URL(request.url ?? "/", issuer);
+
+  if (
+    request.method === "GET" &&
+    url.pathname === "/.well-known/openid-configuration"
+  ) {
+    sendJson(response, 200, {
+      authorization_endpoint: `${issuer}/authorize`,
+      code_challenge_methods_supported: ["S256"],
+      grant_types_supported: ["authorization_code", "refresh_token"],
+      id_token_signing_alg_values_supported: ["RS256"],
+      issuer,
+      jwks_uri: `${issuer}/jwks`,
+      response_types_supported: ["code"],
+      subject_types_supported: ["public"],
+      token_endpoint: `${issuer}/token`,
+      token_endpoint_auth_methods_supported: ["none"],
+    });
+    return;
+  }
+
+  if (request.method === "POST" && url.pathname === "/token") {
+    const form = await readForm(request);
+    if (form.get("grant_type") !== "refresh_token") {
+      sendJson(response, 400, { error: "unsupported_grant_type" });
+      return;
+    }
+
+    const presented = form.get("refresh_token");
+    if (!presented || !validRefreshTokens.has(presented)) {
+      sendJson(response, 400, { error: "invalid_grant" });
+      return;
+    }
+
+    validRefreshTokens.delete(presented);
+    refreshCounter += 1;
+    const refreshToken = `refresh-${refreshCounter}`;
+    validRefreshTokens.add(refreshToken);
+    sendJson(response, 200, {
+      access_token: `access-${refreshCounter}`,
+      expires_in: 3600,
+      refresh_token: refreshToken,
+      scope: "openid profile",
+      token_type: "Bearer",
+    });
+    return;
+  }
+
+  sendJson(response, 404, { error: "not_found" });
+});
+
+before(async () => {
+  const databaseUrl = process.env.DATABASE_URL;
+  assert.ok(databaseUrl, "DATABASE_URL is required for the OIDC session prototype");
+
+  adminPool = new Pool({ connectionString: databaseUrl });
+  await adminPool.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
+  await adminPool.query(`CREATE SCHEMA ${SCHEMA}`);
+
+  const scopedUrl = new URL(databaseUrl);
+  scopedUrl.searchParams.set("options", `-c search_path=${SCHEMA}`);
+  pool = new Pool({ connectionString: scopedUrl.toString(), max: 8 });
+  await pool.query(`
+    CREATE TABLE ${TABLE} (
+      "id" text PRIMARY KEY,
+      "token_digest" text NOT NULL UNIQUE,
+      "principal_key" text NOT NULL,
+      "issuer" text NOT NULL,
+      "subject" text NOT NULL,
+      "expires_at" timestamptz NOT NULL,
+      "token_envelope" jsonb NOT NULL,
+      "refresh_generation" bigint NOT NULL DEFAULT 0,
+      "revoked_at" timestamptz,
+      "created_at" timestamptz NOT NULL DEFAULT now(),
+      "updated_at" timestamptz NOT NULL DEFAULT now()
+    )
+  `);
+  await pool.query(
+    `CREATE INDEX "session_principal_idx" ON ${TABLE} ("principal_key")`,
+  );
+
+  await new Promise((resolve, reject) => {
+    mockServer.once("error", reject);
+    mockServer.listen(0, "127.0.0.1", resolve);
+  });
+  const address = mockServer.address();
+  assert.ok(address && typeof address === "object");
+  issuer = `http://127.0.0.1:${address.port}`;
+  redirectUri = `${issuer}/callback`;
+
+  // HTTP and allowInsecureRequests are restricted to this loopback-only test.
+  oidcConfiguration = await oidc.discovery(
+    new URL(issuer),
+    CLIENT_ID,
+    {
+      redirect_uris: [redirectUri],
+      response_types: ["code"],
+    },
+    oidc.None(),
+    { execute: [oidc.allowInsecureRequests] },
+  );
+});
+
+after(async () => {
+  if (pool) await pool.end();
+  if (adminPool) {
+    await adminPool.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
+    await adminPool.end();
+  }
+  if (mockServer?.listening) {
+    await new Promise((resolve, reject) => {
+      mockServer.close((error) => (error ? reject(error) : resolve()));
+    });
+  }
+});
+
+test("stores only a session-token digest and encrypted OIDC tokens, then restores by cookie", async () => {
+  const initialTokens = {
+    access_token: "access-plaintext-initial",
+    id_token: "id-plaintext-initial",
+    refresh_token: "refresh-plaintext-initial",
+    token_type: "Bearer",
+  };
+  const session = await createSession({
+    principalKey: `${issuer}|subject-session-001`,
+    issuerUrl: issuer,
+    subject: "subject-session-001",
+    tokenSet: initialTokens,
+  });
+
+  assert.match(session.cookie, /^__Host-pei_session=/);
+  assert.match(session.cookie, /; Path=\//);
+  assert.match(session.cookie, /; Secure/i);
+  assert.match(session.cookie, /; HttpOnly/i);
+  assert.match(session.cookie, /; SameSite=Lax/i);
+  assert.match(session.cookie, /; Max-Age=3600/i);
+  assert.doesNotMatch(session.cookie, /; Domain=/i);
+
+  const stored = await pool.query(
+    `SELECT "token_digest", "token_envelope" FROM ${TABLE} WHERE "id" = $1`,
+    [session.id],
+  );
+  assert.equal(stored.rowCount, 1);
+  assert.equal(
+    stored.rows[0].token_digest,
+    digestSessionToken(session.rawToken),
+  );
+  assert.equal(stored.rows[0].token_envelope.version, ACTIVE_KEY_VERSION);
+  const storedJson = JSON.stringify(stored.rows[0]);
+  assert.equal(storedJson.includes(session.rawToken), false);
+  assert.equal(storedJson.includes(initialTokens.access_token), false);
+  assert.equal(storedJson.includes(initialTokens.refresh_token), false);
+  assert.equal(storedJson.includes(initialTokens.id_token), false);
+
+  const restored = await lookupSession(session.rawToken);
+  assert.equal(restored?.id, session.id);
+  assert.deepEqual(restored?.tokenSet, initialTokens);
+});
+
+test("rotates the opaque session cookie with a single-winner compare-and-swap", async () => {
+  const session = await createSession({
+    principalKey: `${issuer}|subject-session-rotation`,
+    issuerUrl: issuer,
+    subject: "subject-session-rotation",
+    tokenSet: {
+      access_token: "access-rotation",
+      refresh_token: "refresh-rotation",
+      token_type: "Bearer",
+    },
+  });
+
+  const attempts = await Promise.all([
+    rotateSessionToken(session.rawToken),
+    rotateSessionToken(session.rawToken),
+  ]);
+  const winners = attempts.filter(Boolean);
+  assert.equal(winners.length, 1);
+  assert.equal(await lookupSession(session.rawToken), null);
+
+  const newSession = await lookupSession(winners[0].rawToken);
+  assert.equal(newSession?.id, session.id);
+  assert.match(winners[0].cookie, /^__Host-pei_session=/);
+  const stored = await pool.query(
+    `SELECT "token_digest" FROM ${TABLE} WHERE "id" = $1`,
+    [session.id],
+  );
+  assert.equal(
+    stored.rows[0].token_digest,
+    digestSessionToken(winners[0].rawToken),
+  );
+});
+
+test("serializes concurrent openid-client refresh grants and persists the newest token generation", async () => {
+  validRefreshTokens.clear();
+  validRefreshTokens.add("refresh-initial");
+  refreshCounter = 0;
+
+  const session = await createSession({
+    principalKey: `${issuer}|subject-refresh-001`,
+    issuerUrl: issuer,
+    subject: "subject-refresh-001",
+    tokenSet: {
+      access_token: "access-initial",
+      refresh_token: "refresh-initial",
+      token_type: "Bearer",
+    },
+  });
+
+  const grant = (refreshToken) =>
+    oidc.refreshTokenGrant(oidcConfiguration, refreshToken);
+  const results = await Promise.all([
+    refreshSessionTokens(session.id, grant),
+    refreshSessionTokens(session.id, grant),
+  ]);
+
+  assert.deepEqual(
+    results.map((item) => item.refreshGeneration).sort(),
+    [1, 2],
+  );
+  assert.equal(
+    new Set(results.map((item) => item.tokenSet.refresh_token)).size,
+    2,
+  );
+
+  const stored = await pool.query(
+    `SELECT "token_envelope", "refresh_generation" FROM ${TABLE} WHERE "id" = $1`,
+    [session.id],
+  );
+  assert.equal(Number(stored.rows[0].refresh_generation), 2);
+
+  const current = await lookupSession(session.rawToken);
+  assert.equal(current?.refreshGeneration, 2);
+  assert.equal(current?.tokenSet.refresh_token, "refresh-2");
+  assert.equal(current?.tokenSet.access_token, "access-2");
+  await assert.rejects(() =>
+    oidc.refreshTokenGrant(oidcConfiguration, "refresh-initial"),
+  );
+});
+
+test("revokes all sessions for a principal and prevents cookie reuse", async () => {
+  const principalKey = `${issuer}|subject-revoke-all`;
+  const first = await createSession({
+    principalKey,
+    issuerUrl: issuer,
+    subject: "subject-revoke-all",
+    tokenSet: { access_token: "access-one", refresh_token: "refresh-one" },
+  });
+  const second = await createSession({
+    principalKey,
+    issuerUrl: issuer,
+    subject: "subject-revoke-all",
+    tokenSet: { access_token: "access-two", refresh_token: "refresh-two" },
+  });
+
+  assert.equal(await revokePrincipalSessions(principalKey), 2);
+  assert.equal(await lookupSession(first.rawToken), null);
+  assert.equal(await lookupSession(second.rawToken), null);
+  assert.equal(await revokeSession(first.rawToken), 0);
+});
