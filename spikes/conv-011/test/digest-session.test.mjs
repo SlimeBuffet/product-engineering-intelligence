@@ -635,7 +635,9 @@ test("rotates the session digest when Better Auth rotates the raw session token"
 });
 
 test("allows only one concurrent token rotation from the same session digest", async () => {
-  const cookie = await createSignedInSession("digest-concurrent-rotation@example.test");
+  const cookie = await createSignedInSession(
+    "digest-concurrent-rotation@example.test",
+  );
   const oldToken = rawTokenFromCookie(cookie);
   const firstToken = `conv-011-concurrent-a-${randomUUID()}`;
   const secondToken = `conv-011-concurrent-b-${randomUUID()}`;
