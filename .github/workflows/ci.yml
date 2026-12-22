@@ -72,11 +72,6 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npm run check:doc-impact -- "origin/${{ github.base_ref }}"
 
-      - name: Diagnose Prettier output
-        run: |
-          npm run format
-          git diff -- packages/database/test/conversation.integration.test.mjs packages/domain/test/conversation.test.mjs
-
       - name: Check formatting
         run: npm run format:check
 
