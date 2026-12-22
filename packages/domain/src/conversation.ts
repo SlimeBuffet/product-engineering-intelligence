@@ -204,7 +204,6 @@ function normalizeClientMessageId(value: string | undefined): string | null {
   return value;
 }
 
-
 interface MessageCursorPayload {
   version: 1;
   workspaceId: string;
@@ -280,14 +279,14 @@ function decodeMessageCursor(
       throw invalidMessageCursor();
     }
 
-    return payload.beforeMessageId;
+    return payload["beforeMessageId"];
   } catch (error) {
     if (error instanceof ConversationError) throw error;
     throw invalidMessageCursor();
   }
 }
 
-function isUniqueViolation(error: unknown) {
+function isUniqueViolation(error: unknown): boolean {
   const visited = new Set<object>();
   let current: unknown = error;
 
@@ -553,12 +552,7 @@ export class ConversationService {
       const beforeMessageId =
         before === undefined
           ? null
-          : decodeMessageCursor(
-              before,
-              workspaceId,
-              projectId,
-              conversationId,
-            );
+          : decodeMessageCursor(before, workspaceId, projectId, conversationId);
 
       if (beforeMessageId) {
         const cursorMessage = await transaction.findMessageCursor(
