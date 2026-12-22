@@ -41,7 +41,7 @@ The Playwright suite starts the Next.js development server on port 3200 and veri
 - the access-restricted presentation state; and
 - project navigation on a narrow viewport.
 
-Unknown preview workspace/project slugs are checked in `apps/web/proxy.ts` before App Router streaming starts, then rewritten to the shared not-found presentation with an HTTP `404` status. This is a fast static route-existence check only; it does not make authentication or authorization decisions. Protected operations remain the responsibility of the server API.
+The preview route exports `generateStaticParams()` for the known demo workspace/project combinations and sets `dynamicParams = false`. Next.js therefore returns HTTP `404` for combinations not generated at build time, before rendering the streaming page boundary. This is appropriate for the current static preview data only. It does not make authentication or authorization decisions; protected operations remain the responsibility of the server API.
 
 CI installs Chromium with its operating-system dependencies and runs the same suite after the quality-gate build.
 
