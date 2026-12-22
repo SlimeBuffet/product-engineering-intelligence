@@ -12,6 +12,7 @@ const SESSION_TABLE = "pei_conv011_session_digest";
 
 let pool;
 let auth;
+let digestAdapter;
 
 function digestToken(token) {
   return createHash("sha256").update(token, "utf8").digest("hex");
@@ -437,12 +438,13 @@ function createDigestSessionDatabase(databasePool) {
 
   return (options) => {
     const adapter = memory(options);
-    return wrap(
+    digestAdapter = wrap(
       adapter,
       databasePool,
       options.session?.modelName ?? "session",
       true,
     );
+    return digestAdapter;
   };
 }
 
@@ -646,14 +648,15 @@ test("allows only one concurrent token rotation from the same session digest", a
   const context = await auth.$context;
   const initial = await context.internalAdapter.findSession(oldToken);
   assert.ok(initial?.session?.id);
+  assert.ok(digestAdapter);
 
   const results = await Promise.allSettled([
-    context.adapter.update({
+    digestAdapter.update({
       model: "session",
       where: [{ field: "token", value: oldToken }],
       update: { token: firstToken, updatedAt: new Date() },
     }),
-    context.adapter.update({
+    digestAdapter.update({
       model: "session",
       where: [{ field: "token", value: oldToken }],
       update: { token: secondToken, updatedAt: new Date() },
