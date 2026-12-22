@@ -1,4 +1,3 @@
-
 const IDENTIFIER_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/;
 const CURSOR_PATTERN = /^[A-Za-z0-9_-]{1,2048}$/;
 const ERROR_CODES = new Set([
@@ -27,7 +26,8 @@ function assertExactKeys(value, required, optional = [], name = "Input") {
   assertRecord(value, name);
   const allowed = new Set([...required, ...optional]);
   for (const key of Object.keys(value)) {
-    if (!allowed.has(key)) invalidInput(`${name} contains an unsupported field.`);
+    if (!allowed.has(key))
+      invalidInput(`${name} contains an unsupported field.`);
   }
   for (const key of required) {
     if (!(key in value)) invalidInput(`${name} is missing a required field.`);
@@ -132,7 +132,8 @@ function sanitizeErrorEnvelope(value, status) {
   };
   if (Array.isArray(value.error.issues)) {
     error.issues = value.error.issues.slice(0, 100).flatMap((issue) => {
-      if (!issue || typeof issue !== "object" || Array.isArray(issue)) return [];
+      if (!issue || typeof issue !== "object" || Array.isArray(issue))
+        return [];
       if (typeof issue.path !== "string" || typeof issue.message !== "string") {
         return [];
       }
@@ -395,7 +396,14 @@ export function createConversationApiClient({
         [],
         "Rename conversation input",
       );
-      const scope = assertProjectScope(input, true);
+      const scope = assertProjectScope(
+        {
+          workspaceId: input.workspaceId,
+          projectId: input.projectId,
+          conversationId: input.conversationId,
+        },
+        true,
+      );
       if (
         typeof input.title !== "string" ||
         input.title.trim().length < 1 ||
@@ -429,8 +437,7 @@ export function createConversationApiClient({
       }
       if (
         input.before !== undefined &&
-        (typeof input.before !== "string" ||
-          !CURSOR_PATTERN.test(input.before))
+        (typeof input.before !== "string" || !CURSOR_PATTERN.test(input.before))
       ) {
         invalidInput("before cursor is invalid.");
       }
