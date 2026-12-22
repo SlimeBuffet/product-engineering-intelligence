@@ -72,11 +72,13 @@ function signIdToken(nonce, overrides = {}) {
   const signer = createSign("RSA-SHA256");
   signer.update(input);
   signer.end();
-  const signature = signer.sign(
-    overrides.badSignature
-      ? generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey
-      : privateKey,
-  ).toString("base64url");
+  const signature = signer
+    .sign(
+      overrides.badSignature
+        ? generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey
+        : privateKey,
+    )
+    .toString("base64url");
   return `${input}.${signature}`;
 }
 
@@ -89,7 +91,10 @@ async function readForm(request) {
 const issuerServer = createServer(async (request, response) => {
   const url = new URL(request.url ?? "/", issuer);
 
-  if (request.method === "GET" && url.pathname === "/.well-known/openid-configuration") {
+  if (
+    request.method === "GET" &&
+    url.pathname === "/.well-known/openid-configuration"
+  ) {
     json(response, 200, {
       authorization_endpoint: `${issuer}/authorize`,
       code_challenge_methods_supported: ["S256"],
@@ -241,11 +246,6 @@ const issuerServer = createServer(async (request, response) => {
       picture: "https://example.test/avatar.png",
       sub: "pei-mock-subject-001",
     });
-    return;
-  }
-
-  if (request.method === "POST" && url.pathname === "/token" && (await readForm(request)).get("grant_type") === "refresh_token") {
-    json(response, 400, { error: "unsupported_grant_type" });
     return;
   }
 
