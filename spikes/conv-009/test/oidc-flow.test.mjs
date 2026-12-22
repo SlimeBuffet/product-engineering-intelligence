@@ -33,7 +33,6 @@ let issuer;
 let redirectUri;
 let configuration;
 let refreshSequence = 0;
-let nextIdTokenOverrides = {};
 
 function sendJson(response, statusCode, payload) {
   response.writeHead(statusCode, {
@@ -141,9 +140,11 @@ const mockServer = createServer(async (request, response) => {
     }
 
     const code = randomBytes(24).toString("base64url");
+    const transaction = transactions.get(state);
     authorizationCodes.set(code, {
       challenge,
       clientId: parameters.get("client_id"),
+      idTokenOverrides: transaction?.idTokenOverrides ?? {},
       nonce,
       redirectUri: callback,
     });
@@ -192,12 +193,13 @@ const mockServer = createServer(async (request, response) => {
         return;
       }
 
-      const idTokenOverrides = nextIdTokenOverrides;
-      nextIdTokenOverrides = {};
       sendJson(response, 200, {
         access_token: `mock-access-${randomBytes(12).toString("hex")}`,
         expires_in: 300,
-        id_token: signIdToken(authorization.nonce, idTokenOverrides),
+        id_token: signIdToken(
+          authorization.nonce,
+          authorization.idTokenOverrides,
+        ),
         refresh_token: issueRefreshToken(),
         scope: "openid",
         token_type: "Bearer",
@@ -232,13 +234,18 @@ const mockServer = createServer(async (request, response) => {
   sendJson(response, 404, { error: "not_found" });
 });
 
-async function beginAuthorization() {
+async function beginAuthorization(idTokenOverrides = {}) {
   const codeVerifier = oidc.randomPKCECodeVerifier();
   const codeChallenge = await oidc.calculatePKCECodeChallenge(codeVerifier);
   const state = oidc.randomState();
   const nonce = oidc.randomNonce();
 
-  transactions.set(state, { codeVerifier, nonce, state });
+  transactions.set(state, {
+    codeVerifier,
+    idTokenOverrides,
+    nonce,
+    state,
+  });
 
   return oidc.buildAuthorizationUrl(configuration, {
     code_challenge: codeChallenge,
@@ -270,8 +277,8 @@ async function completeCallback(callbackUrl) {
   });
 }
 
-async function issueAuthorizationCallback() {
-  const authorizationUrl = await beginAuthorization();
+async function issueAuthorizationCallback(idTokenOverrides = {}) {
+  const authorizationUrl = await beginAuthorization(idTokenOverrides);
   const response = await fetch(authorizationUrl, { redirect: "manual" });
   assert.equal(
     response.status,
@@ -329,34 +336,38 @@ test("accepts a valid code flow with PKCE, state, and nonce", async () => {
   assert.equal(claims?.aud, CLIENT_ID);
   assert.equal(claims?.sub, "mock-user-001");
   assert.equal(typeof claims?.nonce, "string");
-  assert.equal(tokens.token_type, "Bearer");
+  assert.equal(tokens.token_type, "bearer");
   assert.ok(tokens.refresh_token);
 });
 
 test("rejects an ID token with a mismatched nonce", async () => {
-  nextIdTokenOverrides = { nonce: "attacker-controlled-nonce" };
-  const callbackUrl = await issueAuthorizationCallback();
+  const callbackUrl = await issueAuthorizationCallback({
+    nonce: "attacker-controlled-nonce",
+  });
 
   await assert.rejects(() => completeCallback(callbackUrl));
 });
 
 test("rejects an ID token with a mismatched issuer", async () => {
-  nextIdTokenOverrides = { issuer: `${issuer}/unexpected` };
-  const callbackUrl = await issueAuthorizationCallback();
+  const callbackUrl = await issueAuthorizationCallback({
+    issuer: `${issuer}/unexpected`,
+  });
 
   await assert.rejects(() => completeCallback(callbackUrl));
 });
 
 test("rejects an ID token for a different audience", async () => {
-  nextIdTokenOverrides = { audience: "another-client" };
-  const callbackUrl = await issueAuthorizationCallback();
+  const callbackUrl = await issueAuthorizationCallback({
+    audience: "another-client",
+  });
 
   await assert.rejects(() => completeCallback(callbackUrl));
 });
 
 test("rejects an ID token with an invalid signature", async () => {
-  nextIdTokenOverrides = { badSignature: true };
-  const callbackUrl = await issueAuthorizationCallback();
+  const callbackUrl = await issueAuthorizationCallback({
+    badSignature: true,
+  });
 
   await assert.rejects(() => completeCallback(callbackUrl));
 });
