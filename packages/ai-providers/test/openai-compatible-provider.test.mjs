@@ -111,7 +111,9 @@ test("filters invalid model IDs and normalizes oversized or empty display names"
         ],
       );
       assert.ok(models.every((model) => model.modelId.length <= 160));
-      assert.ok(models.every((model) => (model.displayName?.length ?? 0) <= 200));
+      assert.ok(
+        models.every((model) => (model.displayName?.length ?? 0) <= 200),
+      );
     },
   );
 });
