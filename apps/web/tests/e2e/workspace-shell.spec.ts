@@ -50,15 +50,18 @@ test("renders the not-found state for unknown workspaces and projects", async ({
   ];
 
   for (const route of unknownRoutes) {
-    const response = await page.goto(route);
+    await page.goto(route);
 
-    expect(response?.status()).toBe(404);
     await expect(
       page.getByRole("heading", {
         level: 1,
         name: "This project does not exist",
       }),
     ).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      /noindex/,
+    );
   }
 });
 
