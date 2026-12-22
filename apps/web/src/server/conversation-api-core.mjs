@@ -245,7 +245,19 @@ export function createConversationApiClient({
   }
 
   const request = async (operation, method, path, { query, body } = {}) => {
-    const token = await getAccessToken();
+    let token;
+    try {
+      token = await getAccessToken();
+    } catch {
+      throw new ConversationApiError(
+        503,
+        safeEnvelope(
+          503,
+          "SERVICE_UNAVAILABLE",
+          "The conversation session is temporarily unavailable.",
+        ),
+      );
+    }
     if (
       typeof token !== "string" ||
       token.length === 0 ||
