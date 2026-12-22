@@ -16,6 +16,7 @@ const { Pool } = pg;
 const COOKIE_NAME = "__Host-pei_session";
 const CLIENT_ID = "pei-conv-011-session-spike";
 const CLIENT_SECRET = "mock-client-secret-never-persist";
+const ROTATED_CLIENT_SECRET = "mock-client-secret-rotated";
 const CLIENT_SECRET_REFERENCE = "vault://pei/dev/mock-oidc-client";
 const PROVIDER_CONFIG_ID = "mock-issuer";
 const SCHEMA = "pei_conv011_openid_session";
@@ -31,14 +32,17 @@ let mockServer;
 let issuer;
 let refreshCounter = 0;
 let secretManagerReadCount = 0;
+let activeClientSecret = CLIENT_SECRET;
+const testSecrets = new Map([[CLIENT_SECRET_REFERENCE, CLIENT_SECRET]]);
 const validRefreshTokens = new Set(["refresh-initial"]);
 const testSecretManager = {
   async getSecret(reference) {
     secretManagerReadCount += 1;
-    if (reference !== CLIENT_SECRET_REFERENCE) {
+    const secret = testSecrets.get(reference);
+    if (!secret) {
       throw new Error("OIDC client secret reference is not configured");
     }
-    return CLIENT_SECRET;
+    return secret;
   },
 };
 
@@ -433,7 +437,7 @@ mockServer = createServer(async (request, response) => {
 
     if (
       presentedClientId !== CLIENT_ID ||
-      presentedClientSecret !== CLIENT_SECRET
+      presentedClientSecret !== activeClientSecret
     ) {
       sendJson(response, 401, { error: "invalid_client" });
       return;
@@ -577,6 +581,36 @@ test("resolves dynamic IdP credentials from a secret reference without persistin
     [PROVIDER_CONFIG_ID],
   );
   assert.equal(JSON.stringify(storedAgain.rows).includes(CLIENT_SECRET), false);
+});
+
+test("re-resolves rotated IdP client secrets from the same provider reference", async () => {
+  validRefreshTokens.clear();
+  validRefreshTokens.add("refresh-secret-rotation");
+  refreshCounter = 0;
+
+  const oldConfiguration = await resolveOidcConfiguration();
+  testSecrets.set(CLIENT_SECRET_REFERENCE, ROTATED_CLIENT_SECRET);
+  activeClientSecret = ROTATED_CLIENT_SECRET;
+
+  await assert.rejects(
+    oidc.refreshTokenGrant(oldConfiguration, "refresh-secret-rotation"),
+    (error) => error.error === "invalid_client",
+  );
+
+  const freshConfiguration = await resolveOidcConfiguration();
+  const rotated = await oidc.refreshTokenGrant(
+    freshConfiguration,
+    "refresh-secret-rotation",
+  );
+  assert.equal(rotated.access_token, "access-1");
+  assert.equal(validRefreshTokens.has("refresh-1"), true);
+
+  const storedProvider = await pool.query(
+    `SELECT "client_secret_ref" FROM "oidc_provider_config" WHERE "id" = $1`,
+    [PROVIDER_CONFIG_ID],
+  );
+  assert.equal(storedProvider.rows[0].client_secret_ref, CLIENT_SECRET_REFERENCE);
+  assert.equal(JSON.stringify(storedProvider.rows).includes(ROTATED_CLIENT_SECRET), false);
 });
 
 test("stores only a session-token digest and encrypted OIDC tokens, then restores by cookie", async () => {
