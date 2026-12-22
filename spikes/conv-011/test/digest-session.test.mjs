@@ -454,7 +454,10 @@ async function createAdditionalSignedInSession(email) {
   const sessionCookieHeader = response.headers
     .getSetCookie()
     .find((header) => header.startsWith("__Host-pei_session="));
-  assert.ok(sessionCookieHeader, "second host-only session cookie should be emitted");
+  assert.ok(
+    sessionCookieHeader,
+    "second host-only session cookie should be emitted",
+  );
   return sessionCookieHeader.split(";", 1)[0];
 }
 
@@ -582,7 +585,6 @@ test("stores only a SHA-256 session digest and restores the raw token for runtim
   assert.equal(revoked, null);
 });
 
-
 test("rotates the session digest when Better Auth rotates the raw session token", async () => {
   const cookie = await createSignedInSession("digest-rotation@example.test");
   const oldToken = rawTokenFromCookie(cookie);
@@ -614,7 +616,9 @@ test("rotates the session digest when Better Auth rotates the raw session token"
 });
 
 test("revokes every PostgreSQL-backed session for a user", async () => {
-  const firstCookie = await createSignedInSession("digest-revoke-all@example.test");
+  const firstCookie = await createSignedInSession(
+    "digest-revoke-all@example.test",
+  );
   const firstSession = await auth.api.getSession({
     headers: new Headers({ cookie: firstCookie }),
   });
@@ -644,11 +648,15 @@ test("revokes every PostgreSQL-backed session for a user", async () => {
   assert.equal(afterRevoke.rows[0].count, 0);
 
   assert.equal(
-    await auth.api.getSession({ headers: new Headers({ cookie: firstCookie }) }),
+    await auth.api.getSession({
+      headers: new Headers({ cookie: firstCookie }),
+    }),
     null,
   );
   assert.equal(
-    await auth.api.getSession({ headers: new Headers({ cookie: secondCookie }) }),
+    await auth.api.getSession({
+      headers: new Headers({ cookie: secondCookie }),
+    }),
     null,
   );
 });
