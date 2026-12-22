@@ -81,7 +81,9 @@ function encryptTokenSet(tokenSet, sessionId, principalKey) {
 function decryptTokenSet(envelope, sessionId, principalKey) {
   const key = KEY_RING.get(envelope.version);
   if (!key) {
-    throw new Error(`unknown session encryption key version: ${envelope.version}`);
+    throw new Error(
+      `unknown session encryption key version: ${envelope.version}`,
+    );
   }
 
   const decipher = createDecipheriv(
@@ -89,9 +91,7 @@ function decryptTokenSet(envelope, sessionId, principalKey) {
     key,
     Buffer.from(envelope.nonce, "base64url"),
   );
-  decipher.setAAD(
-    associatedData(sessionId, principalKey, envelope.version),
-  );
+  decipher.setAAD(associatedData(sessionId, principalKey, envelope.version));
   decipher.setAuthTag(Buffer.from(envelope.tag, "base64url"));
   const plaintext = Buffer.concat([
     decipher.update(Buffer.from(envelope.ciphertext, "base64url")),
@@ -159,11 +159,7 @@ async function lookupSession(rawToken) {
     subject: row.subject,
     expiresAt: new Date(row.expires_at),
     refreshGeneration: Number(row.refresh_generation),
-    tokenSet: decryptTokenSet(
-      row.token_envelope,
-      row.id,
-      row.principal_key,
-    ),
+    tokenSet: decryptTokenSet(row.token_envelope, row.id, row.principal_key),
   };
 }
 
@@ -221,10 +217,10 @@ async function refreshSessionTokens(sessionId, refreshGrant) {
   const client = await pool.connect();
   let lockAcquired = false;
   try {
-    await client.query(
-      "SELECT pg_advisory_lock($1, hashtext($2))",
-      [ADVISORY_LOCK_NAMESPACE, sessionId],
-    );
+    await client.query("SELECT pg_advisory_lock($1, hashtext($2))", [
+      ADVISORY_LOCK_NAMESPACE,
+      sessionId,
+    ]);
     lockAcquired = true;
 
     const selected = await client.query(
@@ -270,6 +266,7 @@ async function refreshSessionTokens(sessionId, refreshGrant) {
         WHERE "id" = $2
           AND "refresh_generation" = $3
           AND "revoked_at" IS NULL
+          AND "expires_at" > now()
       RETURNING "refresh_generation"`,
       [JSON.stringify(envelope), row.id, generation],
     );
@@ -284,10 +281,10 @@ async function refreshSessionTokens(sessionId, refreshGrant) {
   } finally {
     try {
       if (lockAcquired) {
-        await client.query(
-          "SELECT pg_advisory_unlock($1, hashtext($2))",
-          [ADVISORY_LOCK_NAMESPACE, sessionId],
-        );
+        await client.query("SELECT pg_advisory_unlock($1, hashtext($2))", [
+          ADVISORY_LOCK_NAMESPACE,
+          sessionId,
+        ]);
       }
     } finally {
       client.release();
@@ -349,7 +346,10 @@ mockServer = createServer(async (request, response) => {
 
 before(async () => {
   const databaseUrl = process.env.DATABASE_URL;
-  assert.ok(databaseUrl, "DATABASE_URL is required for the OIDC session prototype");
+  assert.ok(
+    databaseUrl,
+    "DATABASE_URL is required for the OIDC session prototype",
+  );
 
   adminPool = new Pool({ connectionString: databaseUrl });
   await adminPool.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
@@ -533,6 +533,55 @@ test("serializes concurrent openid-client refresh grants and persists the newest
   await assert.rejects(() =>
     oidc.refreshTokenGrant(oidcConfiguration, "refresh-initial"),
   );
+});
+
+test("does not persist rotated tokens if the session expires during the remote refresh", async () => {
+  validRefreshTokens.clear();
+  validRefreshTokens.add("refresh-expiring");
+  refreshCounter = 0;
+
+  const session = await createSession({
+    principalKey: `${issuer}|subject-refresh-expiry`,
+    issuerUrl: issuer,
+    subject: "subject-refresh-expiry",
+    tokenSet: {
+      access_token: "access-expiring",
+      refresh_token: "refresh-expiring",
+      token_type: "Bearer",
+    },
+  });
+
+  await assert.rejects(
+    () =>
+      refreshSessionTokens(session.id, async (refreshToken) => {
+        assert.equal(refreshToken, "refresh-expiring");
+        await pool.query(
+          `UPDATE ${TABLE}
+              SET "expires_at" = now() - interval '1 second'
+            WHERE "id" = $1`,
+          [session.id],
+        );
+        return oidc.refreshTokenGrant(oidcConfiguration, refreshToken);
+      }),
+    /session refresh compare-and-swap failed/,
+  );
+
+  const stored = await pool.query(
+    `SELECT "token_envelope", "refresh_generation"
+       FROM ${TABLE}
+      WHERE "id" = $1`,
+    [session.id],
+  );
+  assert.equal(Number(stored.rows[0].refresh_generation), 0);
+  const persistedTokens = decryptTokenSet(
+    stored.rows[0].token_envelope,
+    session.id,
+    session.principalKey,
+  );
+  assert.equal(persistedTokens.refresh_token, "refresh-expiring");
+  assert.equal(await lookupSession(session.rawToken), null);
+  assert.equal(validRefreshTokens.has("refresh-expiring"), false);
+  assert.equal(validRefreshTokens.has("refresh-1"), true);
 });
 
 test("revokes all sessions for a principal and prevents cookie reuse", async () => {
