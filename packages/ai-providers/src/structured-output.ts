@@ -170,16 +170,28 @@ function toValidationIssues(
       continue;
     }
 
-    if (
-      keyword === "additionalProperties" &&
-      typeof params["additionalProperty"] === "string"
-    ) {
-      issues.push({
-        path: appendPath(instancePath, params["additionalProperty"] as string),
-        code: keyword,
-        message,
-      });
-      continue;
+    if (keyword === "additionalProperties") {
+      // TypeBox 1.x reports all unexpected keys as params.additionalProperties;
+      // Ajv-compatible producers may report one key as params.additionalProperty.
+      const unexpectedProperties = Array.isArray(params["additionalProperties"])
+        ? params["additionalProperties"].filter(
+            (property): property is string => typeof property === "string",
+          )
+        : typeof params["additionalProperty"] === "string"
+          ? [params["additionalProperty"]]
+          : [];
+
+      if (unexpectedProperties.length > 0) {
+        for (const property of unexpectedProperties) {
+          if (issues.length >= MAX_VALIDATION_ISSUES) break;
+          issues.push({
+            path: appendPath(instancePath, property),
+            code: keyword,
+            message,
+          });
+        }
+        continue;
+      }
     }
 
     issues.push({ path: instancePath, code: keyword, message });
@@ -216,13 +228,27 @@ export async function generateStructuredOutput<TSchemaType extends TSchema>(
       });
     }
 
-    const generated = await options.generate({
-      attempt,
-      maxAttempts,
-      ...(previousOutput !== undefined ? { previousOutput } : {}),
-      ...(previousIssues.length > 0 ? { previousIssues } : {}),
-      ...(options.signal ? { signal: options.signal } : {}),
-    });
+    let generated: GenerationResult;
+    try {
+      generated = await options.generate({
+        attempt,
+        maxAttempts,
+        ...(previousOutput !== undefined ? { previousOutput } : {}),
+        ...(previousIssues.length > 0 ? { previousIssues } : {}),
+        ...(options.signal ? { signal: options.signal } : {}),
+      });
+    } catch (error) {
+      // Providers normally reject an in-flight request when its AbortSignal fires.
+      // Normalize that path too, while preserving genuine provider failures.
+      if (options.signal?.aborted) {
+        throw new StructuredOutputError({
+          code: "CANCELLED",
+          schemaVersion: options.schemaVersion,
+          attempts: attempt,
+        });
+      }
+      throw error;
+    }
 
     if (options.signal?.aborted) {
       throw new StructuredOutputError({
