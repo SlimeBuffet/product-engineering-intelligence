@@ -548,7 +548,8 @@ test("completes OIDC callback, creates a database session and emits the configur
   const unsignedSessionToken = signedCookieValue.split(".", 1)[0];
   const databaseToken = stored.rows[0].token;
   const databaseStoresRawToken = databaseToken === unsignedSessionToken;
-  const databaseStoresSha256 = databaseToken ===
+  const databaseStoresSha256 =
+    databaseToken ===
     createHash("sha256").update(unsignedSessionToken).digest("hex");
 
   assert.equal(
