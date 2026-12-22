@@ -1,0 +1,13 @@
+{
+  "name": "@pei/conv-011-digest-session-prototype",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.15.1 <27"
+  },
+  "dependencies": {
+    "better-auth": "1.7.31",
+    "pg": "8.23.1"
+  }
+}
