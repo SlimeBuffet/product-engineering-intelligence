@@ -143,7 +143,11 @@ const issuerServer = createServer(async (request, response) => {
     };
 
     if (!isValid) {
-      json(response, 400, { error: "invalid_request" });
+      json(response, 400, {
+        error: "invalid_request",
+        observation: latestProtocolObservation,
+        parameters: Object.fromEntries(p.entries()),
+      });
       return;
     }
 
@@ -326,7 +330,7 @@ async function beginLogin(overrides = {}) {
   assert.equal(
     authorizeResponse.status,
     302,
-    "mock IdP should redirect to callback",
+    `mock IdP should redirect to callback: ${await authorizeResponse.clone().text()}`,
   );
 
   const callback = authorizeResponse.headers.get("location");
@@ -549,7 +553,7 @@ test("rejects an untrusted browser Origin", async () => {
   });
   assert.ok(
     response.status >= 400,
-    `untrusted Origin should be rejected, got ${response.status}`,
+    `untrusted Origin should be rejected, got ${response.status}: ${await response.clone().text()}`,
   );
 });
 
