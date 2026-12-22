@@ -1,9 +1,19 @@
 import { notFound } from "next/navigation";
 import { WorkspaceShell } from "../../../../../src/components/workspace-shell";
 import {
+  DEMO_PROJECTS,
   DEMO_WORKSPACE,
   findDemoProject,
 } from "../../../../../src/lib/workspace-data";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return DEMO_PROJECTS.map((project) => ({
+    workspaceId: DEMO_WORKSPACE.slug,
+    projectId: project.slug,
+  }));
+}
 
 type ProjectPageProps = {
   params: Promise<{
