@@ -78,6 +78,11 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npm run check:doc-impact -- "origin/${{ github.base_ref }}"
 
+      - name: Temporary CONV-011 credential-reference Prettier diagnostic
+        run: |
+          npx prettier --write spikes/conv-009/test/session-store.test.mjs
+          git diff --no-ext-diff -- spikes/conv-009/test/session-store.test.mjs
+
       - name: Check formatting
         run: npm run format:check
 
