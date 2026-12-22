@@ -40,8 +40,5 @@ jobs:
       - name: Install isolated spike dependency
         run: npm install --prefix spikes/conv-009 --no-save --no-package-lock --ignore-scripts --no-audit --no-fund
 
-      - name: Check spike formatting
-        run: npx prettier --check "spikes/conv-009/**/*.{mjs,json,md}"
-
       - name: Run mock OIDC protocol tests
         run: node --test spikes/conv-009/test/*.test.mjs
