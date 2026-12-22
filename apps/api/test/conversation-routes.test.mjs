@@ -61,7 +61,11 @@ function createStubService(overrides = {}) {
     },
     listMessages: async (...args) => {
       calls.push({ method: "listMessages", args });
-      return [messageRecord()];
+      return {
+        messages: [messageRecord()],
+        hasMore: true,
+        nextCursor: "next_page_cursor",
+      };
     },
     createUserMessage: async (...args) => {
       calls.push({ method: "createUserMessage", args });
@@ -326,6 +330,58 @@ test("message listing enforces the bounded limit", async (t) => {
   const response = await app.inject({
     method: "GET",
     url: `${messageUrl}?limit=101`,
+  });
+
+  assert.equal(response.statusCode, 400);
+  assert.equal(response.json().error.code, "VALIDATION_ERROR");
+  assert.equal(calls.length, 0);
+});
+
+test("message listing forwards the cursor and returns pagination metadata", async (t) => {
+  const { service, calls } = createStubService();
+  const app = createApp(t, service, async () => ({
+    actorId: "trusted_actor",
+  }));
+  const before = Buffer.from(
+    JSON.stringify({
+      version: 1,
+      workspaceId,
+      projectId,
+      conversationId,
+      beforeMessageId: "msg_anchor",
+    }),
+  ).toString("base64url");
+
+  const response = await app.inject({
+    method: "GET",
+    url: `${messageUrl}?limit=20&before=${before}`,
+  });
+
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.json().messages.length, 1);
+  assert.deepEqual(response.json().pagination, {
+    hasMore: true,
+    nextCursor: "next_page_cursor",
+  });
+  assert.deepEqual(calls[0].args, [
+    "trusted_actor",
+    workspaceId,
+    projectId,
+    conversationId,
+    20,
+    before,
+  ]);
+});
+
+test("message listing rejects malformed cursor query values", async (t) => {
+  const { service, calls } = createStubService();
+  const app = createApp(t, service, async () => ({
+    actorId: "trusted_actor",
+  }));
+
+  const response = await app.inject({
+    method: "GET",
+    url: `${messageUrl}?before=invalid.cursor`,
   });
 
   assert.equal(response.statusCode, 400);
