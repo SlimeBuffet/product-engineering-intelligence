@@ -265,6 +265,33 @@ test("counts an in-flight generation when cancellation arrives before it resolve
   assert.equal(calls, 1);
 });
 
+test("normalizes provider rejection caused by an in-flight abort", async () => {
+  const controller = new AbortController();
+  let calls = 0;
+
+  await assert.rejects(
+    generateStructuredOutput({
+      schema: OutputSchema,
+      schemaVersion: "prd.v1",
+      signal: controller.signal,
+      generate: async () => {
+        calls += 1;
+        controller.abort();
+        throw new Error("provider request aborted");
+      },
+    }),
+    (error) => {
+      assert.ok(error instanceof StructuredOutputError);
+      assert.equal(error.code, "CANCELLED");
+      assert.equal(error.attempts, 1);
+      assert.equal(error.message.includes("provider request aborted"), false);
+      return true;
+    },
+  );
+
+  assert.equal(calls, 1);
+});
+
 test("propagates provider errors instead of silently retrying transport failures", async () => {
   let calls = 0;
   const providerFailure = new Error("provider unavailable");
@@ -296,6 +323,7 @@ test("reports missing required and unexpected properties with precise paths", as
             title: "Incomplete",
             status: "draft",
             unexpected: true,
+            anotherUnexpected: true,
           }),
         ),
     }),
@@ -303,6 +331,7 @@ test("reports missing required and unexpected properties with precise paths", as
       assert.ok(error instanceof StructuredOutputError);
       assert.ok(error.issues.some((issue) => issue.path === "/priority"));
       assert.ok(error.issues.some((issue) => issue.path === "/unexpected"));
+      assert.ok(error.issues.some((issue) => issue.path === "/anotherUnexpected"));
       assert.ok(error.issues.every((issue) => issue.code.length > 0));
       return true;
     },
