@@ -489,7 +489,8 @@ test("message history starts with the latest page and traverses older pages with
   await assert.rejects(
     service.listMessages("actor_1", "ws_1", "prj_1", conversation.id, 101),
     (error) => error instanceof ConversationError && error.statusCode === 400,
-  );});
+  );
+});
 test("cursor tie-breaking is deterministic for messages with identical timestamps", async () => {
   const { service, memory } = createService();
   const conversation = await service.createConversation(
@@ -606,4 +607,5 @@ test("message cursors are rejected when malformed or replayed in another scope",
       page.nextCursor,
     ),
     (error) => error instanceof ConversationError && error.statusCode === 400,
-  );});
+  );
+});
