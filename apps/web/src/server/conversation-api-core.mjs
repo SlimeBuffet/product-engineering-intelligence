@@ -281,6 +281,7 @@ export function createConversationApiClient({
         },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
         redirect: "manual",
+        credentials: "omit",
         cache: "no-store",
         signal: AbortSignal.timeout(timeoutMs),
       });
