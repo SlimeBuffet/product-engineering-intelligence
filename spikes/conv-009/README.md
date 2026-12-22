@@ -73,7 +73,6 @@ It currently exercises:
 - Compare-and-swap session-token rotation, with only one winner when two callers try to rotate the same old cookie concurrently.
 - PostgreSQL advisory-lock serialization around real `openid-client.refreshTokenGrant` calls to a loopback mock issuer. Two concurrent calls consume successive refresh-token generations and persist the newest generation.
 - A refresh compare-and-swap that refuses to persist a rotated token pair if the session expires or is revoked while the remote grant is in flight.
-- A refresh compare-and-swap that refuses to persist a rotated token pair if the session expires or is revoked while the remote grant is in flight.
 - User-wide revocation of all active sessions for a principal.
 
 The encryption key ring is generated inside the test process. That proves the storage envelope and tamper-bound context, not production key management. Production must load versioned keys from KMS/Vault and test rotation/recovery. The refresh test proves concurrent callers serialize while the process and database are healthy; it does not eliminate the failure window where an IdP rotates a token but the process fails before the new token is durably committed. Provider-specific recovery semantics and real IdP behavior remain open.
