@@ -704,16 +704,22 @@ test("does not persist rotated tokens if the session expires during the remote r
     () =>
       refreshSessionTokens(session.id, async (refreshToken) => {
         assert.equal(refreshToken, "refresh-expiring");
+
+        // Model a successful issuer-side rotation followed by the session
+        // expiring before PEI can persist the returned token pair.
         await pool.query(
           `UPDATE ${TABLE}
               SET "expires_at" = now() - interval '1 second'
             WHERE "id" = $1`,
           [session.id],
         );
-        return oidc.refreshTokenGrant(
-          await resolveOidcConfiguration(),
-          refreshToken,
-        );
+        validRefreshTokens.delete(refreshToken);
+        validRefreshTokens.add("refresh-expired-rotated");
+        return {
+          access_token: "access-expired-rotated",
+          refresh_token: "refresh-expired-rotated",
+          token_type: "Bearer",
+        };
       }),
     /session refresh compare-and-swap failed/,
   );
@@ -735,7 +741,7 @@ test("does not persist rotated tokens if the session expires during the remote r
   assert.equal(persistedTokens.refresh_token, "refresh-expiring");
   assert.equal(await lookupSession(session.rawToken), null);
   assert.equal(validRefreshTokens.has("refresh-expiring"), false);
-  assert.equal(validRefreshTokens.has("refresh-1"), true);
+  assert.equal(validRefreshTokens.has("refresh-expired-rotated"), true);
 });
 
 test("revokes all sessions for a principal and prevents cookie reuse", async () => {
