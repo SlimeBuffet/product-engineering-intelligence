@@ -542,8 +542,7 @@ test("cursor pagination traverses identical-timestamp messages without gaps, dup
     createConversationStore(connection.db),
     {
       now: () => fixedTime,
-      createId: (prefix) =>
-        `${prefix}_${String(++sequence).padStart(4, "0")}`,
+      createId: (prefix) => `${prefix}_${String(++sequence).padStart(4, "0")}`,
     },
   );
   const conversation = await service.createConversation(
