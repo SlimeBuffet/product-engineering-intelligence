@@ -321,20 +321,17 @@ after(async () => {
   });
 });
 
-test(
-  "accepts a valid code flow with PKCE, state, and nonce",
-  async () => {
-    const { tokens } = await performAuthorizationCodeFlow();
-    const claims = tokens.claims();
+test("accepts a valid code flow with PKCE, state, and nonce", async () => {
+  const { tokens } = await performAuthorizationCodeFlow();
+  const claims = tokens.claims();
 
-    assert.equal(claims?.iss, issuer);
-    assert.equal(claims?.aud, CLIENT_ID);
-    assert.equal(claims?.sub, "mock-user-001");
-    assert.equal(typeof claims?.nonce, "string");
-    assert.equal(tokens.token_type, "Bearer");
-    assert.ok(tokens.refresh_token);
-  },
-);
+  assert.equal(claims?.iss, issuer);
+  assert.equal(claims?.aud, CLIENT_ID);
+  assert.equal(claims?.sub, "mock-user-001");
+  assert.equal(typeof claims?.nonce, "string");
+  assert.equal(tokens.token_type, "Bearer");
+  assert.ok(tokens.refresh_token);
+});
 
 test("rejects an ID token with a mismatched nonce", async () => {
   nextIdTokenOverrides = { nonce: "attacker-controlled-nonce" };
@@ -373,24 +370,21 @@ test("consumes callback transaction state exactly once", async () => {
   );
 });
 
-test(
-  "rotates refresh tokens and rejects reuse of the old token",
-  async () => {
-    const { tokens } = await performAuthorizationCodeFlow();
-    const originalRefreshToken = tokens.refresh_token;
-    assert.ok(originalRefreshToken);
+test("rotates refresh tokens and rejects reuse of the old token", async () => {
+  const { tokens } = await performAuthorizationCodeFlow();
+  const originalRefreshToken = tokens.refresh_token;
+  assert.ok(originalRefreshToken);
 
-    const refreshed = await oidc.refreshTokenGrant(
-      configuration,
-      originalRefreshToken,
-    );
+  const refreshed = await oidc.refreshTokenGrant(
+    configuration,
+    originalRefreshToken,
+  );
 
-    assert.ok(refreshed.access_token);
-    assert.ok(refreshed.refresh_token);
-    assert.notEqual(refreshed.refresh_token, originalRefreshToken);
+  assert.ok(refreshed.access_token);
+  assert.ok(refreshed.refresh_token);
+  assert.notEqual(refreshed.refresh_token, originalRefreshToken);
 
-    await assert.rejects(() =>
-      oidc.refreshTokenGrant(configuration, originalRefreshToken),
-    );
-  },
-);
+  await assert.rejects(() =>
+    oidc.refreshTokenGrant(configuration, originalRefreshToken),
+  );
+});
