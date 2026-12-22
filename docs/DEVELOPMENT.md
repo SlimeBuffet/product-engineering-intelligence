@@ -93,7 +93,7 @@ The local Compose service uses the PostgreSQL 18.7 official image. The package p
 - Integration tests create uniquely named pei_test_* databases using TEST_DATABASE_ADMIN_URL, then terminate and drop only those generated databases.
 - The test harness never drops DATABASE_URL's database.
 
-The first migration creates only the pei schema and platform_metadata table. Workspace, project, conversation, requirement and task tables will be introduced with their owning domain tasks.
+The migration chain creates the pei schema and platform metadata, then the workspace/project identity and event/outbox foundation. CONV-002 adds workspace/project-scoped conversation and message persistence with database-enforced foreign keys and checks. Requirement and task tables will be introduced with their owning domain tasks.
 
  
 ## Workspace and project identity
