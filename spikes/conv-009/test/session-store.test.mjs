@@ -238,6 +238,7 @@ async function lookupSession(rawToken) {
       WHERE "token_digest" = $1
         AND "revoked_at" IS NULL
         AND "reauth_required_at" IS NULL
+        AND "refresh_pending_at" IS NULL
         AND "expires_at" > now()
       LIMIT 1`,
     [digestSessionToken(rawToken)],
@@ -270,6 +271,8 @@ async function rotateSessionToken(oldRawToken) {
             "updated_at" = now()
       WHERE "token_digest" = $2
         AND "revoked_at" IS NULL
+        AND "reauth_required_at" IS NULL
+        AND "refresh_pending_at" IS NULL
         AND "expires_at" > now()
       RETURNING "id"`,
     [digestSessionToken(newRawToken), digestSessionToken(oldRawToken)],
@@ -830,6 +833,42 @@ test("serializes concurrent openid-client refresh grants and persists the newest
   await assert.rejects(async () =>
     oidc.refreshTokenGrant(await resolveOidcConfiguration(), "refresh-initial"),
   );
+});
+
+test("does not expose or rotate a session while refresh outcome is unresolved", async () => {
+  const session = await createSession({
+    principalKey: `${issuer}|subject-refresh-pending`,
+    issuerUrl: issuer,
+    subject: "subject-refresh-pending",
+    tokenSet: {
+      access_token: "access-pending",
+      refresh_token: "refresh-pending",
+      token_type: "Bearer",
+    },
+  });
+
+  await pool.query(
+    `UPDATE ${TABLE}
+        SET "refresh_pending_at" = now()
+      WHERE "id" = $1`,
+    [session.id],
+  );
+
+  assert.equal(await lookupSession(session.rawToken), null);
+  assert.equal(await rotateSessionToken(session.rawToken), null);
+
+  const stored = await pool.query(
+    `SELECT "token_digest", "refresh_pending_at", "reauth_required_at"
+       FROM ${TABLE}
+      WHERE "id" = $1`,
+    [session.id],
+  );
+  assert.equal(
+    stored.rows[0].token_digest,
+    digestSessionToken(session.rawToken),
+  );
+  assert.ok(stored.rows[0].refresh_pending_at);
+  assert.equal(stored.rows[0].reauth_required_at, null);
 });
 
 test("fails closed after a process restart finds an unresolved refresh intent", async () => {
