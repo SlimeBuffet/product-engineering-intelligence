@@ -228,7 +228,7 @@ export async function generateStructuredOutput<TSchemaType extends TSchema>(
       throw new StructuredOutputError({
         code: "CANCELLED",
         schemaVersion: options.schemaVersion,
-        attempts: generations.length,
+        attempts: attempt,
       });
     }
 
