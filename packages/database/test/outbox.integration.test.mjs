@@ -232,6 +232,24 @@ test("project event rows reject update and delete attempts", async (t) => {
   assert.equal(count.rows[0].count, 1);
 });
 
+test("project event rows reject truncate attempts, including cascades", async (t) => {
+  const { connection, service } = await createHarness(t);
+  const { workspace, project } = await createProjectWithEvent(service);
+
+  await assert.rejects(
+    connection.pool.query("truncate table pei.project_events cascade"),
+    (error) => error.code === "55000",
+  );
+
+  const counts = await connection.pool.query(
+    `select
+       (select count(*)::int from pei.project_events where workspace_id = $1 and project_id = $2) as events,
+       (select count(*)::int from pei.outbox_messages where workspace_id = $1) as messages`,
+    [workspace.id, project.id],
+  );
+  assert.deepEqual(counts.rows[0], { events: 1, messages: 1 });
+});
+
 test("outbox claim leases prevent concurrent workers from claiming the same message", async (t) => {
   const { connection, service } = await createHarness(t);
   const { workspace } = await createProjectWithEvent(service);

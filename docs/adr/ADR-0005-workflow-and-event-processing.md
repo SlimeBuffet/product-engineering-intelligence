@@ -48,7 +48,7 @@ For later durable workflows:
 - The event log is workspace-scoped and append-only; database constraints and triggers prevent mutation of committed event history.
 - The relay claims pending or expired-lease messages with `FOR UPDATE SKIP LOCKED`, fences acknowledgement and retry updates with claim tokens, and applies bounded exponential backoff before dead-lettering.
 - Delivery is explicitly at-least-once. Consumers use the stable message ID as an idempotency key; database-only consumer effects and processed-message markers commit atomically.
-- CI run [#332](https://github.com/SlimeBuffet/product-engineering-intelligence/actions/runs/50844751768) passed on exact head `ffca0f15d2234fb6d2ad9a5046b78a30e33d82e3`: 58/58 unit tests and 15/15 PostgreSQL integration tests. Coverage includes database rejection of inconsistent outbox lease/publication state metadata.
+- CI run [#333](https://github.com/SlimeBuffet/product-engineering-intelligence/actions/runs/50845055135) passed on exact implementation head `b034c4a60c27a6eba5c0cb2e9671383eef2ce2c4`: 58/58 unit tests and 15/15 PostgreSQL integration tests. Formatting, documentation/link checks, package ownership, API/contract documentation impact, architecture, TypeScript, migration journal/application/status, and package build also passed. Coverage includes database rejection of inconsistent outbox lease/publication state metadata.
 
 ## Consequences
 
