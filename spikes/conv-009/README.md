@@ -54,3 +54,20 @@ does not prove a provider's real rotation/reuse behavior.
 A passing harness therefore supports only the library's protocol-level fit.
 It cannot satisfy the independent BASE-009 security review or the live IdP
 deployment gate.
+
+## PostgreSQL session-store prototype (CONV-011)
+
+The additional `session-store.test.mjs` file evaluates an application-owned PostgreSQL session/token store alongside the OIDC client. It is a disposable feasibility harness, not a production BFF.
+
+It currently exercises:
+
+- An opaque `__Host-pei_session` cookie with Secure, HttpOnly, SameSite=Lax, Path=/ and no Domain.
+- SHA-256 digest-only session lookup; the raw session token is not stored in PostgreSQL.
+- AES-256-GCM encryption of the access/refresh/ID token set at rest, using a versioned test envelope and authenticated associated data.
+- Compare-and-swap session-token rotation, with only one winner when two callers try to rotate the same old cookie concurrently.
+- PostgreSQL advisory-lock serialization around real `openid-client.refreshTokenGrant` calls to a loopback mock issuer. Two concurrent calls consume successive refresh-token generations and persist the newest generation.
+- User-wide revocation of all active sessions for a principal.
+
+The encryption key ring is generated inside the test process. That proves the storage envelope and tamper-bound context, not production key management. Production must load versioned keys from KMS/Vault and test rotation/recovery. The refresh test proves concurrent callers serialize while the process and database are healthy; it does not eliminate the failure window where an IdP rotates a token but the process fails before the new token is durably committed. Provider-specific recovery semantics and real IdP behavior remain open.
+
+This harness still does not implement a browser BFF, CSRF/Origin middleware, trusted proxy handling, API authorization, production cookie integration, logout at the IdP, multi-instance deployment tests, audit logging or live IdP smoke. Its loopback HTTP mock and `allowInsecureRequests` remain test-only.
