@@ -81,6 +81,12 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npm run check:doc-impact -- "origin/${{ github.base_ref }}"
 
+      - name: Diagnose CONV-010 README formatting
+        if: github.head_ref == 'work/conv-010-better-auth-spike'
+        run: |
+          ./node_modules/.bin/prettier spikes/conv-010/README.md > /tmp/conv010.readme.formatted.md
+          diff -u spikes/conv-010/README.md /tmp/conv010.readme.formatted.md || true
+
       - name: Check formatting
         run: npm run format:check
 
