@@ -1,0 +1,47 @@
+name: CONV-009 OIDC spike
+
+on:
+  pull_request:
+    paths:
+      - "spikes/conv-009/**"
+      - ".github/workflows/conv-009-oidc-spike.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conv-009-oidc-spike-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  protocol-spike:
+    name: Mock OIDC protocol tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Pin npm
+        run: npm install --global npm@11.21.3
+
+      - name: Verify toolchain
+        run: |
+          test "$(node --version)" = "v26.15.1"
+          test "$(npm --version)" = "11.21.3"
+
+      - name: Install isolated spike dependency
+        run: npm install --prefix spikes/conv-009 --no-save --no-package-lock --ignore-scripts --no-audit --no-fund
+
+      - name: Check spike formatting
+        run: npx prettier --check "spikes/conv-009/**/*.{mjs,json,md}"
+
+      - name: Run mock OIDC protocol tests
+        run: node --test spikes/conv-009/test/*.test.mjs
