@@ -50,21 +50,30 @@ function digestSessionToken(token) {
   return createHash("sha256").update(token, "utf8").digest("hex");
 }
 
-function associatedData(sessionId, principalKey, keyVersion) {
+function associatedData(sessionId, principalKey, issuerUrl, subject, keyVersion) {
   return Buffer.from(
-    `pei-session:v${keyVersion}:${sessionId}:${principalKey}`,
+    JSON.stringify([
+      "pei-session",
+      keyVersion,
+      sessionId,
+      principalKey,
+      issuerUrl,
+      subject,
+    ]),
     "utf8",
   );
 }
 
-function encryptTokenSet(tokenSet, sessionId, principalKey) {
+function encryptTokenSet(tokenSet, sessionId, principalKey, issuerUrl, subject) {
   const keyVersion = ACTIVE_KEY_VERSION;
   const key = KEY_RING.get(keyVersion);
   assert.ok(key, `missing test encryption key version ${keyVersion}`);
 
   const nonce = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, nonce);
-  cipher.setAAD(associatedData(sessionId, principalKey, keyVersion));
+  cipher.setAAD(
+    associatedData(sessionId, principalKey, issuerUrl, subject, keyVersion),
+  );
   const ciphertext = Buffer.concat([
     cipher.update(JSON.stringify(tokenSet), "utf8"),
     cipher.final(),
@@ -78,7 +87,7 @@ function encryptTokenSet(tokenSet, sessionId, principalKey) {
   };
 }
 
-function decryptTokenSet(envelope, sessionId, principalKey) {
+function decryptTokenSet(envelope, sessionId, principalKey, issuerUrl, subject) {
   const key = KEY_RING.get(envelope.version);
   if (!key) {
     throw new Error(
@@ -91,7 +100,15 @@ function decryptTokenSet(envelope, sessionId, principalKey) {
     key,
     Buffer.from(envelope.nonce, "base64url"),
   );
-  decipher.setAAD(associatedData(sessionId, principalKey, envelope.version));
+  decipher.setAAD(
+    associatedData(
+      sessionId,
+      principalKey,
+      issuerUrl,
+      subject,
+      envelope.version,
+    ),
+  );
   decipher.setAuthTag(Buffer.from(envelope.tag, "base64url"));
   const plaintext = Buffer.concat([
     decipher.update(Buffer.from(envelope.ciphertext, "base64url")),
@@ -114,7 +131,13 @@ async function createSession({
   const sessionId = randomUUID();
   const rawToken = randomBytes(32).toString("base64url");
   const tokenDigest = digestSessionToken(rawToken);
-  const tokenEnvelope = encryptTokenSet(tokenSet, sessionId, principalKey);
+  const tokenEnvelope = encryptTokenSet(
+    tokenSet,
+    sessionId,
+    principalKey,
+    issuerUrl,
+    subject,
+  );
   await pool.query(
     `INSERT INTO ${TABLE}
       ("id", "token_digest", "principal_key", "issuer", "subject",
@@ -159,7 +182,13 @@ async function lookupSession(rawToken) {
     subject: row.subject,
     expiresAt: new Date(row.expires_at),
     refreshGeneration: Number(row.refresh_generation),
-    tokenSet: decryptTokenSet(row.token_envelope, row.id, row.principal_key),
+    tokenSet: decryptTokenSet(
+      row.token_envelope,
+      row.id,
+      row.principal_key,
+      row.issuer,
+      row.subject,
+    ),
   };
 }
 
@@ -224,7 +253,7 @@ async function refreshSessionTokens(sessionId, refreshGrant) {
     lockAcquired = true;
 
     const selected = await client.query(
-      `SELECT "id", "principal_key", "token_envelope", "refresh_generation"
+      `SELECT "id", "principal_key", "issuer", "subject", "token_envelope", "refresh_generation"
          FROM ${TABLE}
         WHERE "id" = $1
           AND "revoked_at" IS NULL
@@ -242,6 +271,8 @@ async function refreshSessionTokens(sessionId, refreshGrant) {
       row.token_envelope,
       row.id,
       row.principal_key,
+      row.issuer,
+      row.subject,
     );
     if (!currentTokens.refresh_token) {
       throw new Error("session has no refresh token");
@@ -257,6 +288,8 @@ async function refreshSessionTokens(sessionId, refreshGrant) {
       { ...currentTokens, ...nextTokens },
       row.id,
       row.principal_key,
+      row.issuer,
+      row.subject,
     );
     const updated = await client.query(
       `UPDATE ${TABLE}
@@ -449,6 +482,17 @@ test("stores only a session-token digest and encrypted OIDC tokens, then restore
   assert.equal(storedJson.includes(initialTokens.access_token), false);
   assert.equal(storedJson.includes(initialTokens.refresh_token), false);
   assert.equal(storedJson.includes(initialTokens.id_token), false);
+  assert.throws(
+    () =>
+      decryptTokenSet(
+        stored.rows[0].token_envelope,
+        session.id,
+        session.principalKey,
+        issuer,
+        "different-subject",
+      ),
+    /authenticate data/i,
+  );
 
   const restored = await lookupSession(session.rawToken);
   assert.equal(restored?.id, session.id);
@@ -577,6 +621,8 @@ test("does not persist rotated tokens if the session expires during the remote r
     stored.rows[0].token_envelope,
     session.id,
     session.principalKey,
+    issuer,
+    "subject-refresh-expiry",
   );
   assert.equal(persistedTokens.refresh_token, "refresh-expiring");
   assert.equal(await lookupSession(session.rawToken), null);
