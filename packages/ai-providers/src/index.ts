@@ -11,6 +11,16 @@ export {
 export { ProviderRegistry } from "./registry.js";
 export { validateGenerationRequest } from "./validation.js";
 export {
+  generateStructuredOutput,
+  StructuredOutputError,
+  type StructuredOutputAttemptMetadata,
+  type StructuredOutputErrorCode,
+  type StructuredOutputGenerationContext,
+  type StructuredOutputIssue,
+  type StructuredOutputOptions,
+  type StructuredOutputResult,
+} from "./structured-output.js";
+export {
   AiGenerationRequestSchema,
   AiMessageSchema,
   GenerationEventSchema,

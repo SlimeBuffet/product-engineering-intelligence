@@ -120,3 +120,15 @@ The `@pei/ai-providers` workspace package exposes a provider-neutral interface, 
 - The mock adapter is deterministic and requires no paid API or external network service; it is used by unit/contract tests.
 
 The first adapter intentionally does not claim support for tool calling, image/audio inputs, embeddings, or provider-specific fine-tuning. Add those capabilities through explicit interface changes and adapter contract tests rather than leaking vendor fields into application modules.
+
+## Structured model output
+
+The `@pei/ai-providers` package exposes `generateStructuredOutput` for validating model-generated JSON against a caller-provided TypeBox schema.
+
+- Provide an explicit `schemaVersion`; the validated result records that version with request/provider/model metadata.
+- Responses are size-bounded before JSON parsing. Repair attempts are bounded to one through three generations (two by default).
+- The next generation callback receives the prior raw response and machine-readable validation issues in memory so the caller can construct a repair request. Provider/network errors are propagated and are not retried as schema failures.
+- Invalid JSON, unknown fields, missing required fields, invalid enums and scalar type mismatches are rejected. The helper does not strip Markdown fences, coerce values, or clean data into conformance.
+- Successful results and validation errors do not retain raw model text. Do not log or persist the transient `previousOutput` passed to a repair callback. Any separate retention must be explicit, access-controlled and governed by the project's data-retention policy.
+- This helper validates shape, not business meaning. Only domain services may apply validated data to the canonical product model, after authorization and domain-invariant checks.
+- The deterministic mock provider can be used to test valid, invalid, repair and cancellation paths without a paid provider API.
