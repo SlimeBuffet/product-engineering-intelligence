@@ -298,7 +298,9 @@ function createDigestSessionDatabase(databasePool) {
           ],
         );
 
-        if (!result.rows.length) return null;
+        if (!result.rows.length) {
+          throw new Error("CONV-011 concurrent session update conflict");
+        }
         const output = toSession(result.rows[0], new Map());
         if (nextRawToken) output.token = nextRawToken;
         return output;
@@ -642,8 +644,10 @@ test("allows only one concurrent token rotation from the same session digest", a
   const firstToken = `conv-011-concurrent-a-${randomUUID()}`;
   const secondToken = `conv-011-concurrent-b-${randomUUID()}`;
   const context = await auth.$context;
+  const initial = await context.internalAdapter.findSession(oldToken);
+  assert.ok(initial?.session?.id);
 
-  const results = await Promise.all([
+  const results = await Promise.allSettled([
     context.adapter.update({
       model: "session",
       where: [{ field: "token", value: oldToken }],
@@ -656,24 +660,30 @@ test("allows only one concurrent token rotation from the same session digest", a
     }),
   ]);
 
-  const winners = results.filter(Boolean);
-  const stored = await pool.query(
-    `SELECT "token_digest", "payload" FROM "${SESSION_TABLE}"`,
+  const fulfilled = results.filter((result) => result.status === "fulfilled");
+  const rejected = results.filter((result) => result.status === "rejected");
+  assert.equal(fulfilled.length, 1);
+  assert.equal(rejected.length, 1);
+  assert.match(
+    String(rejected[0].reason),
+    /CONV-011 concurrent session update conflict/,
   );
-  const diagnostics = JSON.stringify({
-    resultTokens: results.map((result) => result?.token ?? null),
-    storedDigest: stored.rows[0]?.token_digest,
-    oldDigest: digestToken(oldToken),
-    firstDigest: digestToken(firstToken),
-    secondDigest: digestToken(secondToken),
-  });
-  assert.equal(winners.length, 1, diagnostics);
-  const winningToken = winners[0].token;
+
+  const winningToken = fulfilled[0].value?.token;
+  const losingToken = winningToken === firstToken ? secondToken : firstToken;
   assert.ok([firstToken, secondToken].includes(winningToken));
+
+  const stored = await pool.query(
+    `SELECT "token_digest", "payload"
+       FROM "${SESSION_TABLE}"
+      WHERE "id" = $1`,
+    [initial.session.id],
+  );
   assert.equal(stored.rowCount, 1);
   assert.equal(stored.rows[0].token_digest, digestToken(winningToken));
   assert.equal(stored.rows[0].payload.token, undefined);
   assert.equal(await context.internalAdapter.findSession(oldToken), null);
+  assert.equal(await context.internalAdapter.findSession(losingToken), null);
 
   const restored = await context.internalAdapter.findSession(winningToken);
   assert.equal(restored?.session.token, winningToken);
