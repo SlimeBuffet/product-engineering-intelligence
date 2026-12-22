@@ -237,6 +237,7 @@ async function lookupSession(rawToken) {
        FROM ${TABLE}
       WHERE "token_digest" = $1
         AND "revoked_at" IS NULL
+        AND "reauth_required_at" IS NULL
         AND "expires_at" > now()
       LIMIT 1`,
     [digestSessionToken(rawToken)],
@@ -322,7 +323,8 @@ async function refreshSessionTokens(sessionId, refreshGrant) {
     lockAcquired = true;
 
     const selected = await client.query(
-      `SELECT "id", "principal_key", "issuer", "subject", "token_envelope", "refresh_generation"
+      `SELECT "id", "principal_key", "issuer", "subject", "token_envelope",
+              "refresh_generation", "refresh_pending_at", "reauth_required_at"
          FROM ${TABLE}
         WHERE "id" = $1
           AND "revoked_at" IS NULL
@@ -333,6 +335,27 @@ async function refreshSessionTokens(sessionId, refreshGrant) {
     const row = selected.rows[0];
     if (!row) {
       throw new Error("session is missing, expired, or revoked");
+    }
+    if (row.reauth_required_at) {
+      throw new Error("session requires reauthentication");
+    }
+    if (row.refresh_pending_at) {
+      // A prior worker persisted its intent but did not commit the rotated
+      // token set. The issuer may already have consumed the old refresh token.
+      // Never replay it; require a fresh authorization grant instead.
+      await client.query(
+        `UPDATE ${TABLE}
+            SET "refresh_pending_at" = NULL,
+                "reauth_required_at" = now(),
+                "updated_at" = now()
+          WHERE "id" = $1
+            AND "refresh_pending_at" IS NOT NULL
+            AND "reauth_required_at" IS NULL`,
+        [sessionId],
+      );
+      throw new Error(
+        "previous refresh outcome is unknown; session requires reauthentication",
+      );
     }
 
     const generation = Number(row.refresh_generation);
@@ -347,10 +370,49 @@ async function refreshSessionTokens(sessionId, refreshGrant) {
       throw new Error("session has no refresh token");
     }
 
-    // This is the only call site that talks to the issuer token endpoint.
-    const nextTokens = await refreshGrant(currentTokens.refresh_token);
-    if (!nextTokens.access_token || !nextTokens.refresh_token) {
-      throw new Error("issuer did not return a complete rotated token pair");
+    // Persist intent before the network call. If this process or its database
+    // connection disappears after the issuer rotates the token, a later worker
+    // can detect the unresolved intent and fail closed rather than replaying
+    // the old refresh token.
+    const intent = await client.query(
+      `UPDATE ${TABLE}
+          SET "refresh_pending_at" = now(),
+              "updated_at" = now()
+        WHERE "id" = $1
+          AND "refresh_generation" = $2
+          AND "refresh_pending_at" IS NULL
+          AND "reauth_required_at" IS NULL
+          AND "revoked_at" IS NULL
+          AND "expires_at" > now()
+      RETURNING "id"`,
+      [row.id, generation],
+    );
+    if (intent.rowCount !== 1) {
+      throw new Error("could not persist refresh intent");
+    }
+
+    let nextTokens;
+    try {
+      // This is the only call site that talks to the issuer token endpoint.
+      nextTokens = await refreshGrant(currentTokens.refresh_token);
+      if (!nextTokens.access_token || !nextTokens.refresh_token) {
+        throw new Error("issuer did not return a complete rotated token pair");
+      }
+    } catch (error) {
+      // The response may have been lost after the issuer consumed the old
+      // one-use refresh token. Do not automatically retry the old token.
+      await client.query(
+        `UPDATE ${TABLE}
+            SET "refresh_pending_at" = NULL,
+                "reauth_required_at" = now(),
+                "updated_at" = now()
+          WHERE "id" = $1
+            AND "refresh_generation" = $2
+            AND "refresh_pending_at" IS NOT NULL
+            AND "reauth_required_at" IS NULL`,
+        [row.id, generation],
+      );
+      throw error;
     }
 
     const envelope = encryptTokenSet(
@@ -364,15 +426,28 @@ async function refreshSessionTokens(sessionId, refreshGrant) {
       `UPDATE ${TABLE}
           SET "token_envelope" = $1::jsonb,
               "refresh_generation" = "refresh_generation" + 1,
+              "refresh_pending_at" = NULL,
               "updated_at" = now()
         WHERE "id" = $2
           AND "refresh_generation" = $3
+          AND "refresh_pending_at" IS NOT NULL
+          AND "reauth_required_at" IS NULL
           AND "revoked_at" IS NULL
           AND "expires_at" > now()
       RETURNING "refresh_generation"`,
       [JSON.stringify(envelope), row.id, generation],
     );
     if (updated.rowCount !== 1) {
+      await client.query(
+        `UPDATE ${TABLE}
+            SET "refresh_pending_at" = NULL,
+                "reauth_required_at" = now(),
+                "updated_at" = now()
+          WHERE "id" = $1
+            AND "refresh_pending_at" IS NOT NULL
+            AND "reauth_required_at" IS NULL`,
+        [row.id],
+      );
       throw new Error("session refresh compare-and-swap failed");
     }
 
@@ -496,6 +571,8 @@ before(async () => {
       "expires_at" timestamptz NOT NULL,
       "token_envelope" jsonb NOT NULL,
       "refresh_generation" bigint NOT NULL DEFAULT 0,
+      "refresh_pending_at" timestamptz,
+      "reauth_required_at" timestamptz,
       "revoked_at" timestamptz,
       "created_at" timestamptz NOT NULL DEFAULT now(),
       "updated_at" timestamptz NOT NULL DEFAULT now()
@@ -753,6 +830,92 @@ test("serializes concurrent openid-client refresh grants and persists the newest
   await assert.rejects(async () =>
     oidc.refreshTokenGrant(await resolveOidcConfiguration(), "refresh-initial"),
   );
+});
+
+test("fails closed after a process restart finds an unresolved refresh intent", async () => {
+  validRefreshTokens.clear();
+  validRefreshTokens.add("refresh-interrupted");
+  refreshCounter = 0;
+
+  const session = await createSession({
+    principalKey: `${issuer}|subject-refresh-interrupted`,
+    issuerUrl: issuer,
+    subject: "subject-refresh-interrupted",
+    tokenSet: {
+      access_token: "access-interrupted",
+      refresh_token: "refresh-interrupted",
+      token_type: "Bearer",
+    },
+  });
+  await pool.query(
+    `UPDATE ${TABLE}
+        SET "refresh_pending_at" = now()
+      WHERE "id" = $1`,
+    [session.id],
+  );
+
+  let grantCalls = 0;
+  await assert.rejects(
+    refreshSessionTokens(session.id, async () => {
+      grantCalls += 1;
+      throw new Error("must not replay a refresh token after restart");
+    }),
+    /previous refresh outcome is unknown; session requires reauthentication/,
+  );
+
+  assert.equal(grantCalls, 0);
+  const stored = await pool.query(
+    `SELECT "refresh_pending_at", "reauth_required_at", "refresh_generation"
+       FROM ${TABLE}
+      WHERE "id" = $1`,
+    [session.id],
+  );
+  assert.equal(stored.rows[0].refresh_pending_at, null);
+  assert.ok(stored.rows[0].reauth_required_at);
+  assert.equal(Number(stored.rows[0].refresh_generation), 0);
+  assert.equal(await lookupSession(session.rawToken), null);
+  assert.equal(validRefreshTokens.has("refresh-interrupted"), true);
+});
+
+test("requires reauthentication when the issuer rotates a token but the response is lost", async () => {
+  validRefreshTokens.clear();
+  validRefreshTokens.add("refresh-response-lost");
+  refreshCounter = 0;
+
+  const session = await createSession({
+    principalKey: `${issuer}|subject-refresh-response-lost`,
+    issuerUrl: issuer,
+    subject: "subject-refresh-response-lost",
+    tokenSet: {
+      access_token: "access-response-lost",
+      refresh_token: "refresh-response-lost",
+      token_type: "Bearer",
+    },
+  });
+
+  await assert.rejects(
+    refreshSessionTokens(session.id, async (refreshToken) => {
+      assert.equal(refreshToken, "refresh-response-lost");
+      validRefreshTokens.delete(refreshToken);
+      refreshCounter += 1;
+      validRefreshTokens.add("refresh-response-lost-rotated");
+      throw new Error("simulated connection reset after issuer-side rotation");
+    }),
+    /simulated connection reset after issuer-side rotation/,
+  );
+
+  const stored = await pool.query(
+    `SELECT "refresh_pending_at", "reauth_required_at", "refresh_generation"
+       FROM ${TABLE}
+      WHERE "id" = $1`,
+    [session.id],
+  );
+  assert.equal(stored.rows[0].refresh_pending_at, null);
+  assert.ok(stored.rows[0].reauth_required_at);
+  assert.equal(Number(stored.rows[0].refresh_generation), 0);
+  assert.equal(await lookupSession(session.rawToken), null);
+  assert.equal(validRefreshTokens.has("refresh-response-lost"), false);
+  assert.equal(validRefreshTokens.has("refresh-response-lost-rotated"), true);
 });
 
 test("does not persist rotated tokens if the session expires during the remote refresh", async () => {
