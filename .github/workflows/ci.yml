@@ -81,12 +81,6 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npm run check:doc-impact -- "origin/${{ github.base_ref }}"
 
-      - name: Diagnose CONV-010 Prettier formatting
-        if: github.head_ref == 'work/conv-010-better-auth-spike'
-        run: |
-          ./node_modules/.bin/prettier spikes/conv-010/test/better-auth-oidc.test.mjs > /tmp/conv010.test.formatted.mjs
-          diff -u spikes/conv-010/test/better-auth-oidc.test.mjs /tmp/conv010.test.formatted.mjs || true
-
       - name: Check formatting
         run: npm run format:check
 
