@@ -78,7 +78,10 @@ test("constructs only the six allowlisted conversation API operations", async ()
   );
   assert.ok(
     calls.every(
-      (call) => call.init.redirect === "manual" && call.init.cache === "no-store",
+      (call) =>
+        call.init.redirect === "manual" &&
+        call.init.credentials === "omit" &&
+        call.init.cache === "no-store",
     ),
   );
   assert.ok(
