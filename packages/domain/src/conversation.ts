@@ -242,10 +242,7 @@ function decodeMessageCursor(
   projectId: string,
   conversationId: string,
 ): string {
-  if (
-    cursor.length > 2048 ||
-    !/^[A-Za-z0-9_-]+$/.test(cursor)
-  ) {
+  if (cursor.length > 2048 || !/^[A-Za-z0-9_-]+$/.test(cursor)) {
     throw invalidMessageCursor();
   }
 
