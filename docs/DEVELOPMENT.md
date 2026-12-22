@@ -158,3 +158,16 @@ Browser smoke tests use Playwright Chromium. Install it locally with `npx playwr
 The preview routes are generated only for known demo workspace/project combinations and return HTTP 404 for unknown combinations. This is static preview behavior, not an authentication or authorization control. Protected API operations must continue to verify the actor and workspace/project membership server-side.
 
 The shell includes loading, error, not-found, empty, and access-restricted presentation states. Extend it with semantic landmarks, visible keyboard focus, reduced-motion support, and responsive navigation; do not import database or domain implementation modules into the browser application.
+
+
+## Server-side conversation API client foundation
+
+The web workspace includes a server-only conversation API client at `apps/web/src/server/conversation-api.server.ts`. It exposes only the six versioned CONV-003 operations: list/create/read/rename conversations and list/append messages. It builds fixed upstream paths and methods; callers cannot provide arbitrary upstream URLs, request methods, or headers.
+
+- Configure `PEI_API_BASE_URL` as an origin only. Production requires HTTPS. HTTP is accepted only for loopback development.
+- The client obtains a Bearer token through an injected server-side `getAccessToken` callback. Do not pass access tokens from browser request bodies, query strings, cookies, or React state.
+- Requests use `cache: no-store`, disable redirect following, and forward no browser Cookie or Authorization header.
+- IDs, titles, message content, pagination cursors, and unknown input properties are validated before an upstream request.
+- Upstream error envelopes are reduced to the safe v1 shape; malformed payloads, redirects, network errors, and oversized responses fail closed.
+
+This is a server-side API client foundation only. It does not create a login flow, session cookie, session store, token encryption, CSRF/Origin middleware, BFF route handlers, or a production access-token resolver. The web shell remains disconnected and its composer stays disabled. Add these controls as explicit CONV-007 slices; do not wire the client to a demo token or a browser-supplied Bearer token.
