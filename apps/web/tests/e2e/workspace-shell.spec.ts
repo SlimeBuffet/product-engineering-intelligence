@@ -22,7 +22,9 @@ test("opens the default project and displays empty conversation and artifact sta
   ).toContainText("No artifact selected");
 });
 
-test("project navigation opens another project", async ({ page }) => {
+test("project navigation opens another project and marks it as current", async ({
+  page,
+}) => {
   await page.goto("/");
 
   await page.getByRole("link", { name: /Design System Lab/ }).click();
@@ -31,6 +33,33 @@ test("project navigation opens another project", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Design System Lab" }),
   ).toBeVisible();
+  await expect(
+    page
+      .getByRole("navigation", { name: "Project navigation" })
+      .getByRole("link", { name: /Design System Lab/ })
+      .first(),
+  ).toHaveAttribute("aria-current", "page");
+});
+
+test("renders the not-found state for unknown workspaces and projects", async ({
+  page,
+}) => {
+  const unknownRoutes = [
+    "/workspaces/unknown/projects/product-engineering",
+    "/workspaces/demo/projects/unknown",
+  ];
+
+  for (const route of unknownRoutes) {
+    const response = await page.goto(route);
+
+    expect(response?.status()).toBe(404);
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "This project does not exist",
+      }),
+    ).toBeVisible();
+  }
 });
 
 test("shows the permission state without implying client-side authorization", async ({
