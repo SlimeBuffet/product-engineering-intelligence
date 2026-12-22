@@ -572,6 +572,21 @@ test("cursor pagination traverses identical-timestamp messages without gaps, dup
   assert.equal(page.hasMore, true);
   assert.ok(page.nextCursor);
 
+  await service.createUserMessage(
+    "owner_one",
+    workspace.id,
+    project.id,
+    conversation.id,
+    { content: "Message 125" },
+  );
+  await service.createUserMessage(
+    "owner_one",
+    workspace.id,
+    project.id,
+    conversation.id,
+    { content: "Message 126" },
+  );
+
   const pages = [page.messages];
   while (page.nextCursor) {
     page = await service.listMessages(
