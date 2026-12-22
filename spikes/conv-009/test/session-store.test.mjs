@@ -49,6 +49,10 @@ function formUrlEncode(value) {
   });
 }
 
+function formUrlDecode(value) {
+  return decodeURIComponent(value.replace(/\\+/g, " "));
+}
+
 function sendJson(response, statusCode, payload) {
   response.writeHead(statusCode, {
     "cache-control": "no-store",
@@ -409,11 +413,28 @@ mockServer = createServer(async (request, response) => {
   }
 
   if (request.method === "POST" && url.pathname === "/token") {
-    // RFC 6749 §2.3.1 form-encodes each credential before Basic encoding.
-    const expectedAuthorization = `Basic ${Buffer.from(
-      `${formUrlEncode(CLIENT_ID)}:${formUrlEncode(CLIENT_SECRET)}`,
-    ).toString("base64")}`;
-    if (request.headers.authorization !== expectedAuthorization) {
+    const basicMatch = request.headers.authorization?.match(/^Basic\\s+(.+)$/i);
+    let presentedClientId = "";
+    let presentedClientSecret = "";
+
+    if (basicMatch) {
+      try {
+        const decoded = Buffer.from(basicMatch[1], "base64").toString("utf8");
+        const separator = decoded.indexOf(":");
+        if (separator >= 0) {
+          presentedClientId = formUrlDecode(decoded.slice(0, separator));
+          presentedClientSecret = formUrlDecode(decoded.slice(separator + 1));
+        }
+      } catch {
+        presentedClientId = "";
+        presentedClientSecret = "";
+      }
+    }
+
+    if (
+      presentedClientId !== CLIENT_ID ||
+      presentedClientSecret !== CLIENT_SECRET
+    ) {
       sendJson(response, 401, { error: "invalid_client" });
       return;
     }
