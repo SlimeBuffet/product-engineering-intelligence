@@ -123,6 +123,11 @@ function toSession(row, tokenMap) {
   else delete session.token;
   session.id = row.id;
   session.userId = row.user_id;
+  for (const field of ["createdAt", "updatedAt", "expiresAt"]) {
+    if (session[field] && !(session[field] instanceof Date)) {
+      session[field] = new Date(session[field]);
+    }
+  }
   session.expiresAt = new Date(row.expires_at);
   return session;
 }
@@ -143,7 +148,7 @@ function createDigestSessionDatabase(databasePool) {
       const values = [...compiled.values];
       const orderColumn = options.sortBy
         ? columnFor(options.sortBy.field)
-        : '"created_at"';
+        : '"id"';
       const direction =
         options.sortBy?.direction === "desc" ? "DESC" : "ASC";
       let sql = `SELECT "id", "token_digest", "user_id", "expires_at", "payload"
@@ -210,6 +215,8 @@ function createDigestSessionDatabase(databasePool) {
         if (!isSession(model)) {
           return adapter.findOne({ model, where, select, join });
         }
+        if (!where?.length) return null;
+        if (!where?.length) return null;
         const rows = await selectSessions(where, { limit: 1 });
         if (!rows.length) return null;
         const tokenMap = tokenValuesFor(where);
@@ -285,6 +292,7 @@ function createDigestSessionDatabase(databasePool) {
 
       updateMany: async ({ model, where, update }) => {
         if (!isSession(model)) return adapter.updateMany({ model, where, update });
+        if (!where?.length) throw new Error("CONV-011 refuses an unscoped session updateMany");
         const rows = await selectSessions(where);
         for (const row of rows) {
           const tokenMap = tokenValuesFor(where);
@@ -314,6 +322,7 @@ function createDigestSessionDatabase(databasePool) {
 
       delete: async ({ model, where }) => {
         if (!isSession(model)) return adapter.delete({ model, where });
+        if (!where?.length) throw new Error("CONV-011 refuses an unscoped session delete");
         const compiled = compileWhere(where);
         await queryable.query(
           `DELETE FROM "${SESSION_TABLE}"
@@ -326,6 +335,7 @@ function createDigestSessionDatabase(databasePool) {
 
       deleteMany: async ({ model, where }) => {
         if (!isSession(model)) return adapter.deleteMany({ model, where });
+        if (!where?.length) throw new Error("CONV-011 refuses an unscoped session deleteMany");
         const compiled = compileWhere(where);
         const result = await queryable.query(
           `DELETE FROM "${SESSION_TABLE}" ${compiled.sql}`,
@@ -346,6 +356,7 @@ function createDigestSessionDatabase(databasePool) {
 
       consumeOne: async ({ model, where }) => {
         if (!isSession(model)) return adapter.consumeOne({ model, where });
+        if (!where?.length) throw new Error("CONV-011 refuses an unscoped session consumeOne");
         const compiled = compileWhere(where);
         const result = await queryable.query(
           `WITH selected AS (
@@ -424,7 +435,7 @@ before(async () => {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS "${SESSION_TABLE}" (
       "id" text PRIMARY KEY,
-      "token_digest" char(64) NOT NULL UNIQUE,
+      "token_digest" text NOT NULL UNIQUE,
       "user_id" text NOT NULL,
       "expires_at" timestamptz NOT NULL,
       "payload" jsonb NOT NULL
@@ -481,9 +492,10 @@ test("stores only a SHA-256 session digest and restores the raw token for runtim
   assert.equal(stored.rowCount, 1);
   assert.equal(stored.rows[0].token_digest.trim(), digestToken(rawToken));
   assert.equal(stored.rows[0].payload.token, undefined);
-  assert.doesNotMatch(
-    JSON.stringify(stored.rows[0]),
-    new RegExp(rawToken.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+  assert.equal(
+    JSON.stringify(stored.rows[0]).includes(rawToken),
+    false,
+    "the raw opaque token must not appear anywhere in the PostgreSQL record",
   );
 
   const session = await auth.api.getSession({
