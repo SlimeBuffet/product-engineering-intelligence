@@ -280,7 +280,8 @@ export function registerConversationRoutes(
     {
       schema: {
         tags: ["conversations"],
-        summary: "List the latest messages or load older messages before a cursor",
+        summary:
+          "List the latest messages or load older messages before a cursor",
         params: ConversationParamsSchema,
         querystring: MessageQuerySchema,
         response: {
