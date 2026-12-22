@@ -307,8 +307,7 @@ async function callAuth(
 
 async function beginLogin(overrides = {}) {
   nextIdTokenOverrides = overrides;
-  nextUserInfoSubject =
-    overrides.userInfoSubject ?? "pei-mock-subject-001";
+  nextUserInfoSubject = overrides.userInfoSubject ?? "pei-mock-subject-001";
   const response = await callAuth("/sign-in/sso", {
     method: "POST",
     body: {
@@ -638,18 +637,13 @@ test("rejects ID tokens with an invalid JWS signature", async () => {
   assertErrorRedirect(callback, "invalid JWS signature", "/sso-error");
 });
 
-test(
-  "rejects UserInfo when its subject does not match the verified ID token",
-  async () => {
+test("rejects UserInfo when its subject does not match the verified ID token", async () => {
   const flow = await beginLogin({ userInfoSubject: "different-user-subject" });
   const callback = await completeLogin(flow);
   assertErrorRedirect(callback, "mismatched UserInfo subject", "/sso-error");
-  },
-);
+});
 
-test(
-  "rejects an untrusted OIDC discovery origin before making an outbound request",
-  async () => {
+test("rejects an untrusted OIDC discovery origin before making an outbound request", async () => {
   const flow = await beginLogin();
   const signedIn = await finishLogin(flow);
   assert.ok(
@@ -687,9 +681,7 @@ test(
   let untrustedFetchAttempts = 0;
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (input, init) => {
-    const requestUrl = new URL(
-      typeof input === "string" ? input : input.url,
-    );
+    const requestUrl = new URL(typeof input === "string" ? input : input.url);
     if (requestUrl.hostname === "attacker.invalid") {
       untrustedFetchAttempts += 1;
       throw new Error("untrusted discovery request must be blocked");
@@ -734,8 +726,7 @@ test(
     0,
     "the server must reject the untrusted discovery origin before egress",
   );
-  },
-);
+});
 
 test("records that Better Auth core refresh does not support SSO provider accounts", async () => {
   const flow = await beginLogin();
