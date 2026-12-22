@@ -42,6 +42,13 @@ const testSecretManager = {
   },
 };
 
+function formUrlEncode(value) {
+  return encodeURIComponent(value).replace(/(?:[-_.!~*'()]|%20)/g, (part) => {
+    if (part === "%20") return "+";
+    return `%${part.charCodeAt(0).toString(16).toUpperCase()}`;
+  });
+}
+
 function sendJson(response, statusCode, payload) {
   response.writeHead(statusCode, {
     "cache-control": "no-store",
@@ -402,8 +409,9 @@ mockServer = createServer(async (request, response) => {
   }
 
   if (request.method === "POST" && url.pathname === "/token") {
+    // RFC 6749 §2.3.1 form-encodes each credential before Basic encoding.
     const expectedAuthorization = `Basic ${Buffer.from(
-      `${CLIENT_ID}:${CLIENT_SECRET}`,
+      `${formUrlEncode(CLIENT_ID)}:${formUrlEncode(CLIENT_SECRET)}`,
     ).toString("base64")}`;
     if (request.headers.authorization !== expectedAuthorization) {
       sendJson(response, 401, { error: "invalid_client" });
