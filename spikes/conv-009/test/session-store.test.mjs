@@ -547,10 +547,7 @@ test("resolves dynamic IdP credentials from a secret reference without persistin
     `SELECT "client_secret_ref" FROM "oidc_provider_config" WHERE "id" = $1`,
     [PROVIDER_CONFIG_ID],
   );
-  assert.equal(
-    JSON.stringify(storedAgain.rows).includes(CLIENT_SECRET),
-    false,
-  );
+  assert.equal(JSON.stringify(storedAgain.rows).includes(CLIENT_SECRET), false);
 });
 
 test("stores only a session-token digest and encrypted OIDC tokens, then restores by cookie", async () => {
@@ -683,10 +680,7 @@ test("serializes concurrent openid-client refresh grants and persists the newest
   assert.equal(current?.tokenSet.refresh_token, "refresh-2");
   assert.equal(current?.tokenSet.access_token, "access-2");
   await assert.rejects(async () =>
-    oidc.refreshTokenGrant(
-      await resolveOidcConfiguration(),
-      "refresh-initial",
-    ),
+    oidc.refreshTokenGrant(await resolveOidcConfiguration(), "refresh-initial"),
   );
 });
 
