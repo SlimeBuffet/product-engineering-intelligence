@@ -282,13 +282,16 @@ async function refreshSessionTokens(sessionId, refreshGrant) {
       refreshGeneration: Number(updated.rows[0].refresh_generation),
     };
   } finally {
-    if (lockAcquired) {
-      await client.query(
-        "SELECT pg_advisory_unlock($1, hashtext($2))",
-        [ADVISORY_LOCK_NAMESPACE, sessionId],
-      );
+    try {
+      if (lockAcquired) {
+        await client.query(
+          "SELECT pg_advisory_unlock($1, hashtext($2))",
+          [ADVISORY_LOCK_NAMESPACE, sessionId],
+        );
+      }
+    } finally {
+      client.release();
     }
-    client.release();
   }
 }
 
