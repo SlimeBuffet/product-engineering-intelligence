@@ -542,11 +542,27 @@ test("completes OIDC callback, creates a database session and emits the configur
   assert.equal(stored.rowCount, 1);
   assert.ok(stored.rows[0].token);
 
-  const cookieToken = sessionCookie.slice("__Host-pei_session=".length);
-  const dbMatchesCookie =
-    stored.rows[0].token === decodeURIComponent(cookieToken);
+  const signedCookieValue = decodeURIComponent(
+    sessionCookie.slice("__Host-pei_session=".length),
+  );
+  const unsignedSessionToken = signedCookieValue.split(".", 1)[0];
+  const databaseToken = stored.rows[0].token;
+  const databaseStoresRawToken = databaseToken === unsignedSessionToken;
+  const databaseStoresSha256 = databaseToken ===
+    createHash("sha256").update(unsignedSessionToken).digest("hex");
+
+  assert.equal(
+    databaseStoresRawToken,
+    true,
+    "Better Auth 1.7.31 should be explicitly checked for raw session-token storage",
+  );
+  assert.equal(
+    databaseStoresSha256,
+    false,
+    "the current Better Auth adapter should not be assumed to store a SHA-256 digest",
+  );
   console.log(
-    `CONV010_SESSION_TOKEN_STORAGE=${dbMatchesCookie ? "RAW_MATCH" : "DISTINCT_FROM_COOKIE"}`,
+    `CONV010_SESSION_TOKEN_STORAGE=${databaseStoresSha256 ? "SHA256" : databaseStoresRawToken ? "RAW_TOKEN" : "OTHER"}`,
   );
 });
 
