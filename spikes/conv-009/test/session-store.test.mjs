@@ -50,7 +50,7 @@ function formUrlEncode(value) {
 }
 
 function formUrlDecode(value) {
-  return decodeURIComponent(value.replace(/\\+/g, " "));
+  return decodeURIComponent(value.replace(/\+/g, " "));
 }
 
 function sendJson(response, statusCode, payload) {
@@ -413,7 +413,7 @@ mockServer = createServer(async (request, response) => {
   }
 
   if (request.method === "POST" && url.pathname === "/token") {
-    const basicMatch = request.headers.authorization?.match(/^Basic\\s+(.+)$/i);
+    const basicMatch = request.headers.authorization?.match(/^Basic\s+(.+)$/i);
     let presentedClientId = "";
     let presentedClientSecret = "";
 
