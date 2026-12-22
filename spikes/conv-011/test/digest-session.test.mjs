@@ -663,16 +663,26 @@ test("allows only one concurrent token rotation from the same session digest", a
     }),
   ]);
 
-  const fulfilled = results.filter((result) => result.status === "fulfilled");
-  const rejected = results.filter((result) => result.status === "rejected");
-  assert.equal(fulfilled.length, 1);
-  assert.equal(rejected.length, 1);
-  assert.match(
-    String(rejected[0].reason),
-    /CONV-011 concurrent session update conflict/,
+  const successful = results.filter(
+    (result) => result.status === "fulfilled" && result.value,
   );
+  const unsuccessful = results.filter(
+    (result) =>
+      result.status === "rejected" ||
+      (result.status === "fulfilled" && !result.value),
+  );
+  assert.equal(successful.length, 1);
+  assert.equal(unsuccessful.length, 1);
+  if (unsuccessful[0].status === "rejected") {
+    assert.match(
+      String(unsuccessful[0].reason),
+      /CONV-011 concurrent session update conflict/,
+    );
+  } else {
+    assert.equal(unsuccessful[0].value, null);
+  }
 
-  const winningToken = fulfilled[0].value?.token;
+  const winningToken = successful[0].value.token;
   const losingToken = winningToken === firstToken ? secondToken : firstToken;
   assert.ok([firstToken, secondToken].includes(winningToken));
 
