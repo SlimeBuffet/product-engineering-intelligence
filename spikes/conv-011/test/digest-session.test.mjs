@@ -44,11 +44,13 @@ function columnFor(field) {
     case "expiresAt":
       return '"expires_at"';
     case "createdAt":
-      return '(("payload"->>\'createdAt\')::timestamptz)';
+      return "((\"payload\"->>'createdAt')::timestamptz)";
     case "updatedAt":
-      return '(("payload"->>\'updatedAt\')::timestamptz)';
+      return "((\"payload\"->>'updatedAt')::timestamptz)";
     default:
-      throw new Error(`CONV-011 session adapter does not support where field: ${field}`);
+      throw new Error(
+        `CONV-011 session adapter does not support where field: ${field}`,
+      );
   }
 }
 
@@ -149,8 +151,7 @@ function createDigestSessionDatabase(databasePool) {
       const orderColumn = options.sortBy
         ? columnFor(options.sortBy.field)
         : '"id"';
-      const direction =
-        options.sortBy?.direction === "desc" ? "DESC" : "ASC";
+      const direction = options.sortBy?.direction === "desc" ? "DESC" : "ASC";
       let sql = `SELECT "id", "token_digest", "user_id", "expires_at", "payload"
         FROM "${SESSION_TABLE}" ${compiled.sql}
         ORDER BY ${orderColumn} ${direction}`;
@@ -187,7 +188,9 @@ function createDigestSessionDatabase(databasePool) {
 
         const token = data.token;
         if (typeof token !== "string" || token.length < 32) {
-          throw new Error("CONV-011 requires a high-entropy opaque session token");
+          throw new Error(
+            "CONV-011 requires a high-entropy opaque session token",
+          );
         }
 
         const id = data.id ?? randomUUID();
@@ -246,7 +249,9 @@ function createDigestSessionDatabase(databasePool) {
         const tokenMap = tokenValuesFor(where);
         const sessions = rows.map((row) => toSession(row, tokenMap));
         if (!join?.user) return sessions;
-        return Promise.all(sessions.map((session) => restoreJoin(session, join)));
+        return Promise.all(
+          sessions.map((session) => restoreJoin(session, join)),
+        );
       },
 
       update: async ({ model, where, update }) => {
@@ -291,8 +296,10 @@ function createDigestSessionDatabase(databasePool) {
       },
 
       updateMany: async ({ model, where, update }) => {
-        if (!isSession(model)) return adapter.updateMany({ model, where, update });
-        if (!where?.length) throw new Error("CONV-011 refuses an unscoped session updateMany");
+        if (!isSession(model))
+          return adapter.updateMany({ model, where, update });
+        if (!where?.length)
+          throw new Error("CONV-011 refuses an unscoped session updateMany");
         const rows = await selectSessions(where);
         for (const row of rows) {
           const tokenMap = tokenValuesFor(where);
@@ -322,7 +329,8 @@ function createDigestSessionDatabase(databasePool) {
 
       delete: async ({ model, where }) => {
         if (!isSession(model)) return adapter.delete({ model, where });
-        if (!where?.length) throw new Error("CONV-011 refuses an unscoped session delete");
+        if (!where?.length)
+          throw new Error("CONV-011 refuses an unscoped session delete");
         const compiled = compileWhere(where);
         await queryable.query(
           `DELETE FROM "${SESSION_TABLE}"
@@ -335,7 +343,8 @@ function createDigestSessionDatabase(databasePool) {
 
       deleteMany: async ({ model, where }) => {
         if (!isSession(model)) return adapter.deleteMany({ model, where });
-        if (!where?.length) throw new Error("CONV-011 refuses an unscoped session deleteMany");
+        if (!where?.length)
+          throw new Error("CONV-011 refuses an unscoped session deleteMany");
         const compiled = compileWhere(where);
         const result = await queryable.query(
           `DELETE FROM "${SESSION_TABLE}" ${compiled.sql}`,
@@ -356,7 +365,8 @@ function createDigestSessionDatabase(databasePool) {
 
       consumeOne: async ({ model, where }) => {
         if (!isSession(model)) return adapter.consumeOne({ model, where });
-        if (!where?.length) throw new Error("CONV-011 refuses an unscoped session consumeOne");
+        if (!where?.length)
+          throw new Error("CONV-011 refuses an unscoped session consumeOne");
         const compiled = compileWhere(where);
         const result = await queryable.query(
           `WITH selected AS (
@@ -376,7 +386,9 @@ function createDigestSessionDatabase(databasePool) {
         if (!isSession(model)) {
           return adapter.incrementOne({ model, where, increment, set });
         }
-        throw new Error("CONV-011 session incrementOne is not required by the session lifecycle");
+        throw new Error(
+          "CONV-011 session incrementOne is not required by the session lifecycle",
+        );
       },
     };
 
@@ -386,9 +398,7 @@ function createDigestSessionDatabase(databasePool) {
         await client.query("BEGIN");
         try {
           const result = await adapter.transaction((transactionAdapter) =>
-            callback(
-              wrap(transactionAdapter, client, modelName, false),
-            ),
+            callback(wrap(transactionAdapter, client, modelName, false)),
           );
           await client.query("COMMIT");
           return result;
@@ -406,7 +416,12 @@ function createDigestSessionDatabase(databasePool) {
 
   return (options) => {
     const adapter = memory(options);
-    return wrap(adapter, databasePool, options.session?.modelName ?? "session", true);
+    return wrap(
+      adapter,
+      databasePool,
+      options.session?.modelName ?? "session",
+      true,
+    );
   };
 }
 
