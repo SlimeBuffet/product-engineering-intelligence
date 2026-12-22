@@ -483,9 +483,7 @@ test("starts OIDC Authorization Code with PKCE S256 and state", async () => {
   assert.ok(flow.cookie.length > 0);
 });
 
-test(
-  "completes OIDC callback, creates a database session and emits the configured host cookie",
-  async () => {
+test("completes OIDC callback, creates a database session and emits the configured host cookie", async () => {
   const flow = await beginLogin();
   const result = await finishLogin(flow);
 
@@ -503,8 +501,8 @@ test(
     .split(";")
     .map((part) => part.trim())
     .find((part) => part.startsWith("__Host-pei_session="));
-  const responseCookieNames = result.setCookies.map((value) =>
-    value.split("=", 1)[0],
+  const responseCookieNames = result.setCookies.map(
+    (value) => value.split("=", 1)[0],
   );
   const jarCookieNames = result.cookie
     .split(";")
@@ -548,9 +546,7 @@ test(
   );
 });
 
-test(
-  "stores OAuth access and refresh tokens encrypted in PostgreSQL",
-  async () => {
+test("stores OAuth access and refresh tokens encrypted in PostgreSQL", async () => {
   const flow = await beginLogin();
   const result = await finishLogin(flow);
   assert.ok(result.response.status === 302 || result.response.status === 200);
@@ -615,9 +611,7 @@ test("rejects ID tokens with an invalid JWS signature", async () => {
   assertErrorRedirect(callback, "invalid JWS signature");
 });
 
-test(
-  "records that Better Auth core refresh does not support SSO provider accounts",
-  async () => {
+test("records that Better Auth core refresh does not support SSO provider accounts", async () => {
   const flow = await beginLogin();
   const result = await finishLogin(flow);
   assert.ok(result.response.status === 302 || result.response.status === 200);
