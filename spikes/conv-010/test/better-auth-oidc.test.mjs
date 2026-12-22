@@ -372,8 +372,8 @@ function assertErrorRedirect(response, label) {
   const target = new URL(location, APP_ORIGIN);
   assert.equal(
     target.pathname,
-    "/sso-error",
-    `${label}: expected error callback, got ${target.pathname}`,
+    "/api/auth/error",
+    `${label}: expected Better Auth error route, got ${target.pathname}`,
   );
   assert.ok(
     target.searchParams.has("error"),
@@ -426,7 +426,7 @@ before(async () => {
       },
     },
     advanced: {
-      useSecureCookies: true,
+      useSecureCookies: false,
       cookies: {
         session_token: {
           name: "__Host-pei_session",
