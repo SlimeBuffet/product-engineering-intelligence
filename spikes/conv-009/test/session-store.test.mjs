@@ -50,7 +50,13 @@ function digestSessionToken(token) {
   return createHash("sha256").update(token, "utf8").digest("hex");
 }
 
-function associatedData(sessionId, principalKey, issuerUrl, subject, keyVersion) {
+function associatedData(
+  sessionId,
+  principalKey,
+  issuerUrl,
+  subject,
+  keyVersion,
+) {
   return Buffer.from(
     JSON.stringify([
       "pei-session",
@@ -64,7 +70,13 @@ function associatedData(sessionId, principalKey, issuerUrl, subject, keyVersion)
   );
 }
 
-function encryptTokenSet(tokenSet, sessionId, principalKey, issuerUrl, subject) {
+function encryptTokenSet(
+  tokenSet,
+  sessionId,
+  principalKey,
+  issuerUrl,
+  subject,
+) {
   const keyVersion = ACTIVE_KEY_VERSION;
   const key = KEY_RING.get(keyVersion);
   assert.ok(key, `missing test encryption key version ${keyVersion}`);
@@ -87,7 +99,13 @@ function encryptTokenSet(tokenSet, sessionId, principalKey, issuerUrl, subject) 
   };
 }
 
-function decryptTokenSet(envelope, sessionId, principalKey, issuerUrl, subject) {
+function decryptTokenSet(
+  envelope,
+  sessionId,
+  principalKey,
+  issuerUrl,
+  subject,
+) {
   const key = KEY_RING.get(envelope.version);
   if (!key) {
     throw new Error(
