@@ -232,6 +232,39 @@ test("cancellation stops before another provider generation", async () => {
   assert.equal(calls, 0);
 });
 
+test("counts an in-flight generation when cancellation arrives before it resolves", async () => {
+  const controller = new AbortController();
+  let calls = 0;
+
+  await assert.rejects(
+    generateStructuredOutput({
+      schema: OutputSchema,
+      schemaVersion: "prd.v1",
+      signal: controller.signal,
+      generate: async () => {
+        calls += 1;
+        controller.abort();
+        return generation(
+          JSON.stringify({
+            title: "Completed after cancellation",
+            status: "ready",
+            priority: 2,
+          }),
+        );
+      },
+    }),
+    (error) => {
+      assert.ok(error instanceof StructuredOutputError);
+      assert.equal(error.code, "CANCELLED");
+      assert.equal(error.attempts, 1);
+      assert.deepEqual(error.issues, []);
+      return true;
+    },
+  );
+
+  assert.equal(calls, 1);
+});
+
 test("propagates provider errors instead of silently retrying transport failures", async () => {
   let calls = 0;
   const providerFailure = new Error("provider unavailable");
