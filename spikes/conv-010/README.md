@@ -12,6 +12,7 @@ node --test spikes/conv-010/test/*.test.mjs
 ```
 
 Pinned packages:
+
 - `better-auth@1.7.31`
 - `@better-auth/sso@1.7.31`
 - `pg@8.23.1`
@@ -26,6 +27,7 @@ The SSO plugin is a separate package. The prototype uses a statically configured
 - Single-use callback behavior.
 - Database-backed sessions, session cookie attributes and revocation.
 - OAuth token encryption using `account.encryptOAuthTokens: true`, verified by querying PostgreSQL for plaintext test credentials.
+- Refresh-token rotation through Better Auth's account refresh API and the mock token endpoint.
 - Trusted-origin rejection for an untrusted browser Origin.
 - A report of whether the database session token is distinct from the value sent in the cookie (ADR-0009 requires a digest-only database representation).
 
