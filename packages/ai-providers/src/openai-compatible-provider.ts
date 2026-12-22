@@ -189,15 +189,17 @@ export class OpenAiCompatibleProvider implements AiProvider {
 
     const models: ModelDescriptor[] = [];
     for (const entry of payload["data"]) {
-      if (!isRecord(entry) || typeof entry["id"] !== "string") continue;
+      if (!isRecord(entry) || !isBoundedString(entry["id"], 160)) continue;
       const modelId = entry["id"];
       if (this.#modelAllowlist && !this.#modelAllowlist.has(modelId)) continue;
 
+      const displayName = isBoundedString(entry["name"], 200)
+        ? entry["name"]
+        : modelId;
       models.push({
         providerId: this.descriptor.providerId,
         modelId,
-        displayName:
-          typeof entry["name"] === "string" ? entry["name"] : modelId,
+        displayName,
         capabilities: ["generate", "stream", "json_object"],
       });
     }

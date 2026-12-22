@@ -78,6 +78,46 @@ test("lists models through the configured endpoint and allowlist", async () => {
   );
 });
 
+test("filters invalid model IDs and normalizes oversized or empty display names", async () => {
+  await withServer(
+    async (_request, response) => {
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end(
+        JSON.stringify({
+          data: [
+            { id: "model-a", name: "Model A" },
+            { id: "", name: "Empty ID" },
+            { id: "x".repeat(161), name: "Oversized ID" },
+            { id: "model-long-name", name: "n".repeat(201) },
+            { id: "model-empty-name", name: "" },
+            { id: "model-valid-name", name: "Valid Name" },
+          ],
+        }),
+      );
+    },
+    async (baseUrl) => {
+      const models = await provider(baseUrl).listModels();
+
+      assert.deepEqual(
+        models.map((model) => ({
+          modelId: model.modelId,
+          displayName: model.displayName,
+        })),
+        [
+          { modelId: "model-a", displayName: "Model A" },
+          { modelId: "model-long-name", displayName: "model-long-name" },
+          { modelId: "model-empty-name", displayName: "model-empty-name" },
+          { modelId: "model-valid-name", displayName: "Valid Name" },
+        ],
+      );
+      assert.ok(models.every((model) => model.modelId.length <= 160));
+      assert.ok(
+        models.every((model) => (model.displayName?.length ?? 0) <= 200),
+      );
+    },
+  );
+});
+
 test("generates text, records token usage, and forwards structured-output options", async () => {
   await withServer(
     async (request, response) => {

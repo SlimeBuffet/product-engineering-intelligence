@@ -233,3 +233,218 @@ test("repository-link input accepts metadata only and rejects extra fields", () 
     ContractValidationError,
   );
 });
+
+import {
+  ConversationMessageSchema,
+  ConversationRefSchema,
+  ConversationSchema,
+  CreateConversationInputSchema,
+  CreateUserMessageInputSchema,
+  UpdateConversationInputSchema,
+  parseContract as parseConversationContract,
+} from "../dist/index.js";
+
+const conversationFixture = {
+  schemaVersion: "v1",
+  conversationId: "conv_01",
+  workspaceId: "ws_01",
+  projectId: "prj_01",
+  title: "Initial product discovery",
+  status: "active",
+  createdAt: timestamp,
+  updatedAt: timestamp,
+};
+
+test("accepts a conversation and an explicit workspace/project reference", () => {
+  const conversation = parseConversationContract(
+    ConversationSchema,
+    conversationFixture,
+  );
+  const reference = parseConversationContract(ConversationRefSchema, {
+    workspaceId: "ws_01",
+    projectId: "prj_01",
+    conversationId: "conv_01",
+  });
+
+  assert.equal(conversation.conversationId, reference.conversationId);
+  assert.equal(conversation.status, "active");
+});
+
+test("rejects invalid conversation states and caller-supplied authority fields", () => {
+  assert.throws(
+    () =>
+      parseConversationContract(ConversationSchema, {
+        ...conversationFixture,
+        status: "deleted",
+      }),
+    ContractValidationError,
+  );
+  assert.throws(
+    () =>
+      parseConversationContract(ConversationSchema, {
+        ...conversationFixture,
+        actorId: "attacker_01",
+      }),
+    ContractValidationError,
+  );
+  assert.throws(
+    () =>
+      parseConversationContract(ConversationRefSchema, {
+        workspaceId: "ws_01",
+        projectId: "prj_01",
+        conversationId: "conv_01",
+        owner: true,
+      }),
+    ContractValidationError,
+  );
+});
+
+test("accepts persisted user, assistant, and tool messages with scoped identity", () => {
+  const roles = ["user", "assistant", "tool"];
+
+  for (const [index, role] of roles.entries()) {
+    const message = parseConversationContract(ConversationMessageSchema, {
+      schemaVersion: "v1",
+      messageId: "msg_0" + index,
+      workspaceId: "ws_01",
+      projectId: "prj_01",
+      conversationId: "conv_01",
+      role,
+      content: "A message with a valid persisted role.",
+      createdAt: timestamp,
+    });
+
+    assert.equal(message.role, role);
+    assert.equal(message.conversationId, "conv_01");
+  }
+});
+
+test("accepts the archived conversation lifecycle state", () => {
+  const archived = parseConversationContract(ConversationSchema, {
+    ...conversationFixture,
+    status: "archived",
+  });
+
+  assert.equal(archived.status, "archived");
+});
+
+test("rejects unsupported message roles, missing scope, and invalid timestamps", () => {
+  const base = {
+    schemaVersion: "v1",
+    messageId: "msg_01",
+    workspaceId: "ws_01",
+    projectId: "prj_01",
+    conversationId: "conv_01",
+    content: "Hello",
+    createdAt: timestamp,
+  };
+
+  assert.throws(
+    () =>
+      parseConversationContract(ConversationMessageSchema, {
+        ...base,
+        role: "system",
+      }),
+    ContractValidationError,
+  );
+  assert.throws(
+    () =>
+      parseConversationContract(ConversationMessageSchema, {
+        ...base,
+        role: "user",
+        workspaceId: undefined,
+      }),
+    ContractValidationError,
+  );
+  assert.throws(
+    () =>
+      parseConversationContract(ConversationMessageSchema, {
+        ...base,
+        role: "user",
+        createdAt: "not-a-timestamp",
+      }),
+    ContractValidationError,
+  );
+});
+
+test("accepts only caller-controlled conversation creation fields", () => {
+  assert.deepEqual(
+    parseConversationContract(CreateConversationInputSchema, {
+      title: "New project idea",
+    }),
+    { title: "New project idea" },
+  );
+  assert.deepEqual(
+    parseConversationContract(CreateConversationInputSchema, {}),
+    {},
+  );
+  assert.throws(
+    () =>
+      parseConversationContract(CreateConversationInputSchema, {
+        title: "New project idea",
+        workspaceId: "attacker_workspace",
+      }),
+    ContractValidationError,
+  );
+});
+
+test("user message input cannot choose its role or resource scope", () => {
+  const input = parseConversationContract(CreateUserMessageInputSchema, {
+    content: "I want to build a scheduling platform.",
+    clientMessageId: "client_msg_01",
+  });
+
+  assert.equal(input.clientMessageId, "client_msg_01");
+  assert.throws(
+    () =>
+      parseConversationContract(CreateUserMessageInputSchema, {
+        content: "Hello",
+        role: "assistant",
+      }),
+    ContractValidationError,
+  );
+  assert.throws(
+    () =>
+      parseConversationContract(CreateUserMessageInputSchema, {
+        content: "Hello",
+        workspaceId: "attacker_workspace",
+        projectId: "attacker_project",
+        conversationId: "attacker_conversation",
+      }),
+    ContractValidationError,
+  );
+});
+
+test("enforces message content bounds and non-empty conversation updates", () => {
+  assert.throws(
+    () =>
+      parseConversationContract(CreateUserMessageInputSchema, {
+        content: "",
+      }),
+    ContractValidationError,
+  );
+  assert.throws(
+    () =>
+      parseConversationContract(CreateUserMessageInputSchema, {
+        content: "x".repeat(40_001),
+      }),
+    ContractValidationError,
+  );
+  assert.throws(
+    () => parseConversationContract(UpdateConversationInputSchema, {}),
+    ContractValidationError,
+  );
+  assert.throws(
+    () =>
+      parseConversationContract(UpdateConversationInputSchema, {
+        status: "archived",
+      }),
+    ContractValidationError,
+  );
+  assert.deepEqual(
+    parseConversationContract(UpdateConversationInputSchema, {
+      title: "Renamed conversation",
+    }),
+    { title: "Renamed conversation" },
+  );
+});
