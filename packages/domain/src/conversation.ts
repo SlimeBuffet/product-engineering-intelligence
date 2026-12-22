@@ -268,13 +268,13 @@ function decodeMessageCursor(
     if (
       actualKeys.length !== expectedKeys.length ||
       actualKeys.some((key, index) => key !== expectedKeys[index]) ||
-      payload.version !== 1 ||
-      payload.workspaceId !== workspaceId ||
-      payload.projectId !== projectId ||
-      payload.conversationId !== conversationId ||
-      typeof payload.beforeMessageId !== "string" ||
-      !payload.beforeMessageId.trim() ||
-      payload.beforeMessageId.length > 128
+      payload["version"] !== 1 ||
+      payload["workspaceId"] !== workspaceId ||
+      payload["projectId"] !== projectId ||
+      payload["conversationId"] !== conversationId ||
+      typeof payload["beforeMessageId"] !== "string" ||
+      !payload["beforeMessageId"].trim() ||
+      payload["beforeMessageId"].length > 128
     ) {
       throw invalidMessageCursor();
     }
