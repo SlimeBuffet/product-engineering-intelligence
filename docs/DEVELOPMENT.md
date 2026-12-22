@@ -70,6 +70,10 @@ A workspace package must expose only its intended public entry point. Do not imp
 ## API baseline
 
 - The API binds to HOST and PORT (defaults: 127.0.0.1 and 3001).
+- The API constructs the shared `@pei/auth` OIDC JWT adapter from `AUTH_ISSUER`, `AUTH_AUDIENCE`, and `AUTH_JWKS_URL`; these three settings must be supplied together.
+- Production startup requires a configured OIDC adapter whenever workspace or conversation routes are enabled. Development/test can start without an IdP, but protected routes reject requests with 401.
+- Only RS256/ES256 access tokens using the RFC 9068 `at+jwt` profile are accepted. Actor IDs are derived from the exact issuer and subject; client-supplied actor headers are ignored.
+- JWKS lookup failures return a sanitized 503. Authorization and credential-bearing headers are redacted from logs.
 - NODE_ENV accepts development, test, or production.
 - The server generates request IDs; caller-supplied request IDs are not trusted.
 - Every response includes the x-request-id header.
@@ -105,7 +109,26 @@ The migration chain creates the pei schema and platform metadata, then the works
 - Members may read/create projects. Only owner/admin roles may update projects or link repository metadata.
 - Repository links store credential-free HTTPS GitHub URL metadata only; OAuth tokens and installation secrets belong in the auth/integration secret store, not this table.
 - Composite database constraints prevent a repository link from pairing a project ID with a different workspace ID.
-- API identity routes are registered behind an injected actor resolver. Until BASE-009 integrates authentication, the default resolver denies all identity API requests with 401.
+- Workspace and conversation routes use the same trusted actor resolver. The API server constructs it from the BASE-009 OIDC adapter; tests may inject a resolver directly.
+
+## Conversation API
+
+The conversation API is registered under the workspace/project namespace:
+
+| Method | Path | Behavior |
+|---|---|---|
+| POST | `/v1/workspaces/:workspaceId/projects/:projectId/conversations` | Create a conversation |
+| GET | `/v1/workspaces/:workspaceId/projects/:projectId/conversations` | List conversations |
+| GET | `/v1/workspaces/:workspaceId/projects/:projectId/conversations/:conversationId` | Read a conversation |
+| PATCH | `/v1/workspaces/:workspaceId/projects/:projectId/conversations/:conversationId` | Rename an active conversation |
+| GET | `/v1/workspaces/:workspaceId/projects/:projectId/conversations/:conversationId/messages` | List messages; optional `limit` is 1–100 and defaults to 50 |
+| POST | `/v1/workspaces/:workspaceId/projects/:projectId/conversations/:conversationId/messages` | Append a user message |
+
+All routes require a trusted actor from the server-side authentication resolver. A missing resolver or unauthenticated request returns 401; caller-supplied actor IDs, workspace/project/conversation scope, and message roles are rejected as unknown input fields. Domain operations re-check workspace membership and resource scope in the persistence transaction.
+
+In production, enabling workspace or conversation services without a configured OIDC adapter makes application startup fail. The API server builds the adapter from the `AUTH_*` environment variables and injects one resolver into both route groups. In development/test, the adapter may be omitted; all protected routes then fail closed with 401. The exact issuer, audience, JWKS URL, key-rotation policy, and outage behavior must still be smoke-tested against the selected real identity provider before production deployment.
+
+User message submissions may include `clientMessageId` to make retries safe. Reusing the same ID with the same content returns the original message; reusing it with different content returns 409. The API does not invoke a model and does not stream assistant responses yet.
 
 ## AI provider adapter
 
