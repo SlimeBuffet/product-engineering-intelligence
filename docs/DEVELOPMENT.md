@@ -36,15 +36,17 @@ The unit checks require no external service. PostgreSQL integration tests requir
 | npm run format:check | Verify formatting without changing files |
 | npm run lint | Enforce workspace dependency boundaries |
 | npm run typecheck | Run strict TypeScript checks |
-| npm test | Build workspaces and run contract plus API tests |
-| npm run build | Compile contracts, database and API workspaces |
+| npm test | Build workspaces and run contracts, API, and AI provider unit tests |
+| npm run build | Compile reusable packages, API, and web workspaces |
 | npm run db:generate | Generate versioned SQL migrations from the Drizzle schema |
 | npm run db:check | Check migration journal consistency |
 | npm run db:migrate | Apply pending migrations to DATABASE_URL |
 | npm run db:status | Print applied, pending and drifted migrations |
 | npm run test:integration | Run PostgreSQL tests using disposable databases |
 | npm run dev:api | Build and run the API in watch mode |
-| npm run check | Run the complete local quality sequence |
+| npm run dev:web | Start the Next.js workspace shell |
+| npm run test:e2e | Run Playwright browser smoke tests for the web workspace |
+| npm run check | Run the complete quality sequence, including browser smoke tests |
 
 ## Workspace layout
 
@@ -53,6 +55,7 @@ The unit checks require no external service. PostgreSQL integration tests requir
 - packages/contracts is the shared versioned runtime-contract package.
 - packages/database is the PostgreSQL/Drizzle persistence boundary.
 - apps/api is the Fastify transport boundary; it must depend on domain packages only through public workspace entry points.
+- apps/web is the Next.js App Router presentation boundary; it must not duplicate authentication, authorization, or domain rules.
 - Workspace/project identity rules live in packages/domain; PostgreSQL adapters live in packages/database.
 
 A workspace package must expose only its intended public entry point. Do not import another package's private source through relative paths. The architecture guard is executed by npm run lint.
@@ -120,6 +123,19 @@ The `@pei/ai-providers` workspace package exposes a provider-neutral interface, 
 - The mock adapter is deterministic and requires no paid API or external network service; it is used by unit/contract tests.
 
 The first adapter intentionally does not claim support for tool calling, image/audio inputs, embeddings, or provider-specific fine-tuning. Add those capabilities through explicit interface changes and adapter contract tests rather than leaking vendor fields into application modules.
+
+
+## Web workspace
+
+`apps/web` is the user-facing Next.js App Router shell. It owns layout, navigation, responsive presentation, and browser interactions. Authentication, authorization, workspace membership, and product rules remain server-owned responsibilities.
+
+Run the web shell from the repository root with `npm run dev:web`. It currently uses explicitly labelled demo workspace/project data; it does not persist conversations, call the API, or establish an authenticated session. The composer remains disabled until the authenticated conversation API and browser session are integrated.
+
+Browser smoke tests use Playwright Chromium. Install it locally with `npx playwright install chromium`, then run `npm run test:e2e`. CI installs Chromium with operating-system dependencies and runs the same tests after the quality-gate build.
+
+The preview routes are generated only for known demo workspace/project combinations and return HTTP 404 for unknown combinations. This is static preview behavior, not an authentication or authorization control. Protected API operations must continue to verify the actor and workspace/project membership server-side.
+
+The shell includes loading, error, not-found, empty, and access-restricted presentation states. Extend it with semantic landmarks, visible keyboard focus, reduced-motion support, and responsive navigation; do not import database or domain implementation modules into the browser application.
 
 ## Structured model output
 
