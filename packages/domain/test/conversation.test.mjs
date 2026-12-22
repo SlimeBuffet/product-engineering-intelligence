@@ -463,7 +463,7 @@ test("message history starts with the latest page and traverses older pages with
   assert.equal(page.hasMore, true);
   assert.ok(page.nextCursor);
 
-  const traversed = [...page.messages];
+  const pages = [page.messages];
   while (page.nextCursor) {
     page = await service.listMessages(
       "actor_1",
@@ -473,8 +473,9 @@ test("message history starts with the latest page and traverses older pages with
       50,
       page.nextCursor,
     );
-    traversed.push(...page.messages);
+    pages.unshift(page.messages);
   }
+  const traversed = pages.flat();
 
   assert.equal(traversed.length, 205);
   assert.equal(new Set(traversed.map((message) => message.id)).size, 205);
@@ -557,6 +558,9 @@ test("message cursors are rejected when malformed or replayed in another scope",
   const first = await service.createConversation("actor_1", "ws_1", "prj_1");
   await service.createUserMessage("actor_1", "ws_1", "prj_1", first.id, {
     content: "Anchor",
+  });
+  await service.createUserMessage("actor_1", "ws_1", "prj_1", first.id, {
+    content: "Newer anchor",
   });
   const page = await service.listMessages(
     "actor_1",
