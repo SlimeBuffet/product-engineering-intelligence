@@ -554,16 +554,19 @@ test("completes OIDC callback, creates a database session and emits the configur
   assert.equal(
     databaseStoresRawToken,
     true,
-    "Better Auth 1.7.31 should be explicitly checked for raw session-token storage",
+    "Better Auth 1.7.31 should be checked for raw session-token storage",
   );
   assert.equal(
     databaseStoresSha256,
     false,
-    "the current Better Auth adapter should not be assumed to store a SHA-256 digest",
+    "the adapter should not be assumed to store a SHA-256 digest",
   );
-  console.log(
-    `CONV010_SESSION_TOKEN_STORAGE=${databaseStoresSha256 ? "SHA256" : databaseStoresRawToken ? "RAW_TOKEN" : "OTHER"}`,
-  );
+  const storageClassification = databaseStoresSha256
+    ? "SHA256"
+    : databaseStoresRawToken
+      ? "RAW_TOKEN"
+      : "OTHER";
+  console.log(`CONV010_SESSION_TOKEN_STORAGE=${storageClassification}`);
 });
 
 test("stores OAuth access and refresh tokens encrypted in PostgreSQL", async () => {
