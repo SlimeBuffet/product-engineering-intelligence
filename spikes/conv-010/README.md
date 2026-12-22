@@ -44,3 +44,24 @@ The mock server runs on loopback HTTP, uses an ephemeral RSA key, and never repr
 - Better Auth's `account.encryptOAuthTokens` is enabled for this test, but its cryptographic key-management/rotation properties still need a separate ADR-0009 review.
 
 Passing CI proves only the tested mock integration and database behavior. It does not complete CONV-007, select Better Auth for production, satisfy the BASE-009 independent security review, or replace the live IdP smoke test.
+
+
+## CI evidence — 2026-12-22
+
+[CI #432](https://github.com/SlimeBuffet/product-engineering-intelligence/actions/runs/50997578350) passed on exact PR head `657df0ba77ca6df94bade4acc24f71d9b427e02a`.
+
+The 10 Better Auth integration tests passed. Key observations:
+- The mock Authorization Code request includes state and S256 PKCE, but no `nonce` parameter.
+- The exact `__Host-pei_session` name and Secure/HttpOnly/SameSite=Lax/Path=/ attributes (without Domain) are emitted by the handler when `useSecureCookies: false` and the cookie's `secure: true` attribute is explicitly configured. Real browser/proxy enforcement remains untested.
+- OAuth access and refresh tokens are not stored as the mock plaintext credentials when `account.encryptOAuthTokens: true`.
+- The signed cookie contains a token and signature, but PostgreSQL's session table stores the underlying raw token. The test reports `CONV010_SESSION_TOKEN_STORAGE=RAW_TOKEN`; this is not SHA-256 digest-only storage and does not meet ADR-0009.
+- Untrusted Origin on sign-out is rejected, callback replay and invalid issuer/audience/signature are redirected to error handlers, and sign-out revokes the session.
+- Better Auth core `auth.api.refreshToken` returns `PROVIDER_NOT_SUPPORTED` for the SSO plugin account. The framework does not provide the tested core refresh path for these SSO accounts.
+
+The existing repository checks also passed: 52/52 unit tests, 5/5 PostgreSQL integration tests, 5/5 Playwright tests and 7/7 openid-client mock tests, plus formatting, documentation, architecture, TypeScript, migration and build checks.
+
+## Evaluation conclusion
+
+Better Auth is a stronger out-of-the-box session framework than the low-level `openid-client` candidate, but this version/configuration has two confirmed ADR-0009 gaps: raw session token persistence and unsupported core refresh for SSO-plugin accounts. The Authorization Code flow also omits nonce; OIDC Core permits nonce to be optional for code flow, but ADR-0009 currently specifies nonce binding, so that policy needs an explicit decision.
+
+This spike is complete as a comparative experiment only. It is not a live IdP validation, browser-through-production-proxy test, independent security review, or production implementation. No library/provider is selected.
