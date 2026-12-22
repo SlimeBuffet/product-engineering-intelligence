@@ -657,13 +657,19 @@ test("allows only one concurrent token rotation from the same session digest", a
   ]);
 
   const winners = results.filter(Boolean);
-  assert.equal(winners.length, 1);
-  const winningToken = winners[0].token;
-  assert.ok([firstToken, secondToken].includes(winningToken));
-
   const stored = await pool.query(
     `SELECT "token_digest", "payload" FROM "${SESSION_TABLE}"`,
   );
+  const diagnostics = JSON.stringify({
+    resultTokens: results.map((result) => result?.token ?? null),
+    storedDigest: stored.rows[0]?.token_digest,
+    oldDigest: digestToken(oldToken),
+    firstDigest: digestToken(firstToken),
+    secondDigest: digestToken(secondToken),
+  });
+  assert.equal(winners.length, 1, diagnostics);
+  const winningToken = winners[0].token;
+  assert.ok([firstToken, secondToken].includes(winningToken));
   assert.equal(stored.rowCount, 1);
   assert.equal(stored.rows[0].token_digest, digestToken(winningToken));
   assert.equal(stored.rows[0].payload.token, undefined);
