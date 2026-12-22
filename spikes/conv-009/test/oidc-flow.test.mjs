@@ -26,6 +26,7 @@ let issuer;
 let redirectUri;
 let configuration;
 let refreshSequence = 0;
+let nextIdTokenOverrides = {};
 
 function sendJson(response, statusCode, payload) {
   response.writeHead(statusCode, {
@@ -36,18 +37,18 @@ function sendJson(response, statusCode, payload) {
   response.end(JSON.stringify(payload));
 }
 
-function signIdToken(nonce) {
+function signIdToken(nonce, overrides = {}) {
   const now = Math.floor(Date.now() / 1000);
   const header = Buffer.from(
     JSON.stringify({ alg: "RS256", kid: signingKeyId, typ: "JWT" }),
   ).toString("base64url");
   const payload = Buffer.from(
     JSON.stringify({
-      aud: CLIENT_ID,
+      aud: overrides.audience ?? CLIENT_ID,
       exp: now + 300,
       iat: now,
-      iss: issuer,
-      nonce,
+      iss: overrides.issuer ?? issuer,
+      nonce: overrides.nonce ?? nonce,
       sub: "mock-user-001",
     }),
   ).toString("base64url");
@@ -175,10 +176,12 @@ const mockServer = createServer(async (request, response) => {
         return;
       }
 
+      const idTokenOverrides = nextIdTokenOverrides;
+      nextIdTokenOverrides = {};
       sendJson(response, 200, {
         access_token: `mock-access-${randomBytes(12).toString("hex")}`,
         expires_in: 300,
-        id_token: signIdToken(authorization.nonce),
+        id_token: signIdToken(authorization.nonce, idTokenOverrides),
         refresh_token: issueRefreshToken(),
         scope: "openid",
         token_type: "Bearer",
@@ -248,12 +251,17 @@ async function completeCallback(callbackUrl) {
   });
 }
 
-async function performAuthorizationCodeFlow() {
+async function issueAuthorizationCallback() {
   const authorizationUrl = await beginAuthorization();
   const response = await fetch(authorizationUrl, { redirect: "manual" });
   assert.equal(response.status, 302, "mock authorization endpoint should redirect");
   const callbackUrl = response.headers.get("location");
   assert.ok(callbackUrl, "authorization response should include a callback URL");
+  return callbackUrl;
+}
+
+async function performAuthorizationCodeFlow() {
+  const callbackUrl = await issueAuthorizationCallback();
   return { callbackUrl, tokens: await completeCallback(callbackUrl) };
 }
 
@@ -297,6 +305,27 @@ test("discovers metadata and completes Authorization Code with S256 PKCE, state,
   assert.equal(typeof claims?.nonce, "string");
   assert.equal(tokens.token_type, "Bearer");
   assert.ok(tokens.refresh_token);
+});
+
+test("rejects an ID token with a mismatched nonce", async () => {
+  nextIdTokenOverrides = { nonce: "attacker-controlled-nonce" };
+  const callbackUrl = await issueAuthorizationCallback();
+
+  await assert.rejects(() => completeCallback(callbackUrl));
+});
+
+test("rejects an ID token with a mismatched issuer", async () => {
+  nextIdTokenOverrides = { issuer: `${issuer}/unexpected` };
+  const callbackUrl = await issueAuthorizationCallback();
+
+  await assert.rejects(() => completeCallback(callbackUrl));
+});
+
+test("rejects an ID token for a different audience", async () => {
+  nextIdTokenOverrides = { audience: "another-client" };
+  const callbackUrl = await issueAuthorizationCallback();
+
+  await assert.rejects(() => completeCallback(callbackUrl));
 });
 
 test("consumes callback transaction state exactly once", async () => {
