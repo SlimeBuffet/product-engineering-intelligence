@@ -318,7 +318,12 @@ before(async () => {
       response_types: ["code"],
     },
     oidc.None(),
-    { execute: [oidc.allowInsecureRequests] },
+    {
+      execute: [
+        oidc.allowInsecureRequests,
+        oidc.enableNonRepudiationChecks,
+      ],
+    },
   );
 });
 
