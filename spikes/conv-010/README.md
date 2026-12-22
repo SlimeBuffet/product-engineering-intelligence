@@ -23,12 +23,13 @@ The SSO plugin is a separate package. The prototype uses a statically configured
 
 - Real Better Auth SSO handler with a local mock OIDC issuer.
 - Authorization Code + PKCE S256 and state. The current Better Auth code-flow request does not include `nonce`, which is optional for `response_type=code` in OIDC.
-- ID-token issuer/audience/signature checks and UserInfo subject matching. Nonce binding is reported as a library behavior gap: the tested code flow omits a nonce request parameter.
+- ID-token issuer/audience/signature checks, including rejection of a UserInfo `sub` that differs from the verified ID-token subject. Nonce binding remains a policy gap: the tested code flow omits a nonce request parameter.
 - Single-use callback behavior.
 - Database-backed sessions, session cookie attributes and revocation.
 - OAuth token encryption using `account.encryptOAuthTokens: true`, verified by querying PostgreSQL for plaintext test credentials.
-- Refresh-token rotation through Better Auth's account refresh API and the mock token endpoint.
+- Better Auth core refresh behavior for SSO accounts: the tested API returns `PROVIDER_NOT_SUPPORTED`; no refresh grant is sent, so provider-specific refresh-token rotation is not proven.
 - CSRF/Origin rejection on a state-changing authenticated sign-out request.
+- Rejection of a dynamically registered OIDC issuer outside `trustedOrigins`, with an assertion that no outbound discovery request is attempted.
 - A check that separates the signed cookie value (`token.signature`) from the underlying session token, then determines whether PostgreSQL stores the raw token or its SHA-256 digest. ADR-0009 requires the digest-only form.
 
 The mock server runs on loopback HTTP, uses an ephemeral RSA key, and never represents a live identity provider. The app origin is synthetic and requests are passed directly to Better Auth's Request handler; no real browser or TLS termination is exercised.
@@ -45,17 +46,17 @@ The mock server runs on loopback HTTP, uses an ephemeral RSA key, and never repr
 
 Passing CI proves only the tested mock integration and database behavior. It does not complete CONV-007, select Better Auth for production, satisfy the BASE-009 independent security review, or replace the live IdP smoke test.
 
-## CI evidence — 2026-12-22
+## Initial CI evidence before negative-test hardening — 2026-12-22
 
-[CI #432](https://github.com/SlimeBuffet/product-engineering-intelligence/actions/runs/50997578350) passed on exact PR head `657df0ba77ca6df94bade4acc24f71d9b427e02a`.
+[CI #435](https://github.com/SlimeBuffet/product-engineering-intelligence/actions/runs/50999159336) passed on the prior PR head `521a23a6cffa4030a949725a9dbd11905752d396`. This baseline covered 10 Better Auth tests; the two negative-test additions on the current branch head are not included in this historical result.
 
-The 10 Better Auth integration tests passed. Key observations:
+The 10 Better Auth integration tests in that baseline passed. Key observations:
 
 - The mock Authorization Code request includes state and S256 PKCE, but no `nonce` parameter.
 - The exact `__Host-pei_session` name and Secure/HttpOnly/SameSite=Lax/Path=/ attributes (without Domain) are emitted by the handler when `useSecureCookies: false` and the cookie's `secure: true` attribute is explicitly configured. Real browser/proxy enforcement remains untested.
 - OAuth access and refresh tokens are not stored as the mock plaintext credentials when `account.encryptOAuthTokens: true`.
 - The signed cookie contains a token and signature, but PostgreSQL's session table stores the underlying raw token. The test reports `CONV010_SESSION_TOKEN_STORAGE=RAW_TOKEN`; this is not SHA-256 digest-only storage and does not meet ADR-0009.
-- Untrusted Origin on sign-out is rejected, callback replay and invalid issuer/audience/signature are redirected to error handlers, and sign-out revokes the session.
+- Untrusted Origin on sign-out is rejected, callback replay and invalid issuer/audience/signature are rejected. The follow-up tests additionally exercise UserInfo subject mismatch and pre-egress rejection of an untrusted dynamic-discovery origin; those require the current branch CI run for validation.
 - Better Auth core `auth.api.refreshToken` returns `PROVIDER_NOT_SUPPORTED` for the SSO plugin account. The framework does not provide the tested core refresh path for these SSO accounts.
 
 The existing repository checks also passed: 52/52 unit tests, 5/5 PostgreSQL integration tests, 5/5 Playwright tests and 7/7 openid-client mock tests, plus formatting, documentation, architecture, TypeScript, migration and build checks.
