@@ -37,8 +37,11 @@ The Playwright suite starts the Next.js development server on port 3200 and veri
 
 - default workspace navigation and the empty conversation/artifact states;
 - project-to-project navigation;
+- unknown workspace and project routes rendering the not-found UI with `noindex` metadata;
 - the access-restricted presentation state; and
 - project navigation on a narrow viewport.
+
+The not-found test checks the rendered state and `noindex` metadata rather than requiring an HTTP `404` status. Next.js may start streaming from a route's loading boundary before `notFound()` runs; in that case the response status remains `200` while the not-found UI is rendered. This is expected App Router behavior.
 
 CI installs Chromium with its operating-system dependencies and runs the same suite after the quality-gate build.
 
