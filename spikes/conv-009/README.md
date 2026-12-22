@@ -63,9 +63,10 @@ It currently exercises:
 
 - An opaque `__Host-pei_session` cookie with Secure, HttpOnly, SameSite=Lax, Path=/ and no Domain.
 - SHA-256 digest-only session lookup; the raw session token is not stored in PostgreSQL.
-- AES-256-GCM encryption of the access/refresh/ID token set at rest, using a versioned test envelope and authenticated associated data.
+- AES-256-GCM encryption of the access/refresh/ID token set at rest, using a versioned test envelope and authenticated associated data bound to the session ID, principal key, issuer and subject.
 - Compare-and-swap session-token rotation, with only one winner when two callers try to rotate the same old cookie concurrently.
 - PostgreSQL advisory-lock serialization around real `openid-client.refreshTokenGrant` calls to a loopback mock issuer. Two concurrent calls consume successive refresh-token generations and persist the newest generation.
+- A refresh compare-and-swap that refuses to persist a rotated token pair if the session expires or is revoked while the remote grant is in flight.
 - A refresh compare-and-swap that refuses to persist a rotated token pair if the session expires or is revoked while the remote grant is in flight.
 - User-wide revocation of all active sessions for a principal.
 
