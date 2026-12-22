@@ -620,4 +620,5 @@ test("cursor pagination traverses identical-timestamp messages without gaps, dup
       firstPage.nextCursor,
     ),
     (error) => error instanceof ConversationError && error.statusCode === 400,
-  );});
+  );
+});
