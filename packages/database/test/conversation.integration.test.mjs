@@ -137,11 +137,11 @@ test("persists a conversation, renames it, and stores idempotent user messages",
   );
 
   assert.deepEqual(
-    messages.map((message) => message.id),
+    messages.messages.map((message) => message.id),
     [first.id, second.id],
   );
   assert.deepEqual(
-    messages.map((message) => message.content),
+    messages.messages.map((message) => message.content),
     [
       "We need a conversational product workspace.",
       "It should preserve the project's decisions.",
@@ -388,7 +388,7 @@ test("archived projects are read-only", async (t) => {
     conversation.id,
   );
   assert.deepEqual(
-    existingMessages.map((message) => message.id),
+    existingMessages.messages.map((message) => message.id),
     [original.id],
   );
 
@@ -429,7 +429,7 @@ test("archived projects are read-only", async (t) => {
     conversation.id,
   );
   assert.deepEqual(
-    afterRejectedWrites.map((message) => message.id),
+    afterRejectedWrites.messages.map((message) => message.id),
     [original.id],
   );
 });
@@ -475,7 +475,7 @@ test("concurrent retries with the same client message ID persist exactly one mes
     conversation.id,
   );
   assert.deepEqual(
-    messages.map((message) => message.id),
+    messages.messages.map((message) => message.id),
     [first.id],
   );
 });
@@ -531,7 +531,7 @@ test("concurrent reuse of one client message ID with different content conflicts
     project.id,
     conversation.id,
   );
-  assert.equal(messages.length, 1);
+  assert.equal(messages.messages.length, 1);
 });
 
 test("cursor pagination traverses identical-timestamp messages without gaps, duplicates, or cross-conversation reuse", async (t) => {
