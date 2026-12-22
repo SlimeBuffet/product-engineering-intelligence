@@ -11,17 +11,18 @@ ADRs record decisions that affect system structure, technology, contracts, or op
 
 ## Decision index
 
-| ADR                                                        | Decision                                               | Status                                                               |
-| ---------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------- |
-| [0001](../08-ADR-0001-INITIAL-TECHNICAL-BASELINE.md)       | Initial technical baseline overview                    | Proposed                                                             |
-| [0002](ADR-0002-runtime-and-application-platform.md)       | Node.js, web, API, and workspace platform              | Accepted with version pinning at implementation                      |
-| [0003](ADR-0003-contract-validation.md)                    | Runtime contract validation                            | Proposed pending implementation spike                                |
-| [0004](ADR-0004-persistence-and-migrations.md)             | PostgreSQL and data-access strategy                    | PostgreSQL accepted; ORM proposed                                    |
-| [0005](ADR-0005-workflow-and-event-processing.md)          | Event processing and durable workflow boundary         | Accepted for Phase 0–1; Temporal deferred                            |
-| [0006](ADR-0006-workspace-project-identity.md)             | Tenant boundary, membership roles, and project scoping | Accepted for the initial identity model                              |
-| [0007](ADR-0007-observability-baseline.md)                 | API logs, metrics, request correlation, and tracing    | Accepted for the initial API baseline                                |
-| [0008](ADR-0008-authentication-and-authorization.md)       | Replaceable OIDC JWT resource-server adapter           | Proposed pending independent security review and live IdP smoke test |
-| [0009](ADR-0009-browser-authentication-session-and-bff.md) | Browser login, server-side sessions, and API BFF       | Proposed pending implementation spike and security validation        |
+| ADR                                                        | Decision                                                    | Status                                                                               |
+| ---------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [0001](../08-ADR-0001-INITIAL-TECHNICAL-BASELINE.md)       | Initial technical baseline overview                         | Proposed                                                                             |
+| [0002](ADR-0002-runtime-and-application-platform.md)       | Node.js, web, API, and workspace platform                   | Accepted with version pinning at implementation                                      |
+| [0003](ADR-0003-contract-validation.md)                    | Runtime contract validation                                 | Proposed pending implementation spike                                                |
+| [0004](ADR-0004-persistence-and-migrations.md)             | PostgreSQL and data-access strategy                         | PostgreSQL accepted; ORM proposed                                                    |
+| [0005](ADR-0005-workflow-and-event-processing.md)          | Event processing and durable workflow boundary              | Accepted for Phase 0–1; Temporal deferred                                            |
+| [0006](ADR-0006-workspace-project-identity.md)             | Tenant boundary, membership roles, and project scoping      | Accepted for the initial identity model                                              |
+| [0007](ADR-0007-observability-baseline.md)                 | API logs, metrics, request correlation, and tracing         | Accepted for the initial API baseline                                                |
+| [0008](ADR-0008-authentication-and-authorization.md)       | Replaceable OIDC JWT resource-server adapter                | Proposed pending independent security review and live IdP smoke test                 |
+| [0009](ADR-0009-ai-provider-adapter.md)                    | Provider-neutral AI adapter and OpenAI-compatible transport | Proposed pending CI and maintainer review                                            |
+| [0010](ADR-0010-browser-authentication-session-and-bff.md) | Browser login, server-side sessions, and API BFF            | Proposed pending production implementation, security review, and live IdP validation |
 
 ## Required ADR sections
 

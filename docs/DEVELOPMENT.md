@@ -70,6 +70,10 @@ A workspace package must expose only its intended public entry point. Do not imp
 ## API baseline
 
 - The API binds to HOST and PORT (defaults: 127.0.0.1 and 3001).
+- The API constructs the shared `@pei/auth` OIDC JWT adapter from `AUTH_ISSUER`, `AUTH_AUDIENCE`, and `AUTH_JWKS_URL`; these three settings must be supplied together.
+- Production startup requires a configured OIDC adapter whenever workspace or conversation routes are enabled. Development/test can start without an IdP, but protected routes reject requests with 401.
+- Only RS256/ES256 access tokens using the RFC 9068 `at+jwt` profile are accepted. Actor IDs are derived from the exact issuer and subject; client-supplied actor headers are ignored.
+- JWKS lookup failures return a sanitized 503. Authorization and credential-bearing headers are redacted from logs.
 - NODE_ENV accepts development, test, or production.
 - The server generates request IDs; caller-supplied request IDs are not trusted.
 - Every response includes the x-request-id header.
@@ -93,7 +97,7 @@ The local Compose service uses the PostgreSQL 18.7 official image. The package p
 - Integration tests create uniquely named pei_test_* databases using TEST_DATABASE_ADMIN_URL, then terminate and drop only those generated databases.
 - The test harness never drops DATABASE_URL's database.
 
-The first migration creates only the pei schema and platform_metadata table. Workspace, project, conversation, requirement and task tables will be introduced with their owning domain tasks.
+The migration chain creates the pei schema and platform metadata, then the workspace/project identity and event/outbox foundation. CONV-002 adds workspace/project-scoped conversation and message persistence with database-enforced foreign keys and checks. Requirement and task tables will be introduced with their owning domain tasks.
 
  
 ## Workspace and project identity
@@ -105,33 +109,37 @@ The first migration creates only the pei schema and platform_metadata table. Wor
 - Members may read/create projects. Only owner/admin roles may update projects or link repository metadata.
 - Repository links store credential-free HTTPS GitHub URL metadata only; OAuth tokens and installation secrets belong in the auth/integration secret store, not this table.
 - Composite database constraints prevent a repository link from pairing a project ID with a different workspace ID.
-- Protected API routes use the configured `@pei/auth` adapter to derive actor identity from a verified Bearer access token. When no adapter is configured in development/test, the default resolver denies protected requests with 401; production startup requires complete OIDC issuer, audience, and JWKS configuration.
+- Workspace and conversation routes use the same trusted actor resolver. The API server constructs it from the BASE-009 OIDC adapter; tests may inject a resolver directly.
 
- 
-## Authentication and authorization
+## Conversation API
 
-The API uses a replaceable resource-server adapter in `@pei/auth`. Its initial implementation verifies OAuth JWT access tokens using the [RFC 9068 access-token profile](https://www.rfc-editor.org/rfc/rfc9068.html) and a configured remote JWKS endpoint. The verifier requires `typ=at+jwt` or `typ=application/at+jwt`, plus the profile's `client_id` and `jti` claims, to prevent an OpenID Connect ID token from being accepted as an API access token. Providers that issue proprietary JWT access-token formats must use a separately reviewed adapter/profile rather than weakening this verifier. It does not implement an identity-provider login page or issue tokens itself.
+The conversation API is registered under the workspace/project namespace:
 
-Configure these values in `apps/api/.env` or the deployment secret/configuration system:
+| Method | Path | Behavior |
+|---|---|---|
+| POST | `/v1/workspaces/:workspaceId/projects/:projectId/conversations` | Create a conversation |
+| GET | `/v1/workspaces/:workspaceId/projects/:projectId/conversations` | List conversations |
+| GET | `/v1/workspaces/:workspaceId/projects/:projectId/conversations/:conversationId` | Read a conversation |
+| PATCH | `/v1/workspaces/:workspaceId/projects/:projectId/conversations/:conversationId` | Rename an active conversation |
+| GET | `/v1/workspaces/:workspaceId/projects/:projectId/conversations/:conversationId/messages` | List messages; optional `limit` is 1–100 and defaults to 50 |
+| POST | `/v1/workspaces/:workspaceId/projects/:projectId/conversations/:conversationId/messages` | Append a user message |
 
-| Variable | Required | Default | Purpose |
-|---|---|---|---|
-| `AUTH_ISSUER` | Together with audience and JWKS URL | — | Exact JWT issuer |
-| `AUTH_AUDIENCE` | Together with issuer and JWKS URL | — | This API's audience |
-| `AUTH_JWKS_URL` | Together with issuer and audience | — | Trusted signing-key set URL |
-| `AUTH_ALLOWED_ALGORITHMS` | No | `RS256,ES256` | Asymmetric signing algorithms |
-| `AUTH_MAX_TOKEN_AGE_SECONDS` | No | `3600` | Maximum token age, 60–86400 seconds |
-| `AUTH_CLOCK_TOLERANCE_SECONDS` | No | `5` | Clock skew allowance, 0–60 seconds |
-| `AUTH_JWKS_TIMEOUT_MS` | No | `5000` | Remote signing-key fetch timeout |
-| `AUTH_JWKS_CACHE_MAX_AGE_MS` | No | `300000` | Maximum age of a cached signing-key set, 30000–3600000 milliseconds |
+All routes require a trusted actor from the server-side authentication resolver. A missing resolver or unauthenticated request returns 401; caller-supplied actor IDs, workspace/project/conversation scope, and message roles are rejected as unknown input fields. Domain operations re-check workspace membership and resource scope in the persistence transaction.
 
-- Configure issuer, audience, and JWKS URL together. A partial configuration prevents startup.
-- Production startup fails if authentication is not configured. Development/test may omit it, but protected workspace routes still return 401.
-- Remote identity/JWKS URLs must use HTTPS. HTTP is accepted only for loopback development/test endpoints.
-- Only compact RFC 9068 JWT Bearer access tokens are accepted. The JOSE `typ` header must be `at+jwt` or `application/at+jwt`; `client_id` and `jti` are required. Tokens in cookies, query strings, request bodies, and custom actor headers are not accepted.
-- The configured issuer is matched as an exact string, as required by the access-token profile.
-- Actor IDs are derived from a SHA-256 digest of issuer plus subject. Membership and workspace roles remain authoritative in PostgreSQL; token scopes do not grant workspace membership.
-- A JWKS/network outage fails closed with a generic 503 response. Invalid, expired, wrong-issuer, wrong-audience, or incorrectly signed tokens return 401.
-- A cached JWKS may continue trusting a removed signing key until the cache expires. The default window is five minutes; set `AUTH_JWKS_CACHE_MAX_AGE_MS` to match the identity provider's key-revocation requirements.
-- Do not place bearer tokens or identity-provider secrets in source control, screenshots, task prompts, or logs.
-- The initial baseline does not create browser sessions. Before adding cookie sessions, define HttpOnly/Secure/SameSite, token rotation, logout/revocation, CSRF, and origin protections.
+In production, enabling workspace or conversation services without a configured OIDC adapter makes application startup fail. The API server builds the adapter from the `AUTH_*` environment variables and injects one resolver into both route groups. In development/test, the adapter may be omitted; all protected routes then fail closed with 401. The exact issuer, audience, JWKS URL, key-rotation policy, and outage behavior must still be smoke-tested against the selected real identity provider before production deployment.
+
+User message submissions may include `clientMessageId` to make retries safe. Reusing the same ID with the same content returns the original message; reusing it with different content returns 409. The API does not invoke a model and does not stream assistant responses yet.
+
+## AI provider adapter
+
+The `@pei/ai-providers` workspace package exposes a provider-neutral interface, model registry, deterministic mock adapter, and an OpenAI-compatible HTTP adapter. Business modules should depend on the internal interface and must not import vendor SDKs directly.
+
+- Configure `AI_OPENAI_COMPATIBLE_BASE_URL` and `AI_OPENAI_COMPATIBLE_API_KEY` in the server environment. Keep the key out of frontend configuration, source control, task artifacts, and logs.
+- The adapter accepts HTTPS endpoints. Plain HTTP is allowed only for loopback development endpoints such as `127.0.0.1`.
+- `AI_OPENAI_COMPATIBLE_MODELS` optionally restricts enabled model IDs using a comma-separated allowlist.
+- `AI_OPENAI_COMPATIBLE_TIMEOUT_MS` defaults to 60000 and is bounded to 100–600000 milliseconds.
+- Generation supports text messages and JSON-object response mode. Streaming uses server-sent events and reports a normalized completion record with model identity, latency, and token usage when the provider supplies it.
+- Provider errors use stable codes and do not copy raw upstream response bodies into public error messages.
+- The mock adapter is deterministic and requires no paid API or external network service; it is used by unit/contract tests.
+
+The first adapter intentionally does not claim support for tool calling, image/audio inputs, embeddings, or provider-specific fine-tuning. Add those capabilities through explicit interface changes and adapter contract tests rather than leaking vendor fields into application modules.

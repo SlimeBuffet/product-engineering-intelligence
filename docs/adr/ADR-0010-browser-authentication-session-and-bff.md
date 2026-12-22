@@ -1,6 +1,6 @@
-# ADR-0009: Browser Authentication, Session, and BFF Boundary
+# ADR-0010: Browser Authentication, Session, and BFF Boundary
 
-- Status: Proposed pending implementation spike, independent security review, and live identity-provider validation
+- Status: Proposed pending production BFF implementation, independent security review, and live identity-provider validation
 - Date: 2026-12-22
 - Decision owners: Project maintainers
 - Scope: Next.js browser authentication, server-side sessions, and the conversation API BFF
@@ -12,7 +12,7 @@ The Fastify API is an OAuth JWT access-token resource server. It accepts a Beare
 
 The Next.js workspace must call that API without exposing access or refresh tokens to browser JavaScript. A browser-facing session also introduces risks that the API resource-server adapter does not solve: session fixation, theft and replay, CSRF, callback replay, refresh-token races, open redirects, and proxy-based SSRF.
 
-CONV-007 requires a provider-neutral design before a concrete OIDC client/session library is selected. BASE-009 / PR #40 remains subject to independent security review and a live smoke test against the selected provider; this ADR does not waive those gates.
+CONV-007 requires a provider-neutral design before a concrete OIDC client/session library is selected. BASE-009 / PR #54 remains subject to independent security review and a live smoke test against the selected provider; this ADR does not waive those gates.
 
 ## Decision
 
@@ -132,17 +132,27 @@ This ADR records a proposed security boundary; it does not claim the browser ses
 
 Before implementation is promoted beyond a draft:
 
-- Complete a library comparison/spike and record the selected library and pinned version in the implementation PR.
+- Treat the existing CONV-009/CONV-010/CONV-011 mock prototypes as feasibility evidence only. Before production, select a provider-neutral OIDC client and pin its version in the implementation PR after reviewing the exact required behavior and upgrade policy.
 - Add unit and integration tests for state/nonce mismatch, callback replay, PKCE binding, ID-token validation, session fixation prevention, session rotation, idle/absolute expiry, encrypted token storage, key rotation, concurrent refresh, logout/revocation, CSRF, origin validation, and proxy allowlisting.
 - Add browser tests proving that session identifiers and bearer tokens are absent from localStorage, sessionStorage, rendered markup, URLs, logs, and error payloads.
 - Complete independent security review of the browser session/BFF boundary.
 - Execute the provider-specific staging smoke test after the deployment owner selects an IdP and supplies the actual issuer, client, redirect, audience, JWKS, and revocation configuration.
 - Preserve the BASE-009 independent review and live API resource-server smoke-test gates. This ADR does not replace them.
 
+## Feasibility evidence
+
+The repository now has isolated mock-provider feasibility work, but none of it is a production selection or live identity-provider validation:
+
+- [CONV-009 / PR #60](https://github.com/SlimeBuffet/product-engineering-intelligence/pull/60) exercises Authorization Code + PKCE against a mock OIDC provider.
+- [CONV-010 / PR #62](https://github.com/SlimeBuffet/product-engineering-intelligence/pull/62) compares Better Auth OIDC/session behavior against the same security requirements.
+- [CONV-011 / PR #64](https://github.com/SlimeBuffet/product-engineering-intelligence/pull/64) and [PR #65](https://github.com/SlimeBuffet/product-engineering-intelligence/pull/65) test digest-only sessions, encrypted token envelopes, refresh serialization, and fail-closed recovery using PostgreSQL and mock providers.
+
+The current leading feasibility path is an application-owned `openid-client` integration, but its session/key material and secret resolver remain test-only. Production still requires a real KMS/Vault integration, BFF implementation, selected IdP, live provider tests, multi-instance operation checks, and independent security review. ADR-0010 therefore remains Proposed.
+
 ## References
 
 - Related issue: [CONV-007 / #56](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/56)
 - Related issue: [BASE-009 / #25](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/25)
-- Related PR: [BASE-009 / #40](https://github.com/SlimeBuffet/product-engineering-intelligence/pull/40)
+- Related PR: [BASE-009 / #40](https://github.com/SlimeBuffet/product-engineering-intelligence/pull/54)
 - Related ADR: [ADR-0008 — Authentication and authorization baseline](ADR-0008-authentication-and-authorization.md)
 - Related implementation: [CONV-003 / PR #54](https://github.com/SlimeBuffet/product-engineering-intelligence/pull/54)

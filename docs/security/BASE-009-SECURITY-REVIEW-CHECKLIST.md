@@ -1,7 +1,8 @@
 # BASE-009: Independent Security Review Checklist
 
 - Review status: **NOT STARTED**
-- Target pull request: [PR #40](https://github.com/SlimeBuffet/product-engineering-intelligence/pull/40)
+- Target pull request: [PR #54](https://github.com/SlimeBuffet/product-engineering-intelligence/pull/54)
+- Review target: inspect the exact latest PR head SHA and record it in the review evidence before starting.
 - Review scope: OIDC JWT access-token verification and workspace/project authorization
 - Related deployment procedure: [Identity Provider Smoke Test](BASE-009-IDP-SMOKE-TEST.md)
 
@@ -23,7 +24,7 @@ Complete before recording a decision:
 
 Review the exact head SHA currently proposed for merge. If the PR head changes after review, determine whether the changes affect any reviewed security boundary; require a focused re-review or a full review as appropriate.
 
-The reviewer must not be the author of PR #40. A comment, self-review, green CI run, or maintainer's implementation notes do not count as independent approval.
+The reviewer must not be the author of PR #54. A comment, self-review, green CI run, or maintainer's implementation notes do not count as independent approval.
 
 ## 2. Token profile and claim validation
 
@@ -162,7 +163,7 @@ The independent code review does not complete the live identity-provider smoke t
 
 Required before BASE-009 is closed:
 
-- [ ] Independent review recorded on PR #40 by a reviewer other than the PR author.
+- [ ] Independent review recorded on PR #54 by a reviewer other than the PR author.
 - [ ] Any blocking review findings resolved and re-reviewed.
 - [ ] Identity provider selected and exact issuer/audience/JWKS configuration validated in a protected deployment environment.
 - [ ] Positive and negative token tests completed against the real provider.

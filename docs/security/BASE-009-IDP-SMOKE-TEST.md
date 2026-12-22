@@ -3,7 +3,7 @@
 - Status: **NOT RUN**
 - Scope: production-like deployment of the `@pei/auth` RFC 9068 resource-server adapter
 - Related decision: [ADR-0008](../adr/ADR-0008-authentication-and-authorization.md)
-- Related implementation: [PR #40](https://github.com/SlimeBuffet/product-engineering-intelligence/pull/40)
+- Related implementation: [PR #54](https://github.com/SlimeBuffet/product-engineering-intelligence/pull/54)
 
 This checklist verifies the integration against the identity provider actually selected for deployment. Local JWKS unit tests and passing CI do not replace this exercise.
 

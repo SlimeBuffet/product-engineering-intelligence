@@ -10,13 +10,12 @@
 |---|---|---|
 | `contracts` | Versioned runtime schemas and transport-neutral shared contracts | None |
 | `domain` | Canonical entities, invariants, domain services, command semantics | `contracts` |
-| `auth` | Replaceable identity-provider adapters and token verification | None |
 | `observability` | Logging, metrics, tracing, redaction primitives | None |
 | `database` | PostgreSQL schema, migrations, persistence adapters | `contracts`, `domain`, `observability` |
 | `ai-providers` | Model provider interface and vendor-specific adapters | `contracts`, `observability` |
 | `agent-gateway` | Agent registry/protocols and builder adapters | `contracts`, `observability` |
 | `web` | User-facing Next.js application | `contracts` |
-| `api` | HTTP composition, authentication, authorization, transport mapping | `contracts`, `domain`, `database`, `observability`, `auth`, `ai-providers`, `agent-gateway` |
+| `api` | HTTP composition, authentication, authorization, transport mapping | `contracts`, `domain`, `database`, `observability`, `ai-providers`, `agent-gateway` |
 | `worker` | Background consumers and workflow process composition | `contracts`, `domain`, `database`, `observability`, `ai-providers`, `agent-gateway` |
 
 ## Dependency direction
@@ -24,9 +23,8 @@
 - Dependencies point inward toward contracts and domain rules; adapters never become dependencies of domain logic.
 - `contracts` is the lowest-level shared boundary. It must not import domain, infrastructure, web, or API code.
 - `domain` may use shared contract primitives, but cannot import database, web, API, model SDKs, agent SDKs, or transport frameworks.
-- `database`, `auth`, `ai-providers`, and `agent-gateway` are adapters. They may depend on the stable contracts/domain interfaces they implement, but not on each other's private implementation.
+- `database`, `ai-providers`, and `agent-gateway` are adapters. They may depend on the stable contracts/domain interfaces they implement, but not on each other's private implementation.
 - `web` calls the API over HTTP and shares only versioned contracts with it. It must not import database drivers or server-side provider/agent adapters.
-- `auth` is an identity boundary; it must not import the API framework, domain, database, or frontend.
 - `api` and `worker` are composition roots. They may depend on the internal modules listed above; app-to-app imports are not allowed.
 - Cross-package imports must use the public workspace entry point (`@pei/<package>`), not relative paths into another package's source tree.
 - Workspace dependency graphs must be acyclic.
