@@ -189,3 +189,8 @@ Message roles are constrained to user, assistant, and tool. Text content is non-
 The domain service requires workspace membership and an existing active workspace/project before creating a conversation. It derives message role and all scope IDs server-side. Reusing a client message ID with the same content returns the existing message; reusing it with different content is a conflict. Archived conversations remain readable but cannot be renamed or receive new messages.
 
 The persistence/domain layer is implemented in [PR #52](https://github.com/SlimeBuffet/product-engineering-intelligence/pull/52), now merged into main. The authenticated v1 HTTP routes for listing, creating, reading, and renaming conversations and for listing/adding user messages are proposed in [CONV-003 / Issue #53](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/53). Routes receive their actor from the server authentication resolver and use the same domain membership checks; caller-supplied actor IDs and message roles are not accepted. Model invocation, streaming, cancellation, attachments, archive/restore endpoints, and retention/deletion policies remain out of scope.
+
+
+## Conversation history pagination
+
+Conversation history uses a versioned, workspace/project/conversation-scoped cursor over the stable `(created_at, id)` chronology. The initial page contains the newest messages in chronological order; `before` loads the immediately preceding older page. The existing composite chronology index covers workspace, project, conversation, creation time and message ID, so no migration is required. Offset pagination and unbounded message reads are not used.
