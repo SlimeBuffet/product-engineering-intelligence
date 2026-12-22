@@ -63,7 +63,6 @@ Desktop uses a project sidebar, central conversation area, and artifact panel. T
 
 Use semantic landmarks, descriptive navigation labels, a skip link, visible keyboard focus, and reduced-motion-aware loading feedback when extending the shell. Keep browser-only behavior in the web app; do not import database or domain implementation modules into `apps/web`.
 
-
 ## Server-side conversation API client
 
 The current branch contains a server-only API client foundation at `apps/web/src/server/conversation-api.server.ts`. It exposes only the six existing authenticated conversation API operations and builds upstream paths/methods internally. It validates resource identifiers and bounded request fields, keeps the upstream origin fixed, disables redirects and caching, and sanitizes invalid or unsafe error responses.
