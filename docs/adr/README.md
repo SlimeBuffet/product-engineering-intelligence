@@ -21,6 +21,7 @@ ADRs record decisions that affect system structure, technology, contracts, or op
 | [0006](ADR-0006-workspace-project-identity.md)       | Tenant boundary, membership roles, and project scoping | Accepted for the initial identity model                              |
 | [0007](ADR-0007-observability-baseline.md)           | API logs, metrics, request correlation, and tracing    | Accepted for the initial API baseline                                |
 | [0008](ADR-0008-authentication-and-authorization.md) | Replaceable OIDC JWT resource-server adapter           | Proposed pending independent security review and live IdP smoke test |
+| [0009](ADR-0009-ai-provider-adapter.md)              | Provider-neutral AI adapter and OpenAI-compatible transport | Proposed pending CI and maintainer review       |
 
 ## Required ADR sections
 
