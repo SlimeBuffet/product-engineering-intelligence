@@ -25,7 +25,7 @@ and committed as a separate change.
 - Authorization Code with S256 PKCE; the mock token endpoint verifies the
   submitted verifier against the challenge.
 - Server-side transaction binding for state, PKCE verifier, and nonce.
-- ID-token signature/issuer/audience/nonce validation through the client.
+- ID-token signature/issuer/audience/nonce validation through the client, including rejection of mismatched claims and an invalid signature.
 - Single-use callback transaction consumption.
 - Refresh-token rotation and rejection of a reused refresh token by the mock
   authorization server.
