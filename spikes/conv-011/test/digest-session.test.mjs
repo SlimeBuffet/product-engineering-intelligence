@@ -442,6 +442,29 @@ async function createSignedInSession(email) {
   return sessionCookieHeader.split(";", 1)[0];
 }
 
+async function createAdditionalSignedInSession(email) {
+  const response = await auth.api.signInEmail({
+    body: {
+      email,
+      password: "conv-011-test-password",
+    },
+    asResponse: true,
+  });
+  assert.equal(response.status, 200);
+  const sessionCookieHeader = response.headers
+    .getSetCookie()
+    .find((header) => header.startsWith("__Host-pei_session="));
+  assert.ok(sessionCookieHeader, "second host-only session cookie should be emitted");
+  return sessionCookieHeader.split(";", 1)[0];
+}
+
+function rawTokenFromCookie(cookie) {
+  const cookieValue = decodeURIComponent(
+    cookie.slice("__Host-pei_session=".length),
+  );
+  return cookieValue.split(".", 1)[0];
+}
+
 before(async () => {
   const databaseUrl = process.env.DATABASE_URL;
   assert.ok(databaseUrl, "DATABASE_URL is required for CONV-011");
@@ -557,4 +580,75 @@ test("stores only a SHA-256 session digest and restores the raw token for runtim
     headers: new Headers({ cookie }),
   });
   assert.equal(revoked, null);
+});
+
+
+test("rotates the session digest when Better Auth rotates the raw session token", async () => {
+  const cookie = await createSignedInSession("digest-rotation@example.test");
+  const oldToken = rawTokenFromCookie(cookie);
+  const newToken = `conv-011-rotated-${randomUUID()}-${randomUUID()}`;
+  const context = await auth.$context;
+
+  const updated = await context.internalAdapter.updateSession(oldToken, {
+    token: newToken,
+    updatedAt: new Date(),
+  });
+  assert.equal(updated?.token, newToken);
+
+  const stored = await pool.query(
+    `SELECT "token_digest", "payload" FROM "${SESSION_TABLE}"`,
+  );
+  assert.equal(stored.rowCount, 1);
+  assert.equal(stored.rows[0].token_digest.trim(), digestToken(newToken));
+  assert.notEqual(stored.rows[0].token_digest.trim(), digestToken(oldToken));
+  assert.equal(stored.rows[0].payload.token, undefined);
+
+  assert.equal(await context.internalAdapter.findSession(oldToken), null);
+  const rotated = await context.internalAdapter.findSession(newToken);
+  assert.equal(rotated?.session.token, newToken);
+
+  const oldCookieSession = await auth.api.getSession({
+    headers: new Headers({ cookie }),
+  });
+  assert.equal(oldCookieSession, null);
+});
+
+test("revokes every PostgreSQL-backed session for a user", async () => {
+  const firstCookie = await createSignedInSession("digest-revoke-all@example.test");
+  const firstSession = await auth.api.getSession({
+    headers: new Headers({ cookie: firstCookie }),
+  });
+  assert.ok(firstSession?.user?.id);
+
+  const secondCookie = await createAdditionalSignedInSession(
+    "digest-revoke-all@example.test",
+  );
+  const secondSession = await auth.api.getSession({
+    headers: new Headers({ cookie: secondCookie }),
+  });
+  assert.equal(secondSession?.user?.id, firstSession.user.id);
+
+  const before = await pool.query(
+    `SELECT COUNT(*)::int AS count FROM "${SESSION_TABLE}" WHERE "user_id" = $1`,
+    [firstSession.user.id],
+  );
+  assert.equal(before.rows[0].count, 2);
+
+  const context = await auth.$context;
+  await context.internalAdapter.deleteUserSessions(firstSession.user.id);
+
+  const afterRevoke = await pool.query(
+    `SELECT COUNT(*)::int AS count FROM "${SESSION_TABLE}" WHERE "user_id" = $1`,
+    [firstSession.user.id],
+  );
+  assert.equal(afterRevoke.rows[0].count, 0);
+
+  assert.equal(
+    await auth.api.getSession({ headers: new Headers({ cookie: firstCookie }) }),
+    null,
+  );
+  assert.equal(
+    await auth.api.getSession({ headers: new Headers({ cookie: secondCookie }) }),
+    null,
+  );
 });
