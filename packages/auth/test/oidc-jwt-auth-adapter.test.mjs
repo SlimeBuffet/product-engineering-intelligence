@@ -236,6 +236,39 @@ test("rejects missing, malformed, and non-Bearer credentials without trusting al
   });
 });
 
+test("rejects combined duplicate Bearer credentials and oversized access tokens", async () => {
+  const keys = await makeRsaKeys();
+  await withJwksServer(keys.publicJwk, async ({ issuer, jwksUrl }) => {
+    const adapter = new OidcJwtAuthAdapter({
+      issuer,
+      audience,
+      jwksUrl,
+      allowInsecureLoopback: true,
+    });
+    const validToken = await signAccessToken(keys.privateKey, keys.kid, {
+      iss: issuer,
+    });
+    const oversizedToken = await signAccessToken(keys.privateKey, keys.kid, {
+      iss: issuer,
+      scope: "x".repeat(17_000),
+    });
+
+    assert.equal(
+      await adapter.authenticate({
+        authorizationHeader: `Bearer ${validToken}, Bearer ${validToken}`,
+      }),
+      null,
+    );
+    assert.ok(oversizedToken.length > 16_384);
+    assert.equal(
+      await adapter.authenticate({
+        authorizationHeader: `Bearer ${oversizedToken}`,
+      }),
+      null,
+    );
+  });
+});
+
 test("accepts the full RFC 9068 media type spelling", async () => {
   const keys = await makeRsaKeys();
   await withJwksServer(keys.publicJwk, async ({ issuer, jwksUrl }) => {
