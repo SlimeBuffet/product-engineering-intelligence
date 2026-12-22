@@ -280,6 +280,10 @@ function createDigestSessionDatabase(databasePool) {
                  "expires_at" = $3,
                  "payload" = $4::jsonb
            WHERE "id" = $5
+             AND "token_digest" = $6
+             AND "payload" = $7::jsonb
+             AND "user_id" = $8
+             AND "expires_at" = $9
            RETURNING "id", "token_digest", "user_id", "expires_at", "payload"`,
           [
             nextDigest,
@@ -287,9 +291,14 @@ function createDigestSessionDatabase(databasePool) {
             nextExpiry,
             JSON.stringify(merged),
             current.id,
+            current.token_digest,
+            JSON.stringify(current.payload),
+            current.user_id,
+            current.expires_at,
           ],
         );
 
+        if (!result.rows.length) return null;
         const output = toSession(result.rows[0], new Map());
         if (nextRawToken) output.token = nextRawToken;
         return output;
@@ -301,30 +310,40 @@ function createDigestSessionDatabase(databasePool) {
         if (!where?.length)
           throw new Error("CONV-011 refuses an unscoped session updateMany");
         const rows = await selectSessions(where);
+        let updatedCount = 0;
+        const tokenMap = tokenValuesFor(where);
         for (const row of rows) {
-          const tokenMap = tokenValuesFor(where);
           const oldRawToken = tokenMap.get(row.token_digest);
           const merged = { ...row.payload, ...update, id: row.id };
           delete merged.token;
           const nextRawToken =
             typeof update.token === "string" ? update.token : oldRawToken;
-          await queryable.query(
+          const result = await queryable.query(
             `UPDATE "${SESSION_TABLE}"
                SET "token_digest" = $1,
                    "user_id" = $2,
                    "expires_at" = $3,
                    "payload" = $4::jsonb
-             WHERE "id" = $5`,
+             WHERE "id" = $5
+               AND "token_digest" = $6
+               AND "payload" = $7::jsonb
+               AND "user_id" = $8
+               AND "expires_at" = $9`,
             [
               nextRawToken ? digestToken(nextRawToken) : row.token_digest,
               merged.userId ?? row.user_id,
               merged.expiresAt ?? row.expires_at,
               JSON.stringify(merged),
               row.id,
+              row.token_digest,
+              JSON.stringify(row.payload),
+              row.user_id,
+              row.expires_at,
             ],
           );
+          if (result.rowCount === 1) updatedCount += 1;
         }
-        return rows.length;
+        return updatedCount;
       },
 
       delete: async ({ model, where }) => {
@@ -613,6 +632,43 @@ test("rotates the session digest when Better Auth rotates the raw session token"
     headers: new Headers({ cookie }),
   });
   assert.equal(oldCookieSession, null);
+});
+
+test("allows only one concurrent token rotation from the same session digest", async () => {
+  const cookie = await createSignedInSession("digest-concurrent-rotation@example.test");
+  const oldToken = rawTokenFromCookie(cookie);
+  const firstToken = `conv-011-concurrent-a-${randomUUID()}`;
+  const secondToken = `conv-011-concurrent-b-${randomUUID()}`;
+  const context = await auth.$context;
+
+  const results = await Promise.all([
+    context.adapter.update({
+      model: "session",
+      where: [{ field: "token", value: oldToken }],
+      update: { token: firstToken, updatedAt: new Date() },
+    }),
+    context.adapter.update({
+      model: "session",
+      where: [{ field: "token", value: oldToken }],
+      update: { token: secondToken, updatedAt: new Date() },
+    }),
+  ]);
+
+  const winners = results.filter(Boolean);
+  assert.equal(winners.length, 1);
+  const winningToken = winners[0].token;
+  assert.ok([firstToken, secondToken].includes(winningToken));
+
+  const stored = await pool.query(
+    `SELECT "token_digest", "payload" FROM "${SESSION_TABLE}"`,
+  );
+  assert.equal(stored.rowCount, 1);
+  assert.equal(stored.rows[0].token_digest, digestToken(winningToken));
+  assert.equal(stored.rows[0].payload.token, undefined);
+  assert.equal(await context.internalAdapter.findSession(oldToken), null);
+
+  const restored = await context.internalAdapter.findSession(winningToken);
+  assert.equal(restored?.session.token, winningToken);
 });
 
 test("revokes every PostgreSQL-backed session for a user", async () => {
