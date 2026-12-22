@@ -309,7 +309,11 @@ async function beginLogin(overrides = {}) {
     },
   });
 
-  assert.equal(response.status, 200, "Better Auth should start an SSO sign-in");
+  assert.equal(
+    response.status,
+    200,
+    `Better Auth should start an SSO sign-in: ${await response.clone().text()}`,
+  );
   const payload = await response.json();
   assert.equal(
     typeof payload.url,
@@ -415,9 +419,9 @@ before(async () => {
         defaultSSO: [
           {
             providerId: "pei-mock",
-            issuer,
             domain: "example.test",
             oidcConfig: {
+              issuer,
               clientId: CLIENT_ID,
               clientSecret: CLIENT_SECRET,
               scopes: ["openid", "email", "profile", "offline_access"],
