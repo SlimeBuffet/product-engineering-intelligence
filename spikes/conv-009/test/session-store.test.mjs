@@ -15,6 +15,9 @@ const { Pool } = pg;
 
 const COOKIE_NAME = "__Host-pei_session";
 const CLIENT_ID = "pei-conv-011-session-spike";
+const CLIENT_SECRET = "mock-client-secret-never-persist";
+const CLIENT_SECRET_REFERENCE = "vault://pei/dev/mock-oidc-client";
+const PROVIDER_CONFIG_ID = "mock-issuer";
 const SCHEMA = "pei_conv011_openid_session";
 const TABLE = '"session"';
 const ADVISORY_LOCK_NAMESPACE = 41101;
@@ -26,10 +29,18 @@ let adminPool;
 let pool;
 let mockServer;
 let issuer;
-let redirectUri;
-let oidcConfiguration;
 let refreshCounter = 0;
+let secretManagerReadCount = 0;
 const validRefreshTokens = new Set(["refresh-initial"]);
+const testSecretManager = {
+  async getSecret(reference) {
+    secretManagerReadCount += 1;
+    if (reference !== CLIENT_SECRET_REFERENCE) {
+      throw new Error("OIDC client secret reference is not configured");
+    }
+    return CLIENT_SECRET;
+  },
+};
 
 function sendJson(response, statusCode, payload) {
   response.writeHead(statusCode, {
@@ -133,6 +144,31 @@ function decryptTokenSet(
     decipher.final(),
   ]).toString("utf8");
   return JSON.parse(plaintext);
+}
+
+async function resolveOidcConfiguration() {
+  const result = await pool.query(
+    `SELECT "issuer", "client_id", "client_secret_ref"
+       FROM "oidc_provider_config"
+      WHERE "id" = $1`,
+    [PROVIDER_CONFIG_ID],
+  );
+  const provider = result.rows[0];
+  if (!provider) throw new Error("OIDC provider configuration is missing");
+
+  const clientSecret = await testSecretManager.getSecret(
+    provider.client_secret_ref,
+  );
+  return oidc.discovery(
+    new URL(provider.issuer),
+    provider.client_id,
+    {
+      redirect_uris: [`${provider.issuer}/callback`],
+      response_types: ["code"],
+    },
+    oidc.ClientSecretBasic(clientSecret),
+    { execute: [oidc.allowInsecureRequests] },
+  );
 }
 
 function cookieFor(rawToken) {
@@ -360,12 +396,20 @@ mockServer = createServer(async (request, response) => {
       response_types_supported: ["code"],
       subject_types_supported: ["public"],
       token_endpoint: `${issuer}/token`,
-      token_endpoint_auth_methods_supported: ["none"],
+      token_endpoint_auth_methods_supported: ["client_secret_basic"],
     });
     return;
   }
 
   if (request.method === "POST" && url.pathname === "/token") {
+    const expectedAuthorization = `Basic ${Buffer.from(
+      `${CLIENT_ID}:${CLIENT_SECRET}`,
+    ).toString("base64")}`;
+    if (request.headers.authorization !== expectedAuthorization) {
+      sendJson(response, 401, { error: "invalid_client" });
+      return;
+    }
+
     const form = await readForm(request);
     if (form.get("grant_type") !== "refresh_token") {
       sendJson(response, 400, { error: "unsupported_grant_type" });
@@ -427,6 +471,14 @@ before(async () => {
   await pool.query(
     `CREATE INDEX "session_principal_idx" ON ${TABLE} ("principal_key")`,
   );
+  await pool.query(`
+    CREATE TABLE "oidc_provider_config" (
+      "id" text PRIMARY KEY,
+      "issuer" text NOT NULL,
+      "client_id" text NOT NULL,
+      "client_secret_ref" text NOT NULL
+    )
+  `);
 
   await new Promise((resolve, reject) => {
     mockServer.once("error", reject);
@@ -435,19 +487,16 @@ before(async () => {
   const address = mockServer.address();
   assert.ok(address && typeof address === "object");
   issuer = `http://127.0.0.1:${address.port}`;
-  redirectUri = `${issuer}/callback`;
-
-  // HTTP and allowInsecureRequests are restricted to this loopback-only test.
-  oidcConfiguration = await oidc.discovery(
-    new URL(issuer),
-    CLIENT_ID,
-    {
-      redirect_uris: [redirectUri],
-      response_types: ["code"],
-    },
-    oidc.None(),
-    { execute: [oidc.allowInsecureRequests] },
+  await pool.query(
+    `INSERT INTO "oidc_provider_config"
+      ("id", "issuer", "client_id", "client_secret_ref")
+     VALUES ($1, $2, $3, $4)`,
+    [PROVIDER_CONFIG_ID, issuer, CLIENT_ID, CLIENT_SECRET_REFERENCE],
   );
+
+  // The runtime resolver reads the client secret by reference; only the
+  // reference itself is persisted in the provider configuration table.
+  await resolveOidcConfiguration();
 });
 
 after(async () => {
@@ -461,6 +510,44 @@ after(async () => {
       mockServer.close((error) => (error ? reject(error) : resolve()));
     });
   }
+});
+
+test("resolves dynamic IdP credentials from a secret reference without persisting plaintext", async () => {
+  const readsBefore = secretManagerReadCount;
+  const storedProvider = await pool.query(
+    `SELECT "issuer", "client_id", "client_secret_ref"
+       FROM "oidc_provider_config"
+      WHERE "id" = $1`,
+    [PROVIDER_CONFIG_ID],
+  );
+  assert.equal(storedProvider.rowCount, 1);
+  assert.equal(storedProvider.rows[0].client_secret_ref, CLIENT_SECRET_REFERENCE);
+  assert.equal(
+    JSON.stringify(storedProvider.rows[0]).includes(CLIENT_SECRET),
+    false,
+  );
+
+  const configuration = await resolveOidcConfiguration();
+  assert.equal(secretManagerReadCount, readsBefore + 1);
+
+  validRefreshTokens.clear();
+  validRefreshTokens.add("refresh-secret-probe");
+  refreshCounter = 0;
+  const tokens = await oidc.refreshTokenGrant(
+    configuration,
+    "refresh-secret-probe",
+  );
+  assert.equal(tokens.access_token, "access-1");
+  assert.equal(validRefreshTokens.has("refresh-1"), true);
+
+  const storedAgain = await pool.query(
+    `SELECT "client_secret_ref" FROM "oidc_provider_config" WHERE "id" = $1`,
+    [PROVIDER_CONFIG_ID],
+  );
+  assert.equal(
+    JSON.stringify(storedAgain.rows).includes(CLIENT_SECRET),
+    false,
+  );
 });
 
 test("stores only a session-token digest and encrypted OIDC tokens, then restores by cookie", async () => {
@@ -566,8 +653,8 @@ test("serializes concurrent openid-client refresh grants and persists the newest
     },
   });
 
-  const grant = (refreshToken) =>
-    oidc.refreshTokenGrant(oidcConfiguration, refreshToken);
+  const grant = async (refreshToken) =>
+    oidc.refreshTokenGrant(await resolveOidcConfiguration(), refreshToken);
   const results = await Promise.all([
     refreshSessionTokens(session.id, grant),
     refreshSessionTokens(session.id, grant),
@@ -592,8 +679,11 @@ test("serializes concurrent openid-client refresh grants and persists the newest
   assert.equal(current?.refreshGeneration, 2);
   assert.equal(current?.tokenSet.refresh_token, "refresh-2");
   assert.equal(current?.tokenSet.access_token, "access-2");
-  await assert.rejects(() =>
-    oidc.refreshTokenGrant(oidcConfiguration, "refresh-initial"),
+  await assert.rejects(async () =>
+    oidc.refreshTokenGrant(
+      await resolveOidcConfiguration(),
+      "refresh-initial",
+    ),
   );
 });
 
@@ -623,7 +713,10 @@ test("does not persist rotated tokens if the session expires during the remote r
             WHERE "id" = $1`,
           [session.id],
         );
-        return oidc.refreshTokenGrant(oidcConfiguration, refreshToken);
+        return oidc.refreshTokenGrant(
+          await resolveOidcConfiguration(),
+          refreshToken,
+        );
       }),
     /session refresh compare-and-swap failed/,
   );
