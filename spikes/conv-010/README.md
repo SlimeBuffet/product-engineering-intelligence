@@ -22,13 +22,13 @@ The SSO plugin is a separate package. The prototype uses a statically configured
 ## What the harness exercises
 
 - Real Better Auth SSO handler with a local mock OIDC issuer.
-- Authorization Code + PKCE S256, state and nonce.
-- ID-token issuer/audience/nonce/signature checks and UserInfo subject matching.
+- Authorization Code + PKCE S256 and state. The current Better Auth code-flow request does not include `nonce`, which is optional for `response_type=code` in OIDC.
+- ID-token issuer/audience/signature checks and UserInfo subject matching. Nonce binding is reported as a library behavior gap: the tested code flow omits a nonce request parameter.
 - Single-use callback behavior.
 - Database-backed sessions, session cookie attributes and revocation.
 - OAuth token encryption using `account.encryptOAuthTokens: true`, verified by querying PostgreSQL for plaintext test credentials.
 - Refresh-token rotation through Better Auth's account refresh API and the mock token endpoint.
-- Trusted-origin rejection for an untrusted browser Origin.
+- CSRF/Origin rejection on a state-changing authenticated sign-out request.
 - A report of whether the database session token is distinct from the value sent in the cookie (ADR-0009 requires a digest-only database representation).
 
 The mock server runs on loopback HTTP, uses an ephemeral RSA key, and never represents a live identity provider. The app origin is synthetic and requests are passed directly to Better Auth's Request handler; no real browser or TLS termination is exercised.
