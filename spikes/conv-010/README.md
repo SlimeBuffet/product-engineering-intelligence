@@ -45,12 +45,12 @@ The mock server runs on loopback HTTP, uses an ephemeral RSA key, and never repr
 
 Passing CI proves only the tested mock integration and database behavior. It does not complete CONV-007, select Better Auth for production, satisfy the BASE-009 independent security review, or replace the live IdP smoke test.
 
-
 ## CI evidence — 2026-12-22
 
 [CI #432](https://github.com/SlimeBuffet/product-engineering-intelligence/actions/runs/50997578350) passed on exact PR head `657df0ba77ca6df94bade4acc24f71d9b427e02a`.
 
 The 10 Better Auth integration tests passed. Key observations:
+
 - The mock Authorization Code request includes state and S256 PKCE, but no `nonce` parameter.
 - The exact `__Host-pei_session` name and Secure/HttpOnly/SameSite=Lax/Path=/ attributes (without Domain) are emitted by the handler when `useSecureCookies: false` and the cookie's `secure: true` attribute is explicitly configured. Real browser/proxy enforcement remains untested.
 - OAuth access and refresh tokens are not stored as the mock plaintext credentials when `account.encryptOAuthTokens: true`.
