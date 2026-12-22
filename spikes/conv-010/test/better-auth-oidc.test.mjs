@@ -311,6 +311,7 @@ async function beginLogin(overrides = {}) {
     body: {
       providerId: "pei-mock",
       callbackURL: `${APP_ORIGIN}/signed-in`,
+      errorCallbackURL: `${APP_ORIGIN}/sso-error`,
     },
   });
 
@@ -358,6 +359,22 @@ async function finishLogin(flow) {
     setCookiePairs(response.headers),
   );
   return { response, cookie, setCookies: setCookiePairs(response.headers) };
+}
+
+function assertErrorRedirect(response, label) {
+  const location = response.headers.get("location");
+  assert.equal(response.status, 302, `${label}: expected Better Auth error redirect`);
+  assert.ok(location, `${label}: error redirect should include Location`);
+  const target = new URL(location, APP_ORIGIN);
+  assert.equal(
+    target.pathname,
+    "/sso-error",
+    `${label}: expected error callback, got ${target.pathname}`,
+  );
+  assert.ok(
+    target.searchParams.has("error"),
+    `${label}: error callback should include an error code`,
+  );
 }
 
 before(async () => {
@@ -480,7 +497,17 @@ test("completes OIDC callback, creates a database session and emits the configur
     .split(";")
     .map((part) => part.trim())
     .find((part) => part.startsWith("__Host-pei_session="));
-  assert.ok(sessionCookie, "host session cookie should be present");
+  const responseCookieNames = result.setCookies.map((value) =>
+    value.split("=", 1)[0],
+  );
+  const jarCookieNames = result.cookie
+    .split(";")
+    .map((part) => part.trim().split("=", 1)[0])
+    .filter(Boolean);
+  assert.ok(
+    sessionCookie,
+    `host session cookie should be present; response=${JSON.stringify(responseCookieNames)}, jar=${JSON.stringify(jarCookieNames)}`,
+  );
 
   const cookieHeader = result.setCookies.find((value) =>
     value.startsWith("__Host-pei_session="),
@@ -537,10 +564,7 @@ test("rejects callback replay after its state has been consumed", async () => {
   assert.ok(first.response.status === 302 || first.response.status === 200);
 
   const replay = await completeLogin(flow);
-  assert.ok(
-    replay.status >= 400,
-    `replayed callback should be rejected, got ${replay.status}`,
-  );
+  assertErrorRedirect(replay, "replayed callback");
 });
 
 test("rejects an untrusted Origin on session sign-out", async () => {
@@ -568,31 +592,22 @@ test("rejects an untrusted Origin on session sign-out", async () => {
 test("rejects ID tokens with a mismatched issuer", async () => {
   const flow = await beginLogin({ issuer: `${issuer}/wrong` });
   const callback = await completeLogin(flow);
-  assert.ok(
-    callback.status >= 400,
-    `wrong issuer should be rejected, got ${callback.status}`,
-  );
+  assertErrorRedirect(callback, "mismatched issuer");
 });
 
 test("rejects ID tokens for another audience", async () => {
   const flow = await beginLogin({ audience: "other-client" });
   const callback = await completeLogin(flow);
-  assert.ok(
-    callback.status >= 400,
-    `wrong audience should be rejected, got ${callback.status}`,
-  );
+  assertErrorRedirect(callback, "mismatched audience");
 });
 
 test("rejects ID tokens with an invalid JWS signature", async () => {
   const flow = await beginLogin({ badSignature: true });
   const callback = await completeLogin(flow);
-  assert.ok(
-    callback.status >= 400,
-    `invalid signature should be rejected, got ${callback.status}`,
-  );
+  assertErrorRedirect(callback, "invalid JWS signature");
 });
 
-test("refreshes an SSO account token and persists the rotated encrypted credentials", async () => {
+test("records that Better Auth core refresh does not support SSO provider accounts", async () => {
   const flow = await beginLogin();
   const result = await finishLogin(flow);
   assert.ok(result.response.status === 302 || result.response.status === 200);
@@ -602,25 +617,29 @@ test("refreshes an SSO account token and persists the rotated encrypted credenti
     `SELECT id, "accessToken", "refreshToken" FROM ${table} ORDER BY "createdAt" DESC LIMIT 1`,
   );
   assert.equal(account.rowCount, 1);
+  assert.notEqual(account.rows[0].accessToken, ACCESS_TOKEN);
+  assert.notEqual(account.rows[0].refreshToken, REFRESH_TOKEN);
 
-  const refreshed = await auth.api.refreshToken({
-    body: { accountId: account.rows[0].id },
-    headers: new Headers({ cookie: result.cookie }),
-  });
-  assert.ok(refreshed, "Better Auth should complete its account refresh API");
+  let refreshError;
+  try {
+    await auth.api.refreshToken({
+      body: { accountId: account.rows[0].id },
+      headers: new Headers({ cookie: result.cookie }),
+    });
+  } catch (error) {
+    refreshError = error;
+  }
+
+  assert.ok(refreshError, "core refresh API should reject an unsupported SSO account");
+  assert.equal(
+    refreshError.body?.code ?? refreshError.code,
+    "PROVIDER_NOT_SUPPORTED",
+  );
   assert.equal(
     refreshGrantCount,
-    1,
-    "the mock issuer should receive exactly one refresh grant",
+    0,
+    "the mock issuer should not receive a refresh grant from the unsupported API",
   );
-
-  const rotated = await authPool.query(
-    `SELECT "accessToken", "refreshToken" FROM ${table} WHERE id = $1`,
-    [account.rows[0].id],
-  );
-  assert.equal(rotated.rowCount, 1);
-  assert.notEqual(rotated.rows[0].accessToken, ROTATED_ACCESS_TOKEN);
-  assert.notEqual(rotated.rows[0].refreshToken, ROTATED_REFRESH_TOKEN);
 });
 
 test("revokes the database-backed session on sign-out", async () => {
