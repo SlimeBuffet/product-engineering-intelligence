@@ -435,16 +435,7 @@ mockServer = createServer(async (request, response) => {
       presentedClientId !== CLIENT_ID ||
       presentedClientSecret !== CLIENT_SECRET
     ) {
-      sendJson(response, 401, {
-        error: "invalid_client",
-        error_description: [
-          `basic=${Boolean(basicMatch)}`,
-          `client_id_match=${presentedClientId === CLIENT_ID}`,
-          `client_secret_match=${presentedClientSecret === CLIENT_SECRET}`,
-          `client_id_length=${presentedClientId.length}`,
-          `client_secret_length=${presentedClientSecret.length}`,
-        ].join(";"),
-      });
+      sendJson(response, 401, { error: "invalid_client" });
       return;
     }
 
