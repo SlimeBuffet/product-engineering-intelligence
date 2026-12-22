@@ -572,7 +572,7 @@ test("cursor pagination traverses identical-timestamp messages without gaps, dup
   assert.equal(page.hasMore, true);
   assert.ok(page.nextCursor);
 
-  const allMessages = [...page.messages];
+  const pages = [page.messages];
   while (page.nextCursor) {
     page = await service.listMessages(
       "owner_one",
@@ -582,8 +582,9 @@ test("cursor pagination traverses identical-timestamp messages without gaps, dup
       50,
       page.nextCursor,
     );
-    allMessages.push(...page.messages);
+    pages.unshift(page.messages);
   }
+  const allMessages = pages.flat();
 
   assert.equal(allMessages.length, 125);
   assert.equal(new Set(allMessages.map((message) => message.id)).size, 125);
