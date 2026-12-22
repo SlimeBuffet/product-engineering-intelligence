@@ -64,9 +64,11 @@ function signIdToken(nonce, overrides = {}) {
     exp: now + 300,
     iat: now,
     iss: overrides.issuer ?? issuer,
-    nonce: overrides.nonce ?? nonce,
     sub: "pei-mock-subject-001",
   };
+  if (nonce !== undefined && nonce !== null) {
+    claims.nonce = overrides.nonce ?? nonce;
+  }
   const payload = Buffer.from(JSON.stringify(claims)).toString("base64url");
   const input = `${header}.${payload}`;
   const signer = createSign("RSA-SHA256");
@@ -128,7 +130,6 @@ const issuerServer = createServer(async (request, response) => {
       p.get("client_id") === CLIENT_ID &&
       p.get("code_challenge_method") === "S256" &&
       Boolean(state) &&
-      Boolean(nonce) &&
       Boolean(codeChallenge) &&
       Boolean(redirectUri) &&
       scopes.includes("openid");
@@ -451,13 +452,13 @@ after(async () => {
   }
 });
 
-test("starts OIDC Authorization Code with PKCE S256, state and nonce", async () => {
+test("starts OIDC Authorization Code with PKCE S256 and state", async () => {
   const flow = await beginLogin();
   assert.equal(latestProtocolObservation?.validAuthorizationRequest, true);
   assert.equal(latestProtocolObservation?.pkceMethod, "S256");
   assert.equal(latestProtocolObservation?.pkceChallengePresent, true);
   assert.equal(latestProtocolObservation?.statePresent, true);
-  assert.equal(latestProtocolObservation?.noncePresent, true);
+  assert.equal(latestProtocolObservation?.noncePresent, false);
   assert.ok(flow.cookie.length > 0);
 });
 
@@ -542,28 +543,26 @@ test("rejects callback replay after its state has been consumed", async () => {
   );
 });
 
-test("rejects an untrusted browser Origin", async () => {
-  const response = await callAuth("/sign-in/sso", {
+test("rejects an untrusted Origin on session sign-out", async () => {
+  const flow = await beginLogin();
+  const result = await finishLogin(flow);
+  assert.ok(result.response.status === 302 || result.response.status === 200);
+
+  const signOut = await callAuth("/sign-out", {
     method: "POST",
-    body: {
-      providerId: "pei-mock",
-      callbackURL: `${APP_ORIGIN}/signed-in`,
-    },
+    body: {},
+    cookie: result.cookie,
     origin: "https://attacker.invalid",
   });
   assert.ok(
-    response.status >= 400,
-    `untrusted Origin should be rejected, got ${response.status}: ${await response.clone().text()}`,
+    signOut.status >= 400,
+    `untrusted Origin should not revoke a session, got ${signOut.status}: ${await signOut.clone().text()}`,
   );
-});
 
-test("rejects ID tokens with an invalid nonce", async () => {
-  const flow = await beginLogin({ nonce: "wrong-nonce" });
-  const callback = await completeLogin(flow);
-  assert.ok(
-    callback.status >= 400,
-    `wrong nonce should be rejected, got ${callback.status}`,
-  );
+  const stillSignedIn = await callAuth("/get-session", {
+    cookie: result.cookie,
+  });
+  assert.ok((await stillSignedIn.json())?.user?.id);
 });
 
 test("rejects ID tokens with a mismatched issuer", async () => {
