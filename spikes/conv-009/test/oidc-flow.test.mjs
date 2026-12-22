@@ -398,10 +398,16 @@ test("rejects concurrent reuse of one callback transaction", async () => {
     completeCallback(callbackUrl),
   ]);
 
-  assert.equal(results.filter((result) => result.status === "fulfilled").length, 1);
+  assert.equal(
+    results.filter((result) => result.status === "fulfilled").length,
+    1,
+  );
   const rejected = results.find((result) => result.status === "rejected");
   assert.ok(rejected && rejected.status === "rejected");
-  assert.match(String(rejected.reason), /Unknown or replayed authorization state/);
+  assert.match(
+    String(rejected.reason),
+    /Unknown or replayed authorization state/,
+  );
 });
 
 test("rotates refresh tokens and rejects reuse of the old token", async () => {
