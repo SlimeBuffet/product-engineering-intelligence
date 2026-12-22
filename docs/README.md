@@ -10,6 +10,7 @@ This index is the starting point for product, architecture, security, and engine
 | [Implementation Roadmap](05-IMPLEMENTATION-ROADMAP.md) | Phases, milestones, dependencies, and delivery sequencing.              |
 | [Security and Governance](06-SECURITY-GOVERNANCE.md)   | Security boundaries, governance expectations, and operational controls. |
 | [Development Guide](DEVELOPMENT.md)                    | Local setup, developer workflow, and common commands.                   |
+| [Web Workspace](WEB-WORKSPACE.md)                      | Next.js workspace shell, responsive UI states, and browser smoke tests. |
 | [Engineering Standards](ENGINEERING-STANDARDS.md)      | Coding, testing, review, and quality expectations.                      |
 
 ## Architecture decisions
