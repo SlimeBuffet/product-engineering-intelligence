@@ -331,7 +331,9 @@ test("reports missing required and unexpected properties with precise paths", as
       assert.ok(error instanceof StructuredOutputError);
       assert.ok(error.issues.some((issue) => issue.path === "/priority"));
       assert.ok(error.issues.some((issue) => issue.path === "/unexpected"));
-      assert.ok(error.issues.some((issue) => issue.path === "/anotherUnexpected"));
+      assert.ok(
+        error.issues.some((issue) => issue.path === "/anotherUnexpected"),
+      );
       assert.ok(error.issues.every((issue) => issue.code.length > 0));
       return true;
     },
