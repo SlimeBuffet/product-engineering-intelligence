@@ -553,7 +553,8 @@ test("cursor tie-breaking is deterministic for messages with identical timestamp
     ["msg_000"],
   );
   assert.equal(first.hasMore, false);
-  assert.equal(first.nextCursor, null);});
+  assert.equal(first.nextCursor, null);
+});
 test("message cursors are rejected when malformed or replayed in another scope", async () => {
   const { service, memory } = createService();
   const first = await service.createConversation("actor_1", "ws_1", "prj_1");
