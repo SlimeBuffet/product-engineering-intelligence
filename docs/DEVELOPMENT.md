@@ -93,7 +93,7 @@ The local Compose service uses the PostgreSQL 18.7 official image. The package p
 - Integration tests create uniquely named pei_test_* databases using TEST_DATABASE_ADMIN_URL, then terminate and drop only those generated databases.
 - The test harness never drops DATABASE_URL's database.
 
-The first migration creates only the pei schema and platform_metadata table. Workspace, project, conversation, requirement and task tables will be introduced with their owning domain tasks.
+The migration chain creates the pei schema and platform metadata, then the workspace/project identity and event/outbox foundation. CONV-002 adds workspace/project-scoped conversation and message persistence with database-enforced foreign keys and checks. Requirement and task tables will be introduced with their owning domain tasks.
 
  
 ## Workspace and project identity
@@ -106,3 +106,17 @@ The first migration creates only the pei schema and platform_metadata table. Wor
 - Repository links store credential-free HTTPS GitHub URL metadata only; OAuth tokens and installation secrets belong in the auth/integration secret store, not this table.
 - Composite database constraints prevent a repository link from pairing a project ID with a different workspace ID.
 - API identity routes are registered behind an injected actor resolver. Until BASE-009 integrates authentication, the default resolver denies all identity API requests with 401.
+
+## AI provider adapter
+
+The `@pei/ai-providers` workspace package exposes a provider-neutral interface, model registry, deterministic mock adapter, and an OpenAI-compatible HTTP adapter. Business modules should depend on the internal interface and must not import vendor SDKs directly.
+
+- Configure `AI_OPENAI_COMPATIBLE_BASE_URL` and `AI_OPENAI_COMPATIBLE_API_KEY` in the server environment. Keep the key out of frontend configuration, source control, task artifacts, and logs.
+- The adapter accepts HTTPS endpoints. Plain HTTP is allowed only for loopback development endpoints such as `127.0.0.1`.
+- `AI_OPENAI_COMPATIBLE_MODELS` optionally restricts enabled model IDs using a comma-separated allowlist.
+- `AI_OPENAI_COMPATIBLE_TIMEOUT_MS` defaults to 60000 and is bounded to 100–600000 milliseconds.
+- Generation supports text messages and JSON-object response mode. Streaming uses server-sent events and reports a normalized completion record with model identity, latency, and token usage when the provider supplies it.
+- Provider errors use stable codes and do not copy raw upstream response bodies into public error messages.
+- The mock adapter is deterministic and requires no paid API or external network service; it is used by unit/contract tests.
+
+The first adapter intentionally does not claim support for tool calling, image/audio inputs, embeddings, or provider-specific fine-tuning. Add those capabilities through explicit interface changes and adapter contract tests rather than leaking vendor fields into application modules.

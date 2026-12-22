@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 
 import {
+  checkAdrIndex,
   checkAdrStandards,
   checkMarkdownLinks,
   extractMarkdownLinks,
@@ -115,5 +116,100 @@ test("enforces ADR metadata and required sections", async () => {
         finding.includes("missing ADR section: Context"),
       ),
     );
+  });
+});
+
+test("rejects duplicate ADR numbers and mismatched headings", async () => {
+  await withFixture(async (root) => {
+    const adr = (heading) =>
+      [
+        "# " + heading,
+        "- Status: Proposed",
+        "- Date: 2026-12-20",
+        "- Decision owners: Maintainers",
+        "- Scope: Test",
+        "## Context",
+        "## Decision",
+        "## Alternatives considered",
+        "## Consequences",
+        "## Validation",
+      ].join("\n");
+    await write(root, "docs/adr/ADR-0008-first.md", adr("ADR-0008: First"));
+    await write(root, "docs/adr/ADR-0008-second.md", adr("ADR-0008: Second"));
+    await write(
+      root,
+      "docs/adr/ADR-0009-wrong-heading.md",
+      adr("ADR-0010: Wrong"),
+    );
+
+    const result = await checkAdrStandards(root, [
+      "docs/adr/ADR-0008-first.md",
+      "docs/adr/ADR-0008-second.md",
+      "docs/adr/ADR-0009-wrong-heading.md",
+    ]);
+
+    assert.ok(
+      result.findings.some((finding) =>
+        finding.includes("duplicate ADR number ADR-0008"),
+      ),
+    );
+    assert.ok(
+      result.findings.some((finding) =>
+        finding.includes("filename identifier ADR-0009"),
+      ),
+    );
+  });
+});
+
+test("requires every numbered ADR to appear in the ADR index", async () => {
+  await withFixture(async (root) => {
+    await write(root, "docs/adr/README.md", "[ADR 0008](ADR-0008-sample.md)\n");
+    await write(root, "docs/adr/ADR-0008-sample.md", "# ADR-0008: Sample\n");
+    await write(root, "docs/adr/ADR-0009-missing.md", "# ADR-0009: Missing\n");
+
+    const result = await checkAdrIndex(root, [
+      "docs/adr/README.md",
+      "docs/adr/ADR-0008-sample.md",
+      "docs/adr/ADR-0009-missing.md",
+    ]);
+
+    assert.deepEqual(result.findings, [
+      [
+        "docs/adr/README.md: ADR is missing from the index:",
+        "docs/adr/ADR-0009-missing.md",
+      ].join(" "),
+    ]);
+  });
+});
+
+test("detects numbered ADR files with missing or malformed slugs", async () => {
+  await withFixture(async (root) => {
+    const malformed = [
+      "# ADR-0011: Missing filename slug",
+      "- Status: Proposed",
+      "- Date: 2026-12-20",
+      "- Decision owners: Maintainers",
+      "- Scope: Test",
+      "## Context",
+      "## Decision",
+      "## Alternatives considered",
+      "## Consequences",
+      "## Validation",
+    ].join("\n");
+    await write(root, "docs/adr/ADR-0011.md", malformed);
+    await write(root, "docs/adr/README.md", "# ADR index\n");
+
+    const files = ["docs/adr/ADR-0011.md", "docs/adr/README.md"];
+    const standards = await checkAdrStandards(root, files);
+    const index = await checkAdrIndex(root, files);
+
+    assert.ok(
+      standards.findings.some((finding) =>
+        finding.includes("ADR filename must use the format ADR-####-slug.md"),
+      ),
+    );
+    assert.deepEqual(index.findings, [
+      "docs/adr/README.md: ADR is missing from the index: docs/adr/ADR-0011.md",
+    ]);
   });
 });
