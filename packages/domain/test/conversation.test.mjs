@@ -431,7 +431,9 @@ test("archived projects are read-only", async () => {
   assert.equal(memory.messages.size, 1);
 });
 
-test("message history starts with the latest page and traverses older pages without gaps or duplicates", async () => {
+test(
+  "message history starts with the latest page and traverses older pages without gaps or duplicates",
+  async () => {
   const { service } = createService();
   const conversation = await service.createConversation(
     "actor_1",
@@ -489,9 +491,11 @@ test("message history starts with the latest page and traverses older pages with
     service.listMessages("actor_1", "ws_1", "prj_1", conversation.id, 101),
     (error) => error instanceof ConversationError && error.statusCode === 400,
   );
-});
-
-test("cursor tie-breaking is deterministic for messages with identical timestamps", async () => {
+  },
+);
+test(
+  "cursor tie-breaking is deterministic for messages with identical timestamps",
+  async () => {
   const { service, memory } = createService();
   const conversation = await service.createConversation(
     "actor_1",
@@ -551,9 +555,11 @@ test("cursor tie-breaking is deterministic for messages with identical timestamp
   assert.deepEqual(first.messages.map((message) => message.id), ["msg_000"]);
   assert.equal(first.hasMore, false);
   assert.equal(first.nextCursor, null);
-});
-
-test("message cursors are rejected when malformed or replayed in another scope", async () => {
+  },
+);
+test(
+  "message cursors are rejected when malformed or replayed in another scope",
+  async () => {
   const { service, memory } = createService();
   const first = await service.createConversation(
     "actor_1",
@@ -612,4 +618,5 @@ test("message cursors are rejected when malformed or replayed in another scope",
     ),
     (error) => error instanceof ConversationError && error.statusCode === 400,
   );
-});
+  },
+);
