@@ -78,6 +78,12 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npm run check:doc-impact -- "origin/${{ github.base_ref }}"
 
+      - name: Diagnose CONV-009 Prettier formatting
+        if: github.head_ref == 'work/conv-009-oidc-spike'
+        run: |
+          ./node_modules/.bin/prettier spikes/conv-009/test/oidc-flow.test.mjs > /tmp/oidc-flow.formatted.mjs
+          diff -u spikes/conv-009/test/oidc-flow.test.mjs /tmp/oidc-flow.formatted.mjs || true
+
       - name: Check formatting
         run: npm run format:check
 
