@@ -434,6 +434,17 @@ export const ConversationMessageSchema = Type.Object(
   { additionalProperties: false },
 );
 
+export const ConversationMessagePaginationSchema = Type.Object(
+  {
+    hasMore: Type.Boolean(),
+    nextCursor: Type.Union([
+      Type.String({ minLength: 1, maxLength: 2048 }),
+      Type.Null(),
+    ]),
+  },
+  { additionalProperties: false },
+);
+
 export const CreateConversationInputSchema = Type.Object(
   {
     title: Type.Optional(Type.String({ minLength: 1, maxLength: 200 })),
@@ -459,3 +470,7 @@ export const UpdateConversationInputSchema = Type.Object(
 
 export type Conversation = Type.Static<typeof ConversationSchema>;
 export type ConversationMessage = Type.Static<typeof ConversationMessageSchema>;
+
+export type ConversationMessagePagination = Type.Static<
+  typeof ConversationMessagePaginationSchema
+>;

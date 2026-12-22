@@ -25,6 +25,17 @@ export interface ConversationMessageRecord {
   createdAt: Date;
 }
 
+export interface ConversationMessagePage {
+  messages: ConversationMessageRecord[];
+  hasMore: boolean;
+  nextCursor: string | null;
+}
+
+export interface ConversationMessageStorePage {
+  messages: ConversationMessageRecord[];
+  hasMore: boolean;
+}
+
 export interface ConversationWorkspaceRecord {
   id: string;
   status: "active" | "suspended";
@@ -106,12 +117,19 @@ export interface ConversationTransaction {
   insertMessage(
     input: ConversationMessageInsert,
   ): Promise<ConversationMessageRecord>;
+  findMessageCursor(
+    workspaceId: string,
+    projectId: string,
+    conversationId: string,
+    messageId: string,
+  ): Promise<{ id: string } | null>;
   listMessages(
     workspaceId: string,
     projectId: string,
     conversationId: string,
     limit: number,
-  ): Promise<ConversationMessageRecord[]>;
+    beforeMessageId: string | null,
+  ): Promise<ConversationMessageStorePage>;
 }
 
 export interface ConversationStore {
@@ -186,7 +204,93 @@ function normalizeClientMessageId(value: string | undefined): string | null {
   return value;
 }
 
-function isUniqueViolation(error: unknown): boolean {
+
+interface MessageCursorPayload {
+  version: 1;
+  workspaceId: string;
+  projectId: string;
+  conversationId: string;
+  beforeMessageId: string;
+}
+
+function invalidMessageCursor(): ConversationError {
+  return new ConversationError(
+    "INVALID_INPUT",
+    "Message cursor is invalid for this conversation.",
+  );
+}
+
+function encodeMessageCursor(
+  workspaceId: string,
+  projectId: string,
+  conversationId: string,
+  beforeMessageId: string,
+): string {
+  const payload: MessageCursorPayload = {
+    version: 1,
+    workspaceId,
+    projectId,
+    conversationId,
+    beforeMessageId,
+  };
+  return Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+}
+
+function decodeMessageCursor(
+  cursor: string,
+  workspaceId: string,
+  projectId: string,
+  conversationId: string,
+): string {
+  if (
+    cursor.length > 2048 ||
+    !/^[A-Za-z0-9_-]+$/.test(cursor)
+  ) {
+    throw invalidMessageCursor();
+  }
+
+  try {
+    const decoded = Buffer.from(cursor, "base64url");
+    if (decoded.toString("base64url") !== cursor) {
+      throw invalidMessageCursor();
+    }
+
+    const value: unknown = JSON.parse(decoded.toString("utf8"));
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+      throw invalidMessageCursor();
+    }
+
+    const payload = value as Record<string, unknown>;
+    const expectedKeys = [
+      "beforeMessageId",
+      "conversationId",
+      "projectId",
+      "version",
+      "workspaceId",
+    ];
+    const actualKeys = Object.keys(payload).sort();
+    if (
+      actualKeys.length !== expectedKeys.length ||
+      actualKeys.some((key, index) => key !== expectedKeys[index]) ||
+      payload.version !== 1 ||
+      payload.workspaceId !== workspaceId ||
+      payload.projectId !== projectId ||
+      payload.conversationId !== conversationId ||
+      typeof payload.beforeMessageId !== "string" ||
+      !payload.beforeMessageId.trim() ||
+      payload.beforeMessageId.length > 128
+    ) {
+      throw invalidMessageCursor();
+    }
+
+    return payload.beforeMessageId;
+  } catch (error) {
+    if (error instanceof ConversationError) throw error;
+    throw invalidMessageCursor();
+  }
+}
+
+function isUniqueViolation(error: unknown) {
   const visited = new Set<object>();
   let current: unknown = error;
 
@@ -424,7 +528,8 @@ export class ConversationService {
     projectId: string,
     conversationId: string,
     limit = 50,
-  ): Promise<ConversationMessageRecord[]> {
+    before?: string,
+  ): Promise<ConversationMessagePage> {
     const actor = requireActorId(actorId);
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
       throw new ConversationError(
@@ -447,12 +552,49 @@ export class ConversationService {
         conversationId,
       );
       if (!conversation) this.notFound();
-      return transaction.listMessages(
+
+      const beforeMessageId =
+        before === undefined
+          ? null
+          : decodeMessageCursor(
+              before,
+              workspaceId,
+              projectId,
+              conversationId,
+            );
+
+      if (beforeMessageId) {
+        const cursorMessage = await transaction.findMessageCursor(
+          workspaceId,
+          projectId,
+          conversationId,
+          beforeMessageId,
+        );
+        if (!cursorMessage) throw invalidMessageCursor();
+      }
+
+      const page = await transaction.listMessages(
         workspaceId,
         projectId,
         conversationId,
         limit,
+        beforeMessageId,
       );
+      const firstMessage = page.messages[0];
+
+      return {
+        messages: page.messages,
+        hasMore: page.hasMore,
+        nextCursor:
+          page.hasMore && firstMessage
+            ? encodeMessageCursor(
+                workspaceId,
+                projectId,
+                conversationId,
+                firstMessage.id,
+              )
+            : null,
+      };
     });
   }
 

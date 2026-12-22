@@ -5,6 +5,7 @@ import Type from "typebox";
 import {
   ApiErrorEnvelopeSchema,
   CONTRACT_VERSION,
+  ConversationMessagePaginationSchema,
   ConversationMessageSchema,
   ConversationSchema,
   CreateConversationInputSchema,
@@ -71,6 +72,7 @@ const MessageListResponseSchema = Type.Object(
   {
     schemaVersion: Type.Literal(CONTRACT_VERSION),
     messages: Type.Array(ConversationMessageSchema),
+    pagination: ConversationMessagePaginationSchema,
   },
   { additionalProperties: false },
 );
@@ -78,6 +80,13 @@ const MessageListResponseSchema = Type.Object(
 const MessageQuerySchema = Type.Object(
   {
     limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 100 })),
+    before: Type.Optional(
+      Type.String({
+        minLength: 1,
+        maxLength: 2048,
+        pattern: "^[A-Za-z0-9_-]+$",
+      }),
+    ),
   },
   { additionalProperties: false },
 );
@@ -271,7 +280,7 @@ export function registerConversationRoutes(
     {
       schema: {
         tags: ["conversations"],
-        summary: "List messages in chronological order",
+        summary: "List the latest messages or load older messages before a cursor",
         params: ConversationParamsSchema,
         querystring: MessageQuerySchema,
         response: {
@@ -285,16 +294,21 @@ export function registerConversationRoutes(
     async (request, reply) => {
       const actor = await actorFor(request, reply);
       if (!actor) return;
-      const messages = await options.service.listMessages(
+      const page = await options.service.listMessages(
         actor.actorId,
         request.params.workspaceId,
         request.params.projectId,
         request.params.conversationId,
         request.query.limit ?? 50,
+        request.query.before,
       );
       return {
         schemaVersion: CONTRACT_VERSION,
-        messages: messages.map(serializeMessage),
+        messages: page.messages.map(serializeMessage),
+        pagination: {
+          hasMore: page.hasMore,
+          nextCursor: page.nextCursor,
+        },
       };
     },
   );
