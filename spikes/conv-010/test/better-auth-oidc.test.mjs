@@ -363,7 +363,11 @@ async function finishLogin(flow) {
 
 function assertErrorRedirect(response, label) {
   const location = response.headers.get("location");
-  assert.equal(response.status, 302, `${label}: expected Better Auth error redirect`);
+  assert.equal(
+    response.status,
+    302,
+    `${label}: expected Better Auth error redirect`,
+  );
   assert.ok(location, `${label}: error redirect should include Location`);
   const target = new URL(location, APP_ORIGIN);
   assert.equal(
@@ -479,7 +483,9 @@ test("starts OIDC Authorization Code with PKCE S256 and state", async () => {
   assert.ok(flow.cookie.length > 0);
 });
 
-test("completes OIDC callback, creates a database session and emits the configured host cookie", async () => {
+test(
+  "completes OIDC callback, creates a database session and emits the configured host cookie",
+  async () => {
   const flow = await beginLogin();
   const result = await finishLogin(flow);
 
@@ -542,7 +548,9 @@ test("completes OIDC callback, creates a database session and emits the configur
   );
 });
 
-test("stores OAuth access and refresh tokens encrypted in PostgreSQL", async () => {
+test(
+  "stores OAuth access and refresh tokens encrypted in PostgreSQL",
+  async () => {
   const flow = await beginLogin();
   const result = await finishLogin(flow);
   assert.ok(result.response.status === 302 || result.response.status === 200);
@@ -607,7 +615,9 @@ test("rejects ID tokens with an invalid JWS signature", async () => {
   assertErrorRedirect(callback, "invalid JWS signature");
 });
 
-test("records that Better Auth core refresh does not support SSO provider accounts", async () => {
+test(
+  "records that Better Auth core refresh does not support SSO provider accounts",
+  async () => {
   const flow = await beginLogin();
   const result = await finishLogin(flow);
   assert.ok(result.response.status === 302 || result.response.status === 200);
@@ -630,7 +640,10 @@ test("records that Better Auth core refresh does not support SSO provider accoun
     refreshError = error;
   }
 
-  assert.ok(refreshError, "core refresh API should reject an unsupported SSO account");
+  assert.ok(
+    refreshError,
+    "core refresh API should reject an unsupported SSO account",
+  );
   assert.equal(
     refreshError.body?.code ?? refreshError.code,
     "PROVIDER_NOT_SUPPORTED",
