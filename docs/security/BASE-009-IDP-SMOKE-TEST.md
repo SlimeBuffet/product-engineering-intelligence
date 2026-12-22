@@ -122,6 +122,22 @@ Perform this only in a staging/test tenant with provider-approved test signing k
 
 A removed key can remain trusted until the resource server refreshes its cached JWKS. The configured cache age is therefore part of the key-revocation policy, not just a performance setting.
 
+### Emergency response to a compromised signing key
+
+The adapter creates one in-memory JOSE `RemoteJWKSet` resolver per API process. It does not currently expose an authenticated operator endpoint or administrative command to force that resolver to reload its cache.
+
+For an emergency key-compromise response:
+
+1. Stop issuing tokens with the compromised key and remove its public JWK from the provider's published JWKS.
+2. Start a rolling restart/redeployment of **all** API instances so each process discards its in-memory JWKS cache and creates a fresh resolver. Drain old instances completely; restarting only one replica leaves the other replicas' cached keys trusted until their cache expires.
+3. Confirm each replacement instance can fetch the current JWKS directly. If the JWKS endpoint is unreachable, authentication must fail closed with HTTP 503; do not restore traffic by accepting the old cached key.
+4. Keep the API unavailable or remove it from traffic if the provider cannot publish a trustworthy key set quickly enough. Do not treat a successful health/readiness response as proof that JWKS was refreshed.
+5. Record the compromised and replacement `kid` values, provider key-removal time, restart completion time for every replica, and the first observed rejection of the old key. Never record tokens or private key material.
+
+Changing `AUTH_JWKS_CACHE_MAX_AGE_MS` also requires restarting the API processes because the resolver policy is configured at process startup. A shorter cache age reduces the normal revocation window but is not a substitute for the emergency restart procedure.
+
+The pinned JOSE library exposes a resolver-level `reload()` operation, but this application does not currently expose it to operators. Do not add a public or unauthenticated refresh route: an attacker could use forced reloads to create upstream load or make authentication unavailable. A future operator-triggered refresh feature would need privileged access, audit logging, and rate limiting.
+
 ## 7. JWKS outage behavior
 
 In staging, temporarily make the JWKS endpoint unreachable or use a controlled test endpoint outage:
