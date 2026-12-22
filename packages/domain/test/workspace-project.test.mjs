@@ -11,6 +11,8 @@ function createMemoryStore() {
   const memberships = new Map();
   const projects = new Map();
   const repositories = new Map();
+  const events = new Map();
+  const outbox = new Map();
 
   const key = (workspaceId, actorId) => `${workspaceId}:${actorId}`;
   const transaction = async (operation) => {
@@ -19,9 +21,17 @@ function createMemoryStore() {
       memberships: new Map(memberships),
       projects: new Map(projects),
       repositories: new Map(repositories),
+      events: new Map(events),
+      outbox: new Map(outbox),
     };
 
     const tx = {
+      appendProjectEvent: async (event) => {
+        events.set(event.eventId, event);
+      },
+      enqueueOutboxMessage: async (message) => {
+        outbox.set(message.messageId, message);
+      },
       insertWorkspace: async (input) => {
         const value = { ...input };
         workspaces.set(value.id, value);
@@ -73,6 +83,10 @@ function createMemoryStore() {
       memberships.clear();
       projects.clear();
       repositories.clear();
+      events.clear();
+      outbox.clear();
+      for (const [id, value] of snapshot.events) events.set(id, value);
+      for (const [id, value] of snapshot.outbox) outbox.set(id, value);
       for (const [id, value] of snapshot.workspaces) workspaces.set(id, value);
       for (const [id, value] of snapshot.memberships)
         memberships.set(id, value);
@@ -101,6 +115,8 @@ function createMemoryStore() {
     memberships,
     projects,
     repositories,
+    events,
+    outbox,
   };
 }
 
@@ -236,4 +252,100 @@ test("repository metadata rejects non-GitHub URLs and embedded credentials", asy
     }),
     WorkspaceProjectError,
   );
+});
+
+test("project mutations append reference-only events and matching outbox envelopes", async () => {
+  const { memory, service } = createService();
+  const workspace = await service.createWorkspace("owner_1", {
+    name: "Event Workspace",
+    slug: "event-workspace",
+  });
+  const project = await service.createProject("owner_1", workspace.id, {
+    name: "Event Project",
+    slug: "event-project",
+    description: "Initial description",
+  });
+  await service.updateProject("owner_1", workspace.id, project.id, {
+    name: "Renamed Project",
+  });
+  const repository = await service.linkRepository(
+    "owner_1",
+    workspace.id,
+    project.id,
+    { repositoryUrl: "https://github.com/example/repo" },
+  );
+
+  const events = [...memory.events.values()];
+  const messages = [...memory.outbox.values()];
+  assert.deepEqual(
+    events.map((event) => event.eventType),
+    ["project.created", "project.updated", "project.repository_linked"],
+  );
+  assert.equal(messages.length, events.length);
+
+  for (const [index, event] of events.entries()) {
+    assert.equal(event.schemaVersion, "v1");
+    assert.equal(event.workspace.workspaceId, workspace.id);
+    assert.equal(event.project.workspaceId, workspace.id);
+    assert.equal(event.project.projectId, project.id);
+    assert.equal(event.aggregateType, "project");
+    assert.equal(event.aggregateId, project.id);
+    assert.equal(messages[index].event.eventId, event.eventId);
+    assert.equal(messages[index].attempt, 0);
+  }
+
+  assert.deepEqual(events[0].payload, {
+    workspaceId: workspace.id,
+    projectId: project.id,
+  });
+  assert.deepEqual(events[1].payload, {
+    workspaceId: workspace.id,
+    projectId: project.id,
+    changedFields: ["name"],
+  });
+  assert.deepEqual(events[2].payload, {
+    workspaceId: workspace.id,
+    projectId: project.id,
+    repositoryId: repository.id,
+  });
+
+  for (const event of events) {
+    assert.equal("name" in event.payload, false);
+    assert.equal("repositoryUrl" in event.payload, false);
+  }
+});
+
+test("project creation rolls back when the outbox append fails", async () => {
+  const memory = createMemoryStore();
+  const store = {
+    listWorkspacesForActor: memory.store.listWorkspacesForActor,
+    transaction: (operation) =>
+      memory.store.transaction((transaction) =>
+        operation({
+          ...transaction,
+          enqueueOutboxMessage: async () => {
+            throw new Error("simulated outbox insert failure");
+          },
+        }),
+      ),
+  };
+  const service = new WorkspaceProjectService(store, {
+    now: () => new Date("2026-12-20T05:00:00.000Z"),
+    createId: (prefix) => `${prefix}_rollback`,
+  });
+  const workspace = await service.createWorkspace("owner_1", {
+    name: "Rollback Workspace",
+    slug: "rollback-workspace",
+  });
+
+  await assert.rejects(
+    service.createProject("owner_1", workspace.id, {
+      name: "Must Roll Back",
+      slug: "must-roll-back",
+    }),
+    /simulated outbox insert failure/,
+  );
+  assert.equal(memory.projects.size, 0);
+  assert.equal(memory.events.size, 0);
+  assert.equal(memory.outbox.size, 0);
 });
