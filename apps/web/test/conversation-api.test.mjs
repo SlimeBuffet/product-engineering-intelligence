@@ -146,6 +146,30 @@ test("returns a safe 401 when the server session resolver has no access token", 
   assert.equal(requests, 0);
 });
 
+test("normalizes server session resolver failures without exposing internal errors", async () => {
+  const client = createConversationApiClient({
+    apiBaseUrl: "https://api.example.test",
+    environment: "production",
+    getAccessToken: async () => {
+      throw new Error("vault://private/path secret material");
+    },
+    fetchImpl: async () => {
+      throw new Error("must not call upstream");
+    },
+  });
+
+  await assert.rejects(
+    client.listConversations({
+      workspaceId: "ws_demo",
+      projectId: "prj_demo",
+    }),
+    (error) =>
+      error instanceof ConversationApiError &&
+      error.status === 503 &&
+      !error.message.includes("vault://private/path"),
+  );
+});
+
 test("rejects non-HTTPS, non-loopback HTTP, path-bearing and credential-bearing API origins", () => {
   const options = {
     getAccessToken: async () => "token",
