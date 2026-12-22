@@ -463,6 +463,13 @@ test("message history starts with the latest page and traverses older pages with
   assert.equal(page.hasMore, true);
   assert.ok(page.nextCursor);
 
+  await service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
+    content: "Message 205",
+  });
+  await service.createUserMessage("actor_1", "ws_1", "prj_1", conversation.id, {
+    content: "Message 206",
+  });
+
   const pages = [page.messages];
   while (page.nextCursor) {
     page = await service.listMessages(
