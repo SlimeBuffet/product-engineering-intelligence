@@ -22,7 +22,8 @@
   "dependencies": {
     "drizzle-orm": "0.45.4",
     "pg": "8.23.1",
-    "@pei/domain": "0.1.0"
+    "@pei/domain": "0.1.0",
+    "@pei/contracts": "0.1.0"
   },
   "devDependencies": {
     "@types/pg": "8.23.1",
