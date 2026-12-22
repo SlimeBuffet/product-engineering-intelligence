@@ -8,7 +8,7 @@ This isolated test spike evaluates whether Better Auth can keep the raw opaque s
 - The Better Auth memory adapter holds non-session models only. A wrapper intercepts the session model and writes the session into a dedicated PostgreSQL table.
 - PostgreSQL stores a SHA-256 digest in `token_digest`; the JSON payload deliberately excludes the raw token.
 - The raw token is returned only to the in-memory Better Auth session path when the request already supplied it, allowing the existing host-only cookie flow to continue.
-- The prototype test covers session creation, digest-only persistence, lookup by presented token, lookup with an `IN` predicate, an update, and sign-out revocation.
+- The PostgreSQL tests cover session creation and digest-only persistence, lookup by presented token (including `IN`), a non-token update, sign-out revocation, token rotation (old digest removed/new digest active), and user-wide revocation of multiple sessions.
 
 ## What this does not prove
 
