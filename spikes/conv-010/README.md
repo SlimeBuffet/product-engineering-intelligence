@@ -29,14 +29,16 @@ The SSO plugin is a separate package. The prototype uses a statically configured
 - OAuth token encryption using `account.encryptOAuthTokens: true`, verified by querying PostgreSQL for plaintext test credentials.
 - Refresh-token rotation through Better Auth's account refresh API and the mock token endpoint.
 - CSRF/Origin rejection on a state-changing authenticated sign-out request.
-- A report of whether the database session token is distinct from the value sent in the cookie (ADR-0009 requires a digest-only database representation).
+- A check that separates the signed cookie value (`token.signature`) from the underlying session token, then determines whether PostgreSQL stores the raw token or its SHA-256 digest. ADR-0009 requires the digest-only form.
 
 The mock server runs on loopback HTTP, uses an ephemeral RSA key, and never represents a live identity provider. The app origin is synthetic and requests are passed directly to Better Auth's Request handler; no real browser or TLS termination is exercised.
 
 ## Known limits
 
-- The test does not prove the production `__Host-` cookie behavior in a real browser, proxy or HTTPS deployment; it checks the emitted Set-Cookie attributes only.
+- The test checks the emitted `__Host-pei_session` Set-Cookie attributes, but does not prove browser enforcement under a real TLS terminator/proxy. The spike disables Better Auth's automatic secure-cookie prefix and explicitly sets `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, and no `Domain` so the cookie name matches ADR-0009.
 - The mock does not prove DNS rebinding resistance or production egress isolation. Better Auth's SSO discovery checks trusted origins/private hosts, but its current documentation says resolved addresses are not pinned for later requests.
+- Better Auth core's `auth.api.refreshToken` returns `PROVIDER_NOT_SUPPORTED` for accounts created by its SSO plugin in this tested configuration. A custom refresh adapter or another supported integration path is required; mock refresh-token rotation is therefore not claimed as supported by the framework.
+- The test determines whether the session table stores the underlying raw token or a digest. A raw-token result is a gap against ADR-0009, even though the browser cookie includes a separate signature.
 - It does not prove production multi-instance refresh serialization, provider-specific refresh-token replay handling, secret-manager integration, key rotation under live traffic, BFF route allowlisting, or exact Host/proxy header policy.
 - The SSO plugin's documentation states that dynamic-provider `oidcConfig` is stored as JSON including the client secret without encryption. This spike avoids that path by using `defaultSSO`; dynamic registration must not be enabled without a separate protected-secret design.
 - Better Auth's `account.encryptOAuthTokens` is enabled for this test, but its cryptographic key-management/rotation properties still need a separate ADR-0009 review.
