@@ -50,8 +50,9 @@ test("renders the not-found state for unknown workspaces and projects", async ({
   ];
 
   for (const route of unknownRoutes) {
-    await page.goto(route);
+    const response = await page.goto(route);
 
+    expect(response?.status()).toBe(404);
     await expect(
       page.getByRole("heading", {
         level: 1,
