@@ -361,7 +361,11 @@ async function finishLogin(flow) {
   return { response, cookie, setCookies: setCookiePairs(response.headers) };
 }
 
-function assertErrorRedirect(response, label) {
+function assertErrorRedirect(
+  response,
+  label,
+  expectedPath = "/api/auth/error",
+) {
   const location = response.headers.get("location");
   assert.equal(
     response.status,
@@ -372,8 +376,8 @@ function assertErrorRedirect(response, label) {
   const target = new URL(location, APP_ORIGIN);
   assert.equal(
     target.pathname,
-    "/api/auth/error",
-    `${label}: expected Better Auth error route, got ${target.pathname}`,
+    expectedPath,
+    `${label}: expected error route, got ${target.pathname}`,
   );
   assert.ok(
     target.searchParams.has("error"),
@@ -596,19 +600,19 @@ test("rejects an untrusted Origin on session sign-out", async () => {
 test("rejects ID tokens with a mismatched issuer", async () => {
   const flow = await beginLogin({ issuer: `${issuer}/wrong` });
   const callback = await completeLogin(flow);
-  assertErrorRedirect(callback, "mismatched issuer");
+  assertErrorRedirect(callback, "mismatched issuer", "/sso-error");
 });
 
 test("rejects ID tokens for another audience", async () => {
   const flow = await beginLogin({ audience: "other-client" });
   const callback = await completeLogin(flow);
-  assertErrorRedirect(callback, "mismatched audience");
+  assertErrorRedirect(callback, "mismatched audience", "/sso-error");
 });
 
 test("rejects ID tokens with an invalid JWS signature", async () => {
   const flow = await beginLogin({ badSignature: true });
   const callback = await completeLogin(flow);
-  assertErrorRedirect(callback, "invalid JWS signature");
+  assertErrorRedirect(callback, "invalid JWS signature", "/sso-error");
 });
 
 test("records that Better Auth core refresh does not support SSO provider accounts", async () => {
