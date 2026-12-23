@@ -7,6 +7,9 @@ import {
   PRODUCT_LIFECYCLE_VERSION,
   PRODUCT_STAGE_SCHEMAS,
   ProductStateSchema,
+  REVIEW_DIMENSIONS,
+  ScreenImageSchema,
+  StageReviewSchema,
   TaskEvidenceInputSchema,
   parseContract,
   type ArtifactRevision,
@@ -16,6 +19,7 @@ import {
   type ProductStageContent,
   type ProductState,
   type ProductTask,
+  type ScreenImage,
   type TaskEvidenceInput,
   type TaskIssue,
 } from "@pei/contracts";
@@ -239,6 +243,68 @@ export function approveStage(
           }
         : revision,
     ),
+  };
+}
+
+/** Stores an advisory review with the revision it is about. */
+export function recordReview(
+  state: ProductState,
+  stage: ProductStage,
+  input: unknown,
+  reviewedBy: string,
+  now = new Date(),
+): ProductState {
+  const latest = latestRevision(state, stage);
+  if (!latest) {
+    throw new ProductLifecycleError(
+      "NOT_FOUND",
+      `The ${stage} stage has no revision to review.`,
+    );
+  }
+  const result = parse(
+    () => parseContract(StageReviewSchema, input),
+    "The review does not match its contract.",
+  );
+  const expected: readonly string[] = REVIEW_DIMENSIONS[stage];
+  const given = result.dimensions.map((entry) => entry.dimension as string);
+  if (
+    given.length !== expected.length ||
+    expected.some((dimension) => !given.includes(dimension))
+  ) {
+    throw new ProductLifecycleError(
+      "INVALID_INPUT",
+      `The review must score exactly: ${expected.join(", ")}.`,
+    );
+  }
+  return {
+    ...state,
+    revisions: state.revisions.map((revision) =>
+      revision.stage === stage && revision.revision === latest.revision
+        ? {
+            ...revision,
+            review: { reviewedBy, reviewedAt: now.toISOString(), result },
+          }
+        : revision,
+    ),
+  };
+}
+
+export function recordScreenImage(
+  state: ProductState,
+  image: ScreenImage,
+): ProductState {
+  const value = parse(
+    () => parseContract(ScreenImageSchema, image),
+    "The screen image record is invalid.",
+  );
+  return {
+    ...state,
+    screenImages: [
+      ...(state.screenImages ?? []).filter(
+        (entry) => entry.screenId !== value.screenId,
+      ),
+      value,
+    ],
   };
 }
 

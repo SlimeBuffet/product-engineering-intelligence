@@ -9,11 +9,14 @@ import {
   analyzeImpact,
   approvedRevision,
   approveStage,
+  buildReviewPrompt,
   buildStagePrompt,
   checkProblem,
+  checkContrast,
   compileDocuments,
   connectRepository,
   createProduct,
+  designScreens,
   draftIssues,
   generateStage,
   latestRevision,
@@ -24,6 +27,9 @@ import {
   rebaseStage,
   recordEvidenceCheck,
   recordIssues,
+  recordReview,
+  recordScreenImage,
+  reviewQuality,
   reviewTask,
   stageStatus,
   submitEvidence,
@@ -32,18 +38,31 @@ import {
   type StageGenerator,
 } from "@pei/domain";
 
+import { findDesignReferences } from "./design-catalog.js";
 import { createGeneratorFromEnvironment } from "./generator.js";
 import {
   createGitHubClientFromEnvironment,
   type GitHubClient,
 } from "./github.js";
-import { parseStageReply, readProduct, writeProduct } from "./store.js";
+import {
+  createScreenDesignerFromEnvironment,
+  imageType,
+  type ScreenDesigner,
+} from "./stitch.js";
+import {
+  parseStageReply,
+  readProduct,
+  screenFile,
+  writeProduct,
+  writeScreen,
+} from "./store.js";
 
 const PUBLIC_DIRECTORY = fileURLToPath(new URL("../public/", import.meta.url));
 const ASSETS: Readonly<Record<string, readonly [string, string]>> = {
   "/": ["index.html", "text/html; charset=utf-8"],
   "/app.css": ["app.css", "text/css; charset=utf-8"],
   "/app.js": ["app.js", "text/javascript; charset=utf-8"],
+  "/preview.js": ["preview.js", "text/javascript; charset=utf-8"],
   "/markdown.js": ["markdown.js", "text/javascript; charset=utf-8"],
 };
 const MAX_BODY_BYTES = 4_000_000;
@@ -56,10 +75,13 @@ export interface WorkspaceOptions {
   /** Injected in tests; otherwise configured from the environment. */
   generator?: StageGenerator;
   github?: GitHubClient;
+  designer?: ScreenDesigner;
 }
 
 interface Job {
+  kind: "stage" | "review" | "screen";
   stage: ProductStage;
+  screenId?: string;
   startedAt: string;
   error?: string;
 }
@@ -131,6 +153,8 @@ export async function startWorkspace(
     options.generator ?? createGeneratorFromEnvironment(environment);
   const github = () =>
     options.github ?? createGitHubClientFromEnvironment(environment);
+  const designer = () =>
+    options.designer ?? createScreenDesignerFromEnvironment(environment);
   const available = (create: () => unknown) => {
     try {
       create();
@@ -190,6 +214,7 @@ export async function startWorkspace(
   }
 
   function view(slug: string, state: ProductState) {
+    const ux = latestRevision(state, "ux")?.content;
     return {
       slug,
       name: latestRevision(state, "discovery")?.content.productName ?? slug,
@@ -198,6 +223,24 @@ export async function startWorkspace(
       job: jobs.get(slug),
       canGenerate: available(generator),
       canUseGitHub: available(github),
+      canDesign: available(designer),
+      design: ux && {
+        system: ux.designSystem,
+        contrast: checkContrast(ux.designSystem),
+        screens: ux.screens,
+        approved: designScreens(state).map(({ screenId, designHash }) => {
+          const image = state.screenImages?.find(
+            (entry) => entry.screenId === screenId,
+          );
+          return {
+            screenId,
+            image: image && {
+              version: image.createdAt,
+              outdated: image.designHash !== designHash,
+            },
+          };
+        }),
+      },
       stages: PRODUCT_STAGES.map((stage) => {
         const latest = latestRevision(state, stage);
         return {
@@ -207,6 +250,8 @@ export async function startWorkspace(
           producedBy: latest?.producedBy.name,
           approvedBy: latest?.approval?.approvedBy,
           hasApproved: Boolean(approvedRevision(state, stage)),
+          findings: reviewQuality(state, stage),
+          review: latest?.review,
         };
       }),
       documents: Object.fromEntries(compileDocuments(state)),
@@ -240,19 +285,34 @@ export async function startWorkspace(
     };
   }
 
+  /** Runs slow work in the background; only one job per product. */
+  function startJob(
+    slug: string,
+    description: Omit<Job, "startedAt" | "error">,
+    work: () => Promise<void>,
+  ): void {
+    const running = jobs.get(slug);
+    if (running && !running.error) {
+      throw new HttpError(409, "Another job is still running.");
+    }
+    const job: Job = { ...description, startedAt: new Date().toISOString() };
+    jobs.set(slug, job);
+    void work().then(
+      () => jobs.delete(slug),
+      (error: unknown) => jobs.set(slug, { ...job, error: describe(error) }),
+    );
+  }
+
   async function startGeneration(slug: string, body: Record<string, unknown>) {
     const stage = stageField(body);
     const state = await readProduct(directoryOf(slug));
-    const running = jobs.get(slug);
-    if (running && !running.error) {
-      throw new HttpError(409, "A document is already being generated.");
-    }
     const source = generator();
-    const input = optionalFeedback(body);
+    const input = {
+      ...optionalFeedback(body),
+      designReferences: findDesignReferences(state),
+    };
     buildStagePrompt(state, stage, input); // Reports missing approvals now.
-    const job: Job = { stage, startedAt: new Date().toISOString() };
-    jobs.set(slug, job);
-    void (async () => {
+    startJob(slug, { kind: "stage", stage }, async () => {
       const generated = latestRevision(
         await generateStage(state, stage, source, input),
         stage,
@@ -266,10 +326,56 @@ export async function startWorkspace(
           generated.producedBy,
         ),
       );
-      jobs.delete(slug);
-    })().catch((error: unknown) => {
-      jobs.set(slug, { ...job, error: describe(error) });
     });
+  }
+
+  async function startReview(slug: string, body: Record<string, unknown>) {
+    const stage = stageField(body);
+    const state = await readProduct(directoryOf(slug));
+    const source = generator();
+    const prompt = buildReviewPrompt(state, stage);
+    const { revision } = latestRevision(state, stage)!;
+    startJob(slug, { kind: "review", stage }, async () => {
+      const { content, producedBy } = await source.generate(prompt);
+      await change(slug, (current) => {
+        if (latestRevision(current, stage)?.revision !== revision) {
+          throw new Error("The document changed during the review.");
+        }
+        return recordReview(current, stage, content, producedBy.name);
+      });
+    });
+  }
+
+  async function startScreen(slug: string, body: Record<string, unknown>) {
+    const directory = directoryOf(slug);
+    const state = await readProduct(directory);
+    const screen = designScreens(state).find(
+      (entry) => entry.screenId === body["screenId"],
+    );
+    if (!screen) throw new HttpError(409, "Approve UI/UX first.");
+    const source = designer();
+    startJob(
+      slug,
+      { kind: "screen", stage: "ux", screenId: screen.screenId },
+      async () => {
+        const projectId = state.screenImages?.[0]?.projectId;
+        const result = await source.generate({
+          title: slug,
+          prompt: screen.prompt,
+          ...(projectId ? { projectId } : {}),
+        });
+        await change(slug, async (current) => {
+          await writeScreen(directory, screen.screenId, result);
+          return recordScreenImage(current, {
+            screenId: screen.screenId,
+            designHash: screen.designHash,
+            projectId: result.projectId,
+            remoteScreenId: result.remoteScreenId,
+            createdAt: new Date().toISOString(),
+          });
+        });
+      },
+    );
   }
 
   async function act(
@@ -280,15 +386,35 @@ export async function startWorkspace(
     switch (action) {
       case "generate":
         return startGeneration(slug, body);
+      case "critique":
+        return startReview(slug, body);
+      case "screen":
+        return startScreen(slug, body);
+      case "critique-prompt": {
+        const prompt = buildReviewPrompt(
+          await readProduct(directoryOf(slug)),
+          stageField(body),
+        );
+        return { prompt: `${prompt.system}\n\n${prompt.user}` };
+      }
+      case "critique-import":
+        return change(slug, (state) =>
+          recordReview(
+            state,
+            stageField(body),
+            parseStageReply(field(body, "reply")),
+            "pasted reply",
+          ),
+        );
       case "dismiss":
         if (jobs.get(slug)?.error) jobs.delete(slug);
         return;
       case "prompt": {
-        const prompt = buildStagePrompt(
-          await readProduct(directoryOf(slug)),
-          stageField(body),
-          optionalFeedback(body),
-        );
+        const state = await readProduct(directoryOf(slug));
+        const prompt = buildStagePrompt(state, stageField(body), {
+          ...optionalFeedback(body),
+          designReferences: findDesignReferences(state),
+        });
         return { prompt: `${prompt.system}\n\n${prompt.user}` };
       }
       case "import":
@@ -398,6 +524,25 @@ export async function startWorkspace(
       response.end(JSON.stringify(value));
     };
     const [, api, collection, slug, action, ...rest] = pathname.split("/");
+    if (
+      request.method === "GET" &&
+      api === "api" &&
+      collection === "products" &&
+      action === "screens" &&
+      rest.length === 1 &&
+      /^SCR-\d{3}$/.test(rest[0]!)
+    ) {
+      const image = await readFile(
+        screenFile(directoryOf(slug!), rest[0]!, "img"),
+      ).catch(() => {
+        throw new HttpError(404, "Not found.");
+      });
+      const type = imageType(image);
+      if (!type) throw new HttpError(404, "Not found.");
+      response.writeHead(200, { "content-type": type });
+      response.end(image);
+      return;
+    }
     if (api !== "api" || collection !== "products" || rest.length > 0) {
       throw new HttpError(404, "Not found.");
     }
@@ -449,7 +594,7 @@ export async function startWorkspace(
     response.setHeader("referrer-policy", "no-referrer");
     response.setHeader(
       "content-security-policy",
-      "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
+      "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
     );
     handle(request, response).catch((error: unknown) => {
       const status =

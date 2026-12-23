@@ -35,6 +35,9 @@ export const DiscoverySchema = Type.Object(
   {
     productName: text(120),
     summary: text(2000),
+    // English search terms for the design catalog. Optional so that products
+    // created before the catalog existed still load.
+    designKeywords: Type.Optional(list(text(40), 1, 12)),
     problem: text(3000),
     targetUsers: list(
       Type.Object(
@@ -168,6 +171,28 @@ export const UxSchema = Type.Object(
           12,
         ),
         spacing: text(500),
+        // Optional for products created earlier; the quality review reports
+        // whatever is missing.
+        direction: Type.Optional(text(1000)),
+        shape: Type.Optional(text(500)),
+        elevation: Type.Optional(text(500)),
+        motion: Type.Optional(text(500)),
+        responsive: Type.Optional(text(1000)),
+        avoid: Type.Optional(list(text(300), 1, 20)),
+        contrastPairs: Type.Optional(
+          list(
+            Type.Object(
+              {
+                foreground: text(60),
+                background: text(60),
+                use: literals(["text", "large_text", "ui"]),
+              },
+              strict,
+            ),
+            1,
+            40,
+          ),
+        ),
         components: list(
           Type.Object({ name: text(80), behavior: text(500) }, strict),
           1,
@@ -425,6 +450,52 @@ export const TaskIssueSchema = Type.Object(
 const Sha256 = Type.String({ pattern: "^[0-9a-f]{64}$" });
 const Timestamp = Type.String({ minLength: 20, maxLength: 40 });
 
+export const REVIEW_DIMENSIONS = {
+  discovery: ["problem_clarity", "user_evidence", "assumption_visibility"],
+  prd: ["testability", "scope_control", "completeness"],
+  ux: ["task_focus", "visual_direction", "states_and_errors", "accessibility"],
+  architecture: ["simplicity", "security", "requirement_fit"],
+  tasks: ["independence", "clarity", "test_strength"],
+} as const;
+
+/** Advisory second opinion from a model. It never approves or blocks. */
+export const StageReviewSchema = Type.Object(
+  {
+    dimensions: list(
+      Type.Object(
+        {
+          dimension: literals([
+            ...REVIEW_DIMENSIONS.discovery,
+            ...REVIEW_DIMENSIONS.prd,
+            ...REVIEW_DIMENSIONS.ux,
+            ...REVIEW_DIMENSIONS.architecture,
+            ...REVIEW_DIMENSIONS.tasks,
+          ]),
+          score: Type.Integer({ minimum: 0, maximum: 5 }),
+          evidence: text(),
+          suggestion: text(),
+        },
+        strict,
+      ),
+      1,
+      8,
+    ),
+  },
+  strict,
+);
+
+export const ScreenImageSchema = Type.Object(
+  {
+    screenId: ScreenId,
+    // The screen and design system that the picture was generated from.
+    designHash: Sha256,
+    projectId: text(200),
+    remoteScreenId: text(200),
+    createdAt: Timestamp,
+  },
+  strict,
+);
+
 export const ArtifactRevisionSchema = Type.Object(
   {
     stage: ProductStageSchema,
@@ -453,6 +524,16 @@ export const ArtifactRevisionSchema = Type.Object(
     approval: Type.Optional(
       Type.Object({ approvedBy: text(128), approvedAt: Timestamp }, strict),
     ),
+    review: Type.Optional(
+      Type.Object(
+        {
+          reviewedBy: text(300),
+          reviewedAt: Timestamp,
+          result: StageReviewSchema,
+        },
+        strict,
+      ),
+    ),
     // Validated separately against the schema selected by `stage`.
     content: Type.Unknown(),
   },
@@ -467,6 +548,9 @@ export const ProductStateSchema = Type.Object(
     createdAt: Timestamp,
     repository: Type.Optional(GitHubRepositorySchema),
     issues: Type.Array(TaskIssueSchema, { maxItems: 1_000 }),
+    screenImages: Type.Optional(
+      Type.Array(ScreenImageSchema, { maxItems: 200 }),
+    ),
     revisions: Type.Array(ArtifactRevisionSchema, { maxItems: 2_000 }),
     evidence: Type.Array(
       Type.Object(
@@ -508,6 +592,8 @@ export type ProductTask = Type.Static<typeof ProductTaskSchema>;
 export type TaskPlan = Type.Static<typeof TaskPlanSchema>;
 export type TaskEvidenceInput = Type.Static<typeof TaskEvidenceInputSchema>;
 export type ArtifactRevision = Type.Static<typeof ArtifactRevisionSchema>;
+export type StageReview = Type.Static<typeof StageReviewSchema>;
+export type ScreenImage = Type.Static<typeof ScreenImageSchema>;
 export type EvidenceCheck = Type.Static<typeof EvidenceCheckSchema>;
 export type TaskIssue = Type.Static<typeof TaskIssueSchema>;
 export type ProductState = Type.Static<typeof ProductStateSchema>;

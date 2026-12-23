@@ -10,9 +10,11 @@ import type {
   Ux,
 } from "@pei/contracts";
 
+import { checkContrast } from "./contrast.js";
 import { taskContractHash } from "./lifecycle.js";
 import {
   approvedRevision,
+  hashContent,
   isStale,
   latestRevision,
   PRODUCT_STAGES,
@@ -190,6 +192,7 @@ const renderScreen = (screen: Ux["screens"][number]) =>
 
 const renderDesignSystem = (system: Ux["designSystem"]) =>
   [
+    ...(system.direction ? [inline(system.direction)] : []),
     bullets(system.principles),
     table(
       ["Color", "Value", "Usage"],
@@ -199,11 +202,35 @@ const renderDesignSystem = (system: Ux["designSystem"]) =>
       ["Text role", "Specification"],
       system.typography.map((item) => [item.role, item.specification]),
     ),
-    `Spacing: ${inline(system.spacing)}`,
+    ...(system.contrastPairs
+      ? [
+          table(
+            ["Foreground", "Background", "Use", "Contrast"],
+            checkContrast(system).map((pair) => [
+              pair.foreground,
+              pair.background,
+              pair.use.replace("_", " "),
+              pair.ratio ? `${pair.ratio.toFixed(2)}:1` : "unknown token",
+            ]),
+          ),
+        ]
+      : []),
+    bullets(
+      (
+        [
+          ["Spacing", system.spacing],
+          ["Shape", system.shape],
+          ["Elevation", system.elevation],
+          ["Motion", system.motion],
+          ["Responsive", system.responsive],
+        ] as const
+      ).flatMap(([label, value]) => (value ? [`${label}: ${value}`] : [])),
+    ),
     table(
       ["Component", "Behavior"],
       system.components.map((item) => [item.name, item.behavior]),
     ),
+    ...(system.avoid ? [`Avoid:\n\n${bullets(system.avoid)}`] : []),
   ].join("\n\n");
 
 function renderUx(value: Ux): string {
@@ -247,6 +274,50 @@ function renderUiBuilderPrompt(name: string, ux: Ux): string {
     `Design the user interface of "${inline(name)}". Create one frame per screen below, and use the same design system on all of them. Do not add features that are not listed.\n`,
     section("Design system", renderDesignSystem(ux.designSystem)),
     ...ux.screens.map((screen) => section(screen.name, renderScreen(screen))),
+  ].join("\n");
+}
+
+/** One self-contained prompt per screen, pinned to what it was made from. */
+export function designScreens(state: ProductState) {
+  const ux = approvedRevision(state, "ux")?.content;
+  const name =
+    approvedRevision(state, "discovery")?.content.productName ?? "Product";
+  return (ux?.screens ?? []).map((screen) => ({
+    screenId: screen.id,
+    name: screen.name,
+    designHash: hashContent({ screen, designSystem: ux!.designSystem }),
+    prompt: renderUiBuilderPrompt(name, { ...ux!, screens: [screen] }),
+  }));
+}
+
+/** Entry point for coding agents working in the target repository. */
+function renderAgentGuide(name: string, tasks: readonly IssueDraft[]): string {
+  return [
+    `# ${inline(name)}: instructions for coding agents\n`,
+    section(
+      "Before you start",
+      [
+        "- Work on one task file from `tasks/` at a time. It holds the scope, criteria and design context.",
+        "- Start a task only when every task it depends on is accepted.",
+        "- For any interface, follow `DESIGN.md`. Do not add colors, fonts or features that are not listed.",
+        "- If a task contradicts a document, stop and ask. Do not choose silently.",
+      ].join("\n"),
+    ),
+    section(
+      "When you finish",
+      [
+        "- Put the task ID in the commit message and pull request.",
+        "- Report the exact test command and exit code for each automated criterion.",
+        "- Someone else reviews the result. Do not mark your own task accepted.",
+      ].join("\n"),
+    ),
+    section(
+      "Tasks",
+      table(
+        ["Task", "Depends on"],
+        tasks.map((task) => [task.title, task.dependsOn.join(", ")]),
+      ),
+    ),
   ].join("\n");
 }
 
@@ -501,6 +572,10 @@ export function compileDocuments(state: ProductState): Map<string, string> {
       "3-ui-builder-prompt.md",
       renderUiBuilderPrompt(name, ux.content),
     );
+    files.set(
+      "DESIGN.md",
+      `# ${inline(name)}: design system\n\n${renderDesignSystem(ux.content.designSystem)}\n`,
+    );
   }
   if (architecture) {
     files.set(
@@ -520,6 +595,7 @@ export function compileDocuments(state: ProductState): Map<string, string> {
         page("tasks", issue.title, issue.body),
       );
     }
+    files.set("AGENTS.md", renderAgentGuide(name, issues));
     files.set("github-issues.json", `${JSON.stringify(issues, null, 2)}\n`);
   }
 

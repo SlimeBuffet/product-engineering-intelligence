@@ -99,3 +99,55 @@ test("keeps project navigation usable on a narrow screen", async ({ page }) => {
     page.getByRole("navigation", { name: "Project navigation" }).last(),
   ).toBeVisible();
 });
+
+const axePath = require.resolve("axe-core/axe.min.js");
+
+for (const colorScheme of ["light", "dark"] as const) {
+  for (const width of [390, 1280]) {
+    test(`is accessible and readable at ${width}px in ${colorScheme} mode`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize({ width, height: 860 });
+
+      for (const route of [
+        "/workspaces/demo/projects/product-engineering",
+        "/access-denied",
+      ]) {
+        await page.goto(route);
+        await page.addScriptTag({ path: axePath });
+        const result = await page.evaluate(async () => {
+          const { axe } = window as unknown as {
+            axe: {
+              run(): Promise<{
+                violations: { id: string; nodes: { target: string[] }[] }[];
+              }>;
+            };
+          };
+          const texts = document.createTreeWalker(
+            document.body,
+            NodeFilter.SHOW_TEXT,
+          );
+          const tooSmall: string[] = [];
+          while (texts.nextNode()) {
+            const parent = texts.currentNode.parentElement;
+            const text = texts.currentNode.textContent?.trim();
+            if (!parent || !text || !parent.checkVisibility()) continue;
+            if (parseFloat(getComputedStyle(parent).fontSize) < 12) {
+              tooSmall.push(text);
+            }
+          }
+          return {
+            tooSmall,
+            overflow: document.documentElement.scrollWidth - innerWidth,
+            violations: (await axe.run()).violations.map(
+              ({ id, nodes }) =>
+                `${id}: ${nodes.map((node) => node.target.join(" ")).join(", ")}`,
+            ),
+          };
+        });
+        expect(result).toEqual({ tooSmall: [], overflow: 0, violations: [] });
+      }
+    });
+  }
+}

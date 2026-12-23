@@ -14,7 +14,7 @@ import { compileDocuments, loadProduct } from "@pei/domain";
 const STATE_FILE = "product.json";
 const OUTPUT_DIRECTORY = "output";
 const GENERATED_FILE =
-  /^(?:[1-4]-[a-z-]+\.md|traceability\.md|github-issues\.json|tasks\/TASK-\d{3}\.md|proposals\/[a-z]+\.md)$/;
+  /^(?:DESIGN\.md|AGENTS\.md|[1-4]-[a-z-]+\.md|traceability\.md|github-issues\.json|tasks\/TASK-\d{3}\.md|proposals\/[a-z]+\.md)$/;
 
 function hasCode(error: unknown, code: string): boolean {
   return error instanceof Error && "code" in error && error.code === code;
@@ -44,6 +44,23 @@ export function parseStageReply(reply: string): unknown {
       cause: error,
     });
   }
+}
+
+/** Screens from an external designer. They survive document refreshes. */
+export const screenFile = (
+  directory: string,
+  screenId: string,
+  extension: "img" | "html",
+) => path.join(directory, "screens", `${screenId}.${extension}`);
+
+export async function writeScreen(
+  directory: string,
+  screenId: string,
+  screen: { image: Uint8Array; html: string },
+): Promise<void> {
+  await mkdir(path.join(directory, "screens"), { recursive: true });
+  await writeFile(screenFile(directory, screenId, "img"), screen.image);
+  await writeFile(screenFile(directory, screenId, "html"), screen.html);
 }
 
 /** Writes the state atomically, then refreshes the documents derived from it. */

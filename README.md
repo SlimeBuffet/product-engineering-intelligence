@@ -84,6 +84,8 @@ Open the printed address, describe the idea and follow the stages. It works with
 
 See [Product lifecycle](docs/PRODUCT-LIFECYCLE.md) for every command, a worked example, and the current limits.
 
+See also the [changelog](CHANGELOG.md), [security policy](SECURITY.md) and [third-party notices](THIRD-PARTY-NOTICES.md).
+
 ## Status
 
 Repository standards, architectural decisions, dependency-boundary checks, the TypeScript workspace, versioned runtime contracts, Fastify API skeleton, and PostgreSQL/Drizzle persistence foundation are implemented. CI runs clean installs, formatting, architecture, TypeScript, unit and PostgreSQL integration tests, migration checks, and builds. A local workspace and command line cover the lifecycle from idea to reviewed task. Product endpoints, authentication, conversational UI, CPM domain tables, agent integrations, and orchestration remain future work.

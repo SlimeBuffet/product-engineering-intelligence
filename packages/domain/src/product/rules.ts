@@ -8,6 +8,7 @@ import type {
   Ux,
 } from "@pei/contracts";
 
+import { checkContrast, MINIMUM_CONTRAST } from "./contrast.js";
 import { stageItems, type ProductIssue } from "./model.js";
 
 export type ApprovedSources = Partial<ProductStageContent>;
@@ -130,6 +131,21 @@ function checkUx(issues: ProductIssue[], ux: Ux, prd: Prd) {
       `/flows/${flow.id}`,
       flow.steps.map((step) => step.screenId),
       screens,
+    );
+  }
+  checkUnique(
+    issues,
+    "/designSystem/colors",
+    ux.designSystem.colors.map((color) => color.token),
+  );
+  for (const pair of checkContrast(ux.designSystem)) {
+    if (pair.passes) continue;
+    report(
+      issues,
+      "/designSystem/contrastPairs",
+      pair.ratio === undefined
+        ? `${pair.foreground} or ${pair.background} is not a color token.`
+        : `${pair.foreground} on ${pair.background} has contrast ${pair.ratio.toFixed(2)}:1; ${pair.use} needs ${MINIMUM_CONTRAST[pair.use]}:1.`,
     );
   }
   const shown = new Set(ux.screens.flatMap((screen) => screen.requirementIds));

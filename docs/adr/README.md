@@ -25,6 +25,7 @@ ADRs record decisions that affect system structure, technology, contracts, or op
 | [0010](ADR-0010-structured-output-validation.md)           | Provider-neutral structured model output validation         | Proposed pending CI and maintainer review                            |
 | [0011](ADR-0011-product-lifecycle.md)                      | Stage-gated product lifecycle with derived status           | Proposed pending maintainer review                                   |
 | [0012](ADR-0012-browser-authentication-session-and-bff.md) | Browser authentication, session, and BFF boundary           | Proposed pending BASE-009 security gates                             |
+| [0013](ADR-0013-design-intelligence.md)                    | Design intelligence from reviewed references                | Proposed pending maintainer review                                   |
 
 ## Required ADR sections
 

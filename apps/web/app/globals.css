@@ -1,12 +1,12 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --canvas: #f6f7fb;
   --surface: #ffffff;
   --surface-muted: #f8f9fc;
   --surface-accent: #f1f2ff;
   --text: #20243a;
-  --text-muted: #626980;
-  --text-soft: #666d84;
+  --text-muted: #575e74;
+  --text-soft: #5b6279;
   --border: #e8eaf1;
   --border-strong: #dfe2ed;
   --accent: #5b5bd6;
@@ -15,6 +15,19 @@
   --success: #24866c;
   --success-soft: #e7f5ef;
   --danger: #b74755;
+  --on-accent: #ffffff;
+  --accent-border: #e3e3fb;
+  --accent-tint: #e3e4fb;
+  --neutral-tint: #edf0f8;
+  --decor: #b5b8ce;
+  --danger-border: #f4dfe3;
+  --danger-soft: #fff2f3;
+  --warning: #c18b43;
+  --warning-soft: #fff4df;
+  --skeleton: #eceef5;
+  --skeleton-shine: #f5f6fa;
+  --topbar: rgb(255 255 255 / 94%);
+  --focus: #7c7ce6;
   --shadow: 0 14px 40px rgb(34 41 80 / 6%);
   font-family:
     Inter,
@@ -24,6 +37,40 @@
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #14161f;
+    --surface: #1d202c;
+    --surface-muted: #232735;
+    --surface-accent: #26284a;
+    --text: #e9ebf4;
+    --text-muted: #b3b9cc;
+    --text-soft: #a9afc4;
+    --border: #343949;
+    --border-strong: #434960;
+    --accent: #aeb0ff;
+    --accent-strong: #c3c4ff;
+    --accent-soft: #2b2d52;
+    --on-accent: #14161f;
+    --accent-border: #3d4070;
+    --accent-tint: #34376a;
+    --neutral-tint: #2a2e3c;
+    --decor: #6d7390;
+    --success: #7fd6b6;
+    --success-soft: #17382f;
+    --danger: #ff9dab;
+    --danger-border: #6a3340;
+    --danger-soft: #45202a;
+    --warning: #f3c27a;
+    --warning-soft: #3d2d12;
+    --skeleton: #262a38;
+    --skeleton-shine: #323748;
+    --topbar: rgb(29 32 44 / 94%);
+    --focus: #aeb0ff;
+    --shadow: 0 14px 40px rgb(0 0 0 / 30%);
+  }
 }
 
 * {
@@ -57,7 +104,7 @@ button:focus-visible,
 a:focus-visible,
 summary:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid rgb(91 91 214 / 35%);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -70,8 +117,8 @@ textarea:focus-visible {
   padding: 10px 14px;
   border-radius: 10px;
   background: var(--text);
-  color: white;
-  font-size: 13px;
+  color: var(--canvas);
+  font-size: 14px;
 }
 
 .skip-link:focus {
@@ -92,7 +139,7 @@ textarea:focus-visible {
   justify-content: space-between;
   padding: 0 28px;
   border-bottom: 1px solid var(--border);
-  background: rgb(255 255 255 / 94%);
+  background: var(--topbar);
   backdrop-filter: blur(16px);
 }
 
@@ -123,7 +170,7 @@ textarea:focus-visible {
 .brand-mark span {
   width: 4px;
   border-radius: 5px;
-  background: white;
+  background: var(--surface);
 }
 
 .brand-mark span:nth-child(1) {
@@ -142,7 +189,7 @@ textarea:focus-visible {
 
 .brand-name {
   overflow: hidden;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.025em;
   text-overflow: ellipsis;
@@ -152,12 +199,12 @@ textarea:focus-visible {
 .topbar-meta {
   gap: 18px;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .preview-pill {
   padding: 6px 9px;
-  border: 1px solid #e3e3fb;
+  border: 1px solid var(--accent-border);
   border-radius: 20px;
   background: var(--accent-soft);
   color: var(--accent-strong);
@@ -172,14 +219,14 @@ textarea:focus-visible {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #c18b43;
-  box-shadow: 0 0 0 3px #fff4df;
+  background: var(--warning);
+  box-shadow: 0 0 0 3px var(--warning-soft);
 }
 
 .app-layout {
   display: grid;
   min-height: calc(100vh - 68px);
-  grid-template-columns: 252px minmax(0, 1fr);
+  grid-template-columns: 280px minmax(0, 1fr);
 }
 
 .sidebar {
@@ -198,7 +245,7 @@ textarea:focus-visible {
 .sidebar-label {
   margin: 0;
   color: var(--text-soft);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.11em;
 }
@@ -221,15 +268,15 @@ textarea:focus-visible {
   align-items: center;
   justify-content: center;
   border-radius: 9px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 800;
 }
 
 .workspace-avatar {
   width: 34px;
   height: 34px;
-  background: #e7e8fb;
-  color: #5151bc;
+  background: var(--accent-tint);
+  color: var(--accent-strong);
 }
 
 .workspace-switcher-copy,
@@ -243,7 +290,7 @@ textarea:focus-visible {
 
 .workspace-switcher-copy strong {
   overflow: hidden;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -252,12 +299,12 @@ textarea:focus-visible {
 .workspace-switcher-copy span,
 .project-link-kind {
   color: var(--text-soft);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .switcher-chevron {
   color: var(--text-soft);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .sidebar-label-row {
@@ -277,7 +324,7 @@ textarea:focus-visible {
   border-radius: 8px;
   background: var(--surface-muted);
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -308,7 +355,7 @@ textarea:focus-visible {
 }
 
 .project-link.is-active {
-  border-color: #e7e7fc;
+  border-color: var(--accent-border);
   background: var(--accent-soft);
   color: var(--text);
 }
@@ -316,25 +363,25 @@ textarea:focus-visible {
 .project-avatar {
   width: 32px;
   height: 32px;
-  background: #edf0f8;
-  color: #6e748c;
+  background: var(--neutral-tint);
+  color: var(--text-muted);
 }
 
 .project-link.is-active .project-avatar {
-  background: #dedfff;
+  background: var(--accent-tint);
   color: var(--accent-strong);
 }
 
 .project-link-name {
   overflow: hidden;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1.35;
   text-overflow: ellipsis;
 }
 
 .project-link-kind {
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .sidebar-bottom {
@@ -356,18 +403,18 @@ textarea:focus-visible {
   align-items: center;
   justify-content: center;
   border-radius: 9px;
-  background: #e7e8fb;
+  background: var(--accent-tint);
   color: var(--accent-strong);
 }
 
 .sidebar-bottom strong {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .sidebar-bottom p {
   margin: 4px 0 0;
   color: var(--text-muted);
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -395,7 +442,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 9px;
   color: var(--text-soft);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .breadcrumbs a:hover {
@@ -410,6 +457,7 @@ textarea:focus-visible {
 }
 
 .quiet-button {
+  min-height: 44px;
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
@@ -419,7 +467,7 @@ textarea:focus-visible {
   border-radius: 9px;
   background: var(--surface);
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -432,7 +480,7 @@ textarea:focus-visible {
 .workspace-grid {
   display: grid;
   min-height: calc(100vh - 136px);
-  grid-template-columns: minmax(340px, 1fr) 280px;
+  grid-template-columns: minmax(340px, 1fr) 300px;
   gap: 24px;
   padding-top: 29px;
 }
@@ -450,7 +498,7 @@ textarea:focus-visible {
 .eyebrow {
   margin: 0 0 10px;
   color: var(--accent);
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.13em;
 }
@@ -467,7 +515,7 @@ textarea:focus-visible {
   max-width: 620px;
   margin: 9px 0 0;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.7;
 }
 
@@ -481,11 +529,7 @@ textarea:focus-visible {
   border: 1px solid var(--border);
   border-radius: 17px;
   background:
-    radial-gradient(
-      ellipse at 50% 30%,
-      rgb(241 242 255 / 75%),
-      transparent 42%
-    ),
+    radial-gradient(ellipse at 50% 30%, var(--surface-accent), transparent 42%),
     var(--surface);
   box-shadow: var(--shadow);
 }
@@ -507,9 +551,9 @@ textarea:focus-visible {
   align-items: center;
   justify-content: center;
   margin-bottom: 20px;
-  border: 1px solid #e4e4fb;
+  border: 1px solid var(--accent-border);
   border-radius: 18px;
-  background: #f4f4ff;
+  background: var(--accent-soft);
   color: var(--accent);
   font-size: 25px;
   box-shadow: 0 8px 24px rgb(91 91 214 / 8%);
@@ -521,7 +565,7 @@ textarea:focus-visible {
 
 .empty-conversation h2 {
   margin: 0;
-  font-size: 19px;
+  font-size: 21px;
   font-weight: 750;
   letter-spacing: -0.035em;
 }
@@ -530,7 +574,7 @@ textarea:focus-visible {
   max-width: 390px;
   margin: 9px 0 0;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.75;
 }
 
@@ -546,9 +590,9 @@ textarea:focus-visible {
   padding: 7px 9px;
   border: 1px solid var(--border);
   border-radius: 9px;
-  background: rgb(255 255 255 / 80%);
+  background: var(--surface);
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .composer {
@@ -570,7 +614,7 @@ textarea:focus-visible {
   outline: 0;
   background: transparent;
   color: var(--text);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
@@ -594,11 +638,12 @@ textarea:focus-visible {
 
 .composer-footer > span {
   color: var(--text-soft);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .composer button,
 .primary-button {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -606,8 +651,8 @@ textarea:focus-visible {
   border: 0;
   border-radius: 9px;
   background: var(--accent);
-  color: white;
-  font-size: 10px;
+  color: var(--on-accent);
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -629,12 +674,12 @@ textarea:focus-visible {
 
 .artifact-panel-heading .eyebrow {
   margin-bottom: 5px;
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .artifact-panel-heading h2 {
   margin: 0;
-  font-size: 15px;
+  font-size: 17px;
   letter-spacing: -0.03em;
 }
 
@@ -666,7 +711,7 @@ textarea:focus-visible {
 .artifact-empty-icon span {
   width: 5px;
   border-radius: 2px;
-  background: #c5c8dc;
+  background: var(--decor);
 }
 
 .artifact-empty-icon span:nth-child(1) {
@@ -675,7 +720,7 @@ textarea:focus-visible {
 
 .artifact-empty-icon span:nth-child(2) {
   height: 21px;
-  background: #8b8bdd;
+  background: var(--accent);
 }
 
 .artifact-empty-icon span:nth-child(3) {
@@ -684,15 +729,15 @@ textarea:focus-visible {
 
 .empty-artifacts h3 {
   margin: 0;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 750;
 }
 
 .empty-artifacts p {
-  max-width: 205px;
+  max-width: 240px;
   margin: 7px 0 0;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.65;
 }
 
@@ -709,7 +754,7 @@ textarea:focus-visible {
 
 .artifact-types span {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .artifact-types span::before {
@@ -718,7 +763,7 @@ textarea:focus-visible {
   height: 5px;
   margin: 0 8px 1px 1px;
   border-radius: 2px;
-  background: #b5b8ce;
+  background: var(--decor);
   content: "";
 }
 
@@ -728,7 +773,8 @@ textarea:focus-visible {
   place-items: center;
   padding: 24px;
   background:
-    radial-gradient(ellipse at 50% 35%, #ededff, transparent 42%), var(--canvas);
+    radial-gradient(ellipse at 50% 35%, var(--accent-soft), transparent 42%),
+    var(--canvas);
 }
 
 .state-card {
@@ -751,42 +797,44 @@ textarea:focus-visible {
   border-radius: 16px;
   background: var(--surface-muted);
   color: var(--accent);
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 800;
 }
 
 .state-icon-error {
-  border-color: #f4dfe3;
-  background: #fff2f3;
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
   color: var(--danger);
 }
 
 .state-icon-lock {
-  border-color: #e6e5fb;
+  border-color: var(--accent-border);
   background: var(--accent-soft);
 }
 
 .state-card h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
   letter-spacing: -0.04em;
 }
 
 .state-card > p:not(.eyebrow) {
   margin: 10px 0 20px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.7;
 }
 
 .primary-link {
+  min-height: 44px;
+  align-items: center;
   display: inline-flex;
   justify-content: center;
   padding: 10px 15px;
   border-radius: 10px;
   background: var(--accent);
-  color: white;
-  font-size: 11px;
+  color: var(--on-accent);
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -803,7 +851,7 @@ textarea:focus-visible {
 .loading-page {
   display: grid;
   min-height: 100vh;
-  grid-template-columns: 252px minmax(0, 1fr);
+  grid-template-columns: 280px minmax(0, 1fr);
   background: var(--canvas);
 }
 
@@ -813,7 +861,7 @@ textarea:focus-visible {
   gap: 17px;
   padding: 29px 20px;
   border-right: 1px solid var(--border);
-  background: white;
+  background: var(--surface);
 }
 
 .loading-main {
@@ -836,13 +884,18 @@ textarea:focus-visible {
   margin-top: 20px;
   border: 1px solid var(--border);
   border-radius: 16px;
-  background: white;
+  background: var(--surface);
 }
 
 .skeleton {
   display: block;
   border-radius: 8px;
-  background: linear-gradient(90deg, #eceef5 25%, #f5f6fa 45%, #eceef5 65%);
+  background: linear-gradient(
+    90deg,
+    var(--skeleton) 25%,
+    var(--skeleton-shine) 45%,
+    var(--skeleton) 65%
+  );
   background-size: 250% 100%;
   animation: skeleton-shimmer 1.6s ease-in-out infinite;
 }
@@ -911,7 +964,7 @@ textarea:focus-visible {
     display: block;
     padding: 10px 20px;
     border-bottom: 1px solid var(--border);
-    background: white;
+    background: var(--surface);
   }
 
   .mobile-navigation details {
@@ -923,12 +976,13 @@ textarea:focus-visible {
     align-items: center;
     gap: 9px;
     width: fit-content;
+    min-height: 44px;
     padding: 8px 10px;
     border: 1px solid var(--border);
     border-radius: 9px;
     color: var(--text-muted);
     cursor: pointer;
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 700;
     list-style: none;
   }
@@ -939,7 +993,7 @@ textarea:focus-visible {
 
   .mobile-menu-icon {
     color: var(--accent);
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .mobile-navigation-content {
@@ -988,7 +1042,7 @@ textarea:focus-visible {
 
   .brand-name {
     max-width: 180px;
-    font-size: 12px;
+    font-size: 15px;
   }
 
   .topbar-meta {
@@ -1000,8 +1054,8 @@ textarea:focus-visible {
   }
 
   .connection-indicator {
-    max-width: 116px;
-    font-size: 9px;
+    max-width: 130px;
+    font-size: 13px;
   }
 
   .main-content {
@@ -1014,12 +1068,12 @@ textarea:focus-visible {
 
   .breadcrumbs {
     gap: 6px;
-    font-size: 9px;
+    font-size: 13px;
   }
 
   .quiet-button {
     padding: 7px 8px;
-    font-size: 9px;
+    font-size: 13px;
   }
 
   .workspace-grid {
@@ -1037,7 +1091,7 @@ textarea:focus-visible {
   }
 
   .project-summary {
-    font-size: 11px;
+    font-size: 14px;
   }
 
   .conversation-canvas {
@@ -1050,7 +1104,7 @@ textarea:focus-visible {
   }
 
   .empty-state-description {
-    font-size: 11px;
+    font-size: 14px;
   }
 
   .prompt-examples {
@@ -1058,7 +1112,7 @@ textarea:focus-visible {
   }
 
   .prompt-examples span {
-    font-size: 9px;
+    font-size: 13px;
   }
 
   .composer-footer {

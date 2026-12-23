@@ -1,0 +1,4757 @@
+{
+  "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+  "commit": "8b5fb8cac306bca82d2842e99231f3ff561955ef",
+  "license": "MIT, Copyright (c) 2024 Next Level Builder",
+  "products": [
+    {
+      "type": "SaaS (General)",
+      "keywords": "app, b2b, cloud, general, saas, software, subscription",
+      "considerations": "Balance modern feel with clarity. Focus on CTAs.",
+      "colorFocus": "Trust blue + accent contrast",
+      "typographyMood": "Professional + Hierarchy",
+      "avoid": "Excessive animation + Dark mode by default",
+      "palette": {
+        "primary": "#2563EB",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#F8FAFC",
+        "foreground": "#1E293B",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E2E8F0",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Micro SaaS",
+      "keywords": "indie, micro-saas, niche, solo, bootstrap, micro, side-project, solopreneur, small-team, indie-hacker, product-hunt",
+      "considerations": "Keep simple, show product quickly. Speed is key.",
+      "colorFocus": "Vibrant primary + white space",
+      "typographyMood": "Modern + Energetic typography",
+      "avoid": "Static design + No video + Poor mobile",
+      "palette": {
+        "primary": "#6366F1",
+        "onPrimary": "#000000",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#F5F3FF",
+        "foreground": "#1E1B4B",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E0E7FF",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "E-commerce",
+      "keywords": "buy, commerce, e, ecommerce, products, retail, sell, shop, store",
+      "considerations": "Engagement & conversions. High visual hierarchy.",
+      "colorFocus": "Brand primary + success green",
+      "typographyMood": "Engaging + Clear hierarchy",
+      "avoid": "Flat design without depth + Text-heavy pages",
+      "palette": {
+        "primary": "#059669",
+        "onPrimary": "#000000",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#ECFDF5",
+        "foreground": "#064E3B",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#A7F3D0",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "E-commerce Luxury",
+      "keywords": "buy, commerce, e, ecommerce, elegant, exclusive, high-end, luxury, premium, products, retail, sell, shop, store",
+      "considerations": "Elegance & sophistication. Premium materials.",
+      "colorFocus": "Premium colors + minimal accent",
+      "typographyMood": "Elegant + Refined typography",
+      "avoid": "Vibrant & Block-based + Playful colors",
+      "palette": {
+        "primary": "#1C1917",
+        "onPrimary": "#FFFFFF",
+        "accent": "#A16207",
+        "onAccent": "#FFFFFF",
+        "background": "#FAFAF9",
+        "foreground": "#0C0A09",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#D6D3D1",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "B2B Service",
+      "keywords": "b2b, enterprise, consulting, professional, solution, contract, corporate, strategy, advisory, roi, deliverable, whitepaper",
+      "considerations": "Credibility essential. Clear ROI messaging.",
+      "colorFocus": "Professional blue + neutral grey",
+      "typographyMood": "Formal + Clear typography",
+      "avoid": "Playful design + Hidden credentials + AI purple/pink gradients",
+      "palette": {
+        "primary": "#0F172A",
+        "onPrimary": "#FFFFFF",
+        "accent": "#0369A1",
+        "onAccent": "#FFFFFF",
+        "background": "#F8FAFC",
+        "foreground": "#020617",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E2E8F0",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Financial Dashboard",
+      "keywords": "portfolio, trading, pnl, budget, revenue, expense, cashflow, balance-sheet, investment, bank, accounting, fintech",
+      "considerations": "High contrast, real-time updates, accuracy paramount.",
+      "colorFocus": "Dark bg + red/green alerts + trust blue",
+      "typographyMood": "Clear + Readable typography",
+      "avoid": "Light mode default + Slow rendering",
+      "palette": {
+        "primary": "#0F172A",
+        "onPrimary": "#FFFFFF",
+        "accent": "#22C55E",
+        "onAccent": "#0F172A",
+        "background": "#020617",
+        "foreground": "#F8FAFC",
+        "card": "#0E1223",
+        "muted": "#94A3B8",
+        "border": "#334155",
+        "destructive": "#EF4444"
+      }
+    },
+    {
+      "type": "Analytics Dashboard",
+      "keywords": "kpi, metric, funnel, conversion, cohort, retention, segment, attribution, ab-test, dashboard-data, business-intelligence",
+      "considerations": "Clarity > aesthetics. Color-coded data priority.",
+      "colorFocus": "Cool→Hot gradients + neutral grey",
+      "typographyMood": "Clear + Functional typography",
+      "avoid": "Ornate design + No filtering",
+      "palette": {
+        "primary": "#1E40AF",
+        "onPrimary": "#FFFFFF",
+        "accent": "#D97706",
+        "onAccent": "#000000",
+        "background": "#F8FAFC",
+        "foreground": "#1E3A8A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#DBEAFE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Healthcare App",
+      "keywords": "app, clinic, health, healthcare, medical, patient",
+      "considerations": "Accessibility mandatory. Calming aesthetic.",
+      "colorFocus": "Calm blue + health green + trust",
+      "typographyMood": "Readable + Large type (16px+)",
+      "avoid": "Bright neon colors + Motion-heavy animations + AI purple/pink gradients",
+      "palette": {
+        "primary": "#0891B2",
+        "onPrimary": "#000000",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#ECFEFF",
+        "foreground": "#164E63",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#A5F3FC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Educational App",
+      "keywords": "app, course, education, educational, learning, school, training",
+      "considerations": "Engagement & ease of use. Age-appropriate design.",
+      "colorFocus": "Playful colors + clear hierarchy",
+      "typographyMood": "Friendly + Engaging typography",
+      "avoid": "Dark modes + Complex jargon",
+      "palette": {
+        "primary": "#4F46E5",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#EEF2FF",
+        "foreground": "#1E1B4B",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#C7D2FE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Creative Agency",
+      "keywords": "branding, identity, portfolio, logo, visual, rebrand, creative-director, campaign, awards, award-winning, showreel",
+      "considerations": "Differentiation key. Wow-factor necessary.",
+      "colorFocus": "Bold primaries + artistic freedom",
+      "typographyMood": "Bold + Expressive typography",
+      "avoid": "Corporate minimalism + Hidden portfolio",
+      "palette": {
+        "primary": "#EC4899",
+        "onPrimary": "#000000",
+        "accent": "#0891B2",
+        "onAccent": "#000000",
+        "background": "#FDF2F8",
+        "foreground": "#831843",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FBCFE8",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Portfolio/Personal",
+      "keywords": "creative, personal, portfolio, projects, showcase, work",
+      "considerations": "Showcase work. Personality shine through.",
+      "colorFocus": "Brand primary + artistic interpretation",
+      "typographyMood": "Expressive + Variable typography",
+      "avoid": "Corporate templates + Generic layouts",
+      "palette": {
+        "primary": "#18181B",
+        "onPrimary": "#FFFFFF",
+        "accent": "#2563EB",
+        "onAccent": "#FFFFFF",
+        "background": "#FAFAFA",
+        "foreground": "#09090B",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E4E4E7",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Gaming",
+      "keywords": "entertainment, esports, game, gaming, play",
+      "considerations": "Immersion priority. Performance critical.",
+      "colorFocus": "Vibrant + neon + immersive colors",
+      "typographyMood": "Bold + Impactful typography",
+      "avoid": "Minimalist design + Static assets",
+      "palette": {
+        "primary": "#7C3AED",
+        "onPrimary": "#FFFFFF",
+        "accent": "#F43F5E",
+        "onAccent": "#000000",
+        "background": "#0F0F23",
+        "foreground": "#E2E8F0",
+        "card": "#1E1C35",
+        "muted": "#94A3B8",
+        "border": "#4C1D95",
+        "destructive": "#EF4444"
+      }
+    },
+    {
+      "type": "Government/Public Service",
+      "keywords": "government, civic, municipal, federal, citizen, public, administration, permit, tax, voter, transparency, regulation",
+      "considerations": "WCAG AAA mandatory. Trust paramount.",
+      "colorFocus": "Professional blue + high contrast",
+      "typographyMood": "Clear + Large typography",
+      "avoid": "Ornate design + Low contrast + Motion effects + AI purple/pink gradients",
+      "palette": {
+        "primary": "#0F172A",
+        "onPrimary": "#FFFFFF",
+        "accent": "#0369A1",
+        "onAccent": "#FFFFFF",
+        "background": "#F8FAFC",
+        "foreground": "#020617",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E2E8F0",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Fintech/Crypto",
+      "keywords": "banking, blockchain, crypto, defi, finance, fintech, money, nft, payment, web3",
+      "considerations": "Security perception. Real-time data critical.",
+      "colorFocus": "Dark tech colors + trust + vibrant accents",
+      "typographyMood": "Professional + Trustworthy",
+      "avoid": "Playful design + Unclear fees + AI purple/pink gradients",
+      "palette": {
+        "primary": "#F59E0B",
+        "onPrimary": "#0F172A",
+        "accent": "#8B5CF6",
+        "onAccent": "#000000",
+        "background": "#0F172A",
+        "foreground": "#F8FAFC",
+        "card": "#222735",
+        "muted": "#94A3B8",
+        "border": "#334155",
+        "destructive": "#EF4444"
+      }
+    },
+    {
+      "type": "Social Media App",
+      "keywords": "app, community, content, entertainment, media, network, sharing, social, streaming, users, video",
+      "considerations": "Engagement & retention. Addictive design ethics.",
+      "colorFocus": "Vibrant + engagement colors",
+      "typographyMood": "Modern + Bold typography",
+      "avoid": "Heavy skeuomorphism + Accessibility ignored",
+      "palette": {
+        "primary": "#E11D48",
+        "onPrimary": "#FFFFFF",
+        "accent": "#2563EB",
+        "onAccent": "#FFFFFF",
+        "background": "#FFF1F2",
+        "foreground": "#881337",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FECDD3",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Productivity Tool",
+      "keywords": "collaboration, productivity, project, task, tool, workflow",
+      "considerations": "Ease of use. Speed & efficiency focus.",
+      "colorFocus": "Clear hierarchy + functional colors",
+      "typographyMood": "Clean + Efficient typography",
+      "avoid": "Complex onboarding + Slow performance",
+      "palette": {
+        "primary": "#0D9488",
+        "onPrimary": "#000000",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#F0FDFA",
+        "foreground": "#134E4A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#99F6E4",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Design System/Component Library",
+      "keywords": "component, design, library, system",
+      "considerations": "Consistency. Developer-first approach.",
+      "colorFocus": "Clear hierarchy + code-like structure",
+      "typographyMood": "Monospace + Clear typography",
+      "avoid": "Poor documentation + No live preview",
+      "palette": {
+        "primary": "#4F46E5",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#EEF2FF",
+        "foreground": "#312E81",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#C7D2FE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "AI/Chatbot Platform",
+      "keywords": "ai, artificial-intelligence, automation, chatbot, machine-learning, ml, platform",
+      "considerations": "Conversational UI. Streaming text. Context awareness. Minimal chrome.",
+      "colorFocus": "Neutral + AI Purple (#6366F1)",
+      "typographyMood": "Modern + Clear typography",
+      "avoid": "Heavy chrome + Slow response feedback",
+      "palette": {
+        "primary": "#7C3AED",
+        "onPrimary": "#FFFFFF",
+        "accent": "#0891B2",
+        "onAccent": "#000000",
+        "background": "#FAF5FF",
+        "foreground": "#1E1B4B",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#DDD6FE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "NFT/Web3 Platform",
+      "keywords": "nft, platform, web",
+      "considerations": "Wallet integration. Transaction feedback. Gas fees display. Dark mode essential.",
+      "colorFocus": "Dark + Neon + Gold (#FFD700)",
+      "typographyMood": "Bold + Modern typography",
+      "avoid": "Light mode default + No transaction status",
+      "palette": {
+        "primary": "#8B5CF6",
+        "onPrimary": "#000000",
+        "accent": "#FBBF24",
+        "onAccent": "#0F172A",
+        "background": "#0F0F23",
+        "foreground": "#F8FAFC",
+        "card": "#1E1D35",
+        "muted": "#94A3B8",
+        "border": "#4C1D95",
+        "destructive": "#EF4444"
+      }
+    },
+    {
+      "type": "Creator Economy Platform",
+      "keywords": "creator, economy, platform",
+      "considerations": "Creator profiles. Monetization display. Engagement metrics. Social proof.",
+      "colorFocus": "Vibrant + Brand colors",
+      "typographyMood": "Modern + Bold typography",
+      "avoid": "Generic layout + Hidden earnings",
+      "palette": {
+        "primary": "#EC4899",
+        "onPrimary": "#000000",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#FDF2F8",
+        "foreground": "#831843",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FBCFE8",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Remote Work/Collaboration Tool",
+      "keywords": "collaboration, remote, tool, work",
+      "considerations": "Real-time collaboration. Status indicators. Video integration. Notification management.",
+      "colorFocus": "Calm Blue + Neutral grey",
+      "typographyMood": "Clean + Readable typography",
+      "avoid": "Cluttered interface + No presence",
+      "palette": {
+        "primary": "#6366F1",
+        "onPrimary": "#000000",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#F5F3FF",
+        "foreground": "#312E81",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E0E7FF",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Mental Health App",
+      "keywords": "app, health, mental",
+      "considerations": "Calming aesthetics. Privacy-first. Crisis resources. Progress tracking. Accessibility mandatory.",
+      "colorFocus": "Calm Pastels + Trust colors",
+      "typographyMood": "Calming + Readable typography",
+      "avoid": "Bright neon + Motion overload",
+      "palette": {
+        "primary": "#8B5CF6",
+        "onPrimary": "#000000",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#FAF5FF",
+        "foreground": "#4C1D95",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#EDE9FE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Pet Tech App",
+      "keywords": "app, pet, tech",
+      "considerations": "Pet profiles. Health tracking. Playful UI. Photo galleries. Vet integration.",
+      "colorFocus": "Playful + Warm colors",
+      "typographyMood": "Friendly + Playful typography",
+      "avoid": "Generic design + No personality",
+      "palette": {
+        "primary": "#F97316",
+        "onPrimary": "#0F172A",
+        "accent": "#2563EB",
+        "onAccent": "#FFFFFF",
+        "background": "#FFF7ED",
+        "foreground": "#9A3412",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FED7AA",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Smart Home/IoT Dashboard",
+      "keywords": "admin, analytics, dashboard, data, home, iot, panel, smart",
+      "considerations": "Device status. Real-time controls. Energy monitoring. Automation rules. Quick actions.",
+      "colorFocus": "Dark + Status indicator colors",
+      "typographyMood": "Clear + Functional typography",
+      "avoid": "Slow updates + No automation",
+      "palette": {
+        "primary": "#1E293B",
+        "onPrimary": "#FFFFFF",
+        "accent": "#22C55E",
+        "onAccent": "#0F172A",
+        "background": "#0F172A",
+        "foreground": "#F8FAFC",
+        "card": "#1B2336",
+        "muted": "#94A3B8",
+        "border": "#475569",
+        "destructive": "#EF4444"
+      }
+    },
+    {
+      "type": "EV/Charging Ecosystem",
+      "keywords": "charging, ecosystem, ev",
+      "considerations": "Charging station maps. Range estimation. Cost calculation. Environmental impact.",
+      "colorFocus": "Electric Blue (#009CD1) + Green",
+      "typographyMood": "Modern + Clear typography",
+      "avoid": "Poor map UX + Hidden costs",
+      "palette": {
+        "primary": "#0891B2",
+        "onPrimary": "#000000",
+        "accent": "#16A34A",
+        "onAccent": "#000000",
+        "background": "#ECFEFF",
+        "foreground": "#164E63",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#A5F3FC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Subscription Box Service",
+      "keywords": "subscription, box, recurring, membership, unboxing, curated, plan, monthly, surprise, product-box",
+      "considerations": "Unboxing experience. Personalization quiz. Subscription management. Product reveals.",
+      "colorFocus": "Brand + Excitement colors",
+      "typographyMood": "Engaging + Clear typography",
+      "avoid": "Confusing pricing + No unboxing preview",
+      "palette": {
+        "primary": "#D946EF",
+        "onPrimary": "#000000",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#FDF4FF",
+        "foreground": "#86198F",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#F5D0FE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Podcast Platform",
+      "keywords": "platform, podcast",
+      "considerations": "Audio player UX. Episode discovery. Creator tools. Analytics for podcasters.",
+      "colorFocus": "Dark + Audio waveform accents",
+      "typographyMood": "Modern + Clear typography",
+      "avoid": "Poor audio player + Cluttered layout",
+      "palette": {
+        "primary": "#1E1B4B",
+        "onPrimary": "#FFFFFF",
+        "accent": "#F97316",
+        "onAccent": "#0F172A",
+        "background": "#0F0F23",
+        "foreground": "#F8FAFC",
+        "card": "#1B1B30",
+        "muted": "#94A3B8",
+        "border": "#4338CA",
+        "destructive": "#EF4444"
+      }
+    },
+    {
+      "type": "Dating App",
+      "keywords": "app, dating",
+      "considerations": "Profile cards. Swipe interactions. Match animations. Safety features. Video chat.",
+      "colorFocus": "Warm + Romantic (Pink/Red gradients)",
+      "typographyMood": "Modern + Friendly typography",
+      "avoid": "Generic profiles + No safety",
+      "palette": {
+        "primary": "#E11D48",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#FFF1F2",
+        "foreground": "#881337",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FECDD3",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Micro-Credentials/Badges Platform",
+      "keywords": "badges, credentials, micro, platform",
+      "considerations": "Credential verification. Badge display. Progress tracking. Issuer trust. LinkedIn integration.",
+      "colorFocus": "Trust Blue + Gold (#FFD700)",
+      "typographyMood": "Professional + Clear typography",
+      "avoid": "No verification + Hidden progress",
+      "palette": {
+        "primary": "#0369A1",
+        "onPrimary": "#FFFFFF",
+        "accent": "#A16207",
+        "onAccent": "#FFFFFF",
+        "background": "#F0F9FF",
+        "foreground": "#0C4A6E",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#BAE6FD",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Knowledge Base/Documentation",
+      "keywords": "base, documentation, knowledge",
+      "considerations": "Search-first. Clear navigation. Code highlighting. Version switching. Feedback system.",
+      "colorFocus": "Clean hierarchy + minimal color",
+      "typographyMood": "Clear + Readable typography",
+      "avoid": "Poor navigation + No search",
+      "palette": {
+        "primary": "#475569",
+        "onPrimary": "#FFFFFF",
+        "accent": "#2563EB",
+        "onAccent": "#FFFFFF",
+        "background": "#F8FAFC",
+        "foreground": "#1E293B",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E2E8F0",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Hyperlocal Services",
+      "keywords": "hyperlocal, local, neighborhood, nearby, community, nearby, zip, map, local-business, geo-target, city",
+      "considerations": "Map integration. Service categories. Provider profiles. Booking system. Reviews.",
+      "colorFocus": "Location markers + Trust colors",
+      "typographyMood": "Clear + Functional typography",
+      "avoid": "No map + Hidden reviews",
+      "palette": {
+        "primary": "#059669",
+        "onPrimary": "#000000",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#ECFDF5",
+        "foreground": "#064E3B",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#A7F3D0",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Beauty/Spa/Wellness Service",
+      "keywords": "spa, beauty, salon, wellness, treatment, relaxation, massage, skincare, facial, aesthetic, self-care, pamper",
+      "considerations": "Calming aesthetic. Booking system. Service menu. Before/after gallery. Testimonials. Relaxing imagery.",
+      "colorFocus": "Soft pastels (Pink #FFB6C1 Sage #90EE90) + Cream + Gold accents",
+      "typographyMood": "Elegant + Calming typography",
+      "avoid": "Bright neon colors + Harsh animations + Dark mode",
+      "palette": {
+        "primary": "#EC4899",
+        "onPrimary": "#000000",
+        "accent": "#8B5CF6",
+        "onAccent": "#000000",
+        "background": "#FDF2F8",
+        "foreground": "#831843",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FBCFE8",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Luxury/Premium Brand",
+      "keywords": "brand, elegant, exclusive, high-end, luxury, premium",
+      "considerations": "Elegance paramount. Premium imagery. Storytelling. High-quality visuals. Exclusive feel.",
+      "colorFocus": "Black + Gold (#FFD700) + White + Minimal accent",
+      "typographyMood": "Elegant + Refined typography",
+      "avoid": "Cheap visuals + Fast animations",
+      "palette": {
+        "primary": "#1C1917",
+        "onPrimary": "#FFFFFF",
+        "accent": "#A16207",
+        "onAccent": "#FFFFFF",
+        "background": "#FAFAF9",
+        "foreground": "#0C0A09",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#D6D3D1",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Restaurant/Food Service",
+      "keywords": "restaurant, menu, order, food, dining, reservation, delivery, cuisine, chef, table, takeaway, eatery",
+      "considerations": "Menu display. Online ordering. Reservation system. Food photography. Location/hours prominent.",
+      "colorFocus": "Warm colors (Orange Red Brown) + appetizing imagery",
+      "typographyMood": "Appetizing + Clear typography",
+      "avoid": "Low-quality imagery + Outdated hours",
+      "palette": {
+        "primary": "#DC2626",
+        "onPrimary": "#FFFFFF",
+        "accent": "#A16207",
+        "onAccent": "#FFFFFF",
+        "background": "#FEF2F2",
+        "foreground": "#450A0A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FECACA",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Fitness/Gym App",
+      "keywords": "app, exercise, fitness, gym, health, workout",
+      "considerations": "Progress tracking. Workout plans. Community features. Achievements. Motivational design.",
+      "colorFocus": "Energetic (Orange #FF6B35 Electric Blue) + Dark bg",
+      "typographyMood": "Bold + Motivational typography",
+      "avoid": "Static design + No gamification",
+      "palette": {
+        "primary": "#F97316",
+        "onPrimary": "#0F172A",
+        "accent": "#22C55E",
+        "onAccent": "#0F172A",
+        "background": "#1F2937",
+        "foreground": "#F8FAFC",
+        "card": "#313742",
+        "muted": "#CBD5E1",
+        "border": "#374151",
+        "destructive": "#EF4444"
+      }
+    },
+    {
+      "type": "Real Estate/Property",
+      "keywords": "buy, estate, housing, property, real, real-estate, rent",
+      "considerations": "Property listings. Virtual tours. Map integration. Agent profiles. Mortgage calculator. High-quality imagery.",
+      "colorFocus": "Trust Blue (#0077B6) + Gold accents + White",
+      "typographyMood": "Professional + Confident",
+      "avoid": "Poor photos + No virtual tours",
+      "palette": {
+        "primary": "#0F766E",
+        "onPrimary": "#FFFFFF",
+        "accent": "#0369A1",
+        "onAccent": "#FFFFFF",
+        "background": "#F0FDFA",
+        "foreground": "#134E4A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#99F6E4",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Travel/Tourism Agency",
+      "keywords": "travel, tourism, vacation, flight, hotel, destination, adventure, cruise, safari, backpacking, guided-tour, holiday-package",
+      "considerations": "Destination showcase. Booking system. Itinerary builder. Reviews. Inspiration galleries. Mobile-first.",
+      "colorFocus": "Vibrant destination colors + Sky Blue + Warm accents",
+      "typographyMood": "Inspirational + Engaging",
+      "avoid": "Generic photos + Complex booking",
+      "palette": {
+        "primary": "#0EA5E9",
+        "onPrimary": "#0F172A",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#F0F9FF",
+        "foreground": "#0C4A6E",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#BAE6FD",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Hotel/Hospitality",
+      "keywords": "hospitality, hotel",
+      "considerations": "Room booking. Amenities showcase. Location maps. Guest reviews. Seasonal pricing. Luxury imagery.",
+      "colorFocus": "Warm neutrals + Gold (#D4AF37) + Brand accent",
+      "typographyMood": "Elegant + Welcoming typography",
+      "avoid": "Poor photos + Complex booking",
+      "palette": {
+        "primary": "#1E3A8A",
+        "onPrimary": "#FFFFFF",
+        "accent": "#A16207",
+        "onAccent": "#FFFFFF",
+        "background": "#F8FAFC",
+        "foreground": "#1E40AF",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#BFDBFE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Wedding/Event Planning",
+      "keywords": "conference, event, meetup, planning, registration, ticket, wedding",
+      "considerations": "Portfolio gallery. Vendor directory. Planning tools. Timeline. Budget tracker. Romantic aesthetic.",
+      "colorFocus": "Soft Pink (#FFD6E0) + Gold + Cream + Sage",
+      "typographyMood": "Elegant + Romantic typography",
+      "avoid": "Generic templates + No portfolio",
+      "palette": {
+        "primary": "#DB2777",
+        "onPrimary": "#FFFFFF",
+        "accent": "#A16207",
+        "onAccent": "#FFFFFF",
+        "background": "#FDF2F8",
+        "foreground": "#831843",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FBCFE8",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Legal Services",
+      "keywords": "law, attorney, legal, case, compliance, contract, court, firm, counsel, litigation, practice-area, jurisdiction",
+      "considerations": "Credibility paramount. Practice areas. Attorney profiles. Case results. Contact forms. Professional imagery.",
+      "colorFocus": "Navy Blue (#1E3A5F) + Gold + White",
+      "typographyMood": "Professional + Authoritative typography",
+      "avoid": "Outdated design + Hidden credentials + AI purple/pink gradients",
+      "palette": {
+        "primary": "#1E3A8A",
+        "onPrimary": "#FFFFFF",
+        "accent": "#B45309",
+        "onAccent": "#FFFFFF",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#CBD5E1",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Insurance Platform",
+      "keywords": "insurance, platform",
+      "considerations": "Quote calculator. Policy comparison. Claims process. Trust signals. Clear pricing. Security badges.",
+      "colorFocus": "Trust Blue (#0066CC) + Green (security) + Neutral",
+      "typographyMood": "Clear + Professional typography",
+      "avoid": "Confusing pricing + No trust signals + AI purple/pink gradients",
+      "palette": {
+        "primary": "#0369A1",
+        "onPrimary": "#FFFFFF",
+        "accent": "#16A34A",
+        "onAccent": "#000000",
+        "background": "#F0F9FF",
+        "foreground": "#0C4A6E",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#BAE6FD",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Banking/Traditional Finance",
+      "keywords": "banking, finance, traditional",
+      "considerations": "Security-first. Account overview. Transaction history. Mobile banking. Accessibility critical. Trust paramount.",
+      "colorFocus": "Navy (#0A1628) + Trust Blue + Gold accents",
+      "typographyMood": "Professional + Trustworthy typography",
+      "avoid": "Playful design + Poor security UX + AI purple/pink gradients",
+      "palette": {
+        "primary": "#0F172A",
+        "onPrimary": "#FFFFFF",
+        "accent": "#A16207",
+        "onAccent": "#FFFFFF",
+        "background": "#F8FAFC",
+        "foreground": "#020617",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E2E8F0",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Online Course/E-learning",
+      "keywords": "course, e, learning, online",
+      "considerations": "Course catalog. Progress tracking. Video player. Quizzes. Certificates. Community forums. Gamification.",
+      "colorFocus": "Vibrant learning colors + Progress green",
+      "typographyMood": "Friendly + Engaging typography",
+      "avoid": "Boring design + No gamification",
+      "palette": {
+        "primary": "#0D9488",
+        "onPrimary": "#000000",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#F0FDFA",
+        "foreground": "#134E4A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#5EEAD4",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Non-profit/Charity",
+      "keywords": "charity, non, profit",
+      "considerations": "Impact stories. Donation flow. Transparency reports. Volunteer signup. Event calendar. Emotional connection.",
+      "colorFocus": "Cause-related colors + Trust + Warm",
+      "typographyMood": "Heartfelt + Readable typography",
+      "avoid": "No impact data + Hidden financials",
+      "palette": {
+        "primary": "#0891B2",
+        "onPrimary": "#000000",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#ECFEFF",
+        "foreground": "#164E63",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#A5F3FC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Music Streaming",
+      "keywords": "music, streaming",
+      "considerations": "Audio player. Playlist management. Artist pages. Personalization. Social features. Waveform visualizations.",
+      "colorFocus": "Dark (#121212) + Vibrant accents + Album art colors",
+      "typographyMood": "Modern + Bold typography",
+      "avoid": "Cluttered layout + Poor audio player UX",
+      "palette": {
+        "primary": "#1E1B4B",
+        "onPrimary": "#FFFFFF",
+        "accent": "#22C55E",
+        "onAccent": "#0F172A",
+        "background": "#0F0F23",
+        "foreground": "#F8FAFC",
+        "card": "#1B1B30",
+        "muted": "#94A3B8",
+        "border": "#312E81",
+        "destructive": "#EF4444"
+      }
+    },
+    {
+      "type": "Video Streaming/OTT",
+      "keywords": "ott, streaming, video",
+      "considerations": "Video player. Content discovery. Watchlist. Continue watching. Personalized recommendations. Thumbnail-heavy.",
+      "colorFocus": "Dark bg + Content poster colors + Brand accent",
+      "typographyMood": "Bold + Engaging typography",
+      "avoid": "Static layout + Slow video player",
+      "palette": {
+        "primary": "#0F0F23",
+        "onPrimary": "#FFFFFF",
+        "accent": "#E11D48",
+        "onAccent": "#FFFFFF",
+        "background": "#000000",
+        "foreground": "#F8FAFC",
+        "card": "#0C0C0D",
+        "muted": "#94A3B8",
+        "border": "#312E81",
+        "destructive": "#EF4444"
+      }
+    },
+    {
+      "type": "Job Board/Recruitment",
+      "keywords": "board, job, recruitment",
+      "considerations": "Job listings. Search/filter. Company profiles. Application tracking. Resume upload. Salary insights.",
+      "colorFocus": "Professional Blue + Success Green + Neutral",
+      "typographyMood": "Clear + Professional typography",
+      "avoid": "Outdated forms + Hidden filters",
+      "palette": {
+        "primary": "#0369A1",
+        "onPrimary": "#FFFFFF",
+        "accent": "#16A34A",
+        "onAccent": "#000000",
+        "background": "#F0F9FF",
+        "foreground": "#0C4A6E",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#BAE6FD",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Marketplace (P2P)",
+      "keywords": "buyers, listings, marketplace, p, platform, sellers",
+      "considerations": "Seller/buyer profiles. Listings. Reviews/ratings. Secure payment. Messaging. Search/filter. Trust badges.",
+      "colorFocus": "Trust colors + Category colors + Success green",
+      "typographyMood": "Modern + Engaging typography",
+      "avoid": "Low trust signals + Confusing layout",
+      "palette": {
+        "primary": "#7C3AED",
+        "onPrimary": "#FFFFFF",
+        "accent": "#16A34A",
+        "onAccent": "#000000",
+        "background": "#FAF5FF",
+        "foreground": "#4C1D95",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#DDD6FE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Logistics/Delivery",
+      "keywords": "delivery, logistics",
+      "considerations": "Real-time tracking. Delivery scheduling. Route optimization. Driver management. Status updates. Map integration.",
+      "colorFocus": "Blue (#2563EB) + Orange (tracking) + Green (delivered)",
+      "typographyMood": "Clear + Functional typography",
+      "avoid": "Static tracking + No map integration + AI purple/pink gradients",
+      "palette": {
+        "primary": "#2563EB",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#EFF6FF",
+        "foreground": "#1E40AF",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#BFDBFE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Agriculture/Farm Tech",
+      "keywords": "agriculture, farm, tech",
+      "considerations": "Crop monitoring. Weather data. IoT sensors. Yield tracking. Market prices. Sustainable imagery.",
+      "colorFocus": "Earth Green (#4A7C23) + Brown + Sky Blue",
+      "typographyMood": "Clear + Informative typography",
+      "avoid": "Generic design + Ignored accessibility + AI purple/pink gradients",
+      "palette": {
+        "primary": "#15803D",
+        "onPrimary": "#FFFFFF",
+        "accent": "#A16207",
+        "onAccent": "#FFFFFF",
+        "background": "#F0FDF4",
+        "foreground": "#14532D",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#BBF7D0",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Construction/Architecture",
+      "keywords": "architecture, construction",
+      "considerations": "Project portfolio. 3D renders. Timeline. Material specs. Team collaboration. Blueprint aesthetic.",
+      "colorFocus": "Grey (#4A4A4A) + Orange (safety) + Blueprint Blue",
+      "typographyMood": "Professional + Bold typography",
+      "avoid": "2D-only layouts + Poor image quality + AI purple/pink gradients",
+      "palette": {
+        "primary": "#64748B",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#F8FAFC",
+        "foreground": "#334155",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E2E8F0",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Automotive/Car Dealership",
+      "keywords": "automotive, car, dealership",
+      "considerations": "Vehicle showcase. 360° views. Comparison tools. Financing calculator. Test drive booking. High-quality imagery.",
+      "colorFocus": "Brand colors + Metallic accents + Dark/Light",
+      "typographyMood": "Bold + Confident typography",
+      "avoid": "Static product pages + Poor UX",
+      "palette": {
+        "primary": "#1E293B",
+        "onPrimary": "#FFFFFF",
+        "accent": "#DC2626",
+        "onAccent": "#FFFFFF",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E2E8F0",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Photography Studio",
+      "keywords": "photography, studio",
+      "considerations": "Portfolio gallery. Before/after. Service packages. Booking system. Client galleries. Full-bleed imagery.",
+      "colorFocus": "Black + White + Minimal accent",
+      "typographyMood": "Elegant + Minimal typography",
+      "avoid": "Heavy text + Poor image showcase",
+      "palette": {
+        "primary": "#18181B",
+        "onPrimary": "#FFFFFF",
+        "accent": "#F8FAFC",
+        "onAccent": "#0F172A",
+        "background": "#000000",
+        "foreground": "#FAFAFA",
+        "card": "#0C0C0C",
+        "muted": "#94A3B8",
+        "border": "#3F3F46",
+        "destructive": "#EF4444"
+      }
+    },
+    {
+      "type": "Coworking Space",
+      "keywords": "coworking, space",
+      "considerations": "Space tour. Membership plans. Booking system. Amenities. Community events. Virtual tour.",
+      "colorFocus": "Energetic colors + Wood tones + Brand accent",
+      "typographyMood": "Modern + Engaging typography",
+      "avoid": "Outdated photos + Confusing layout",
+      "palette": {
+        "primary": "#F59E0B",
+        "onPrimary": "#0F172A",
+        "accent": "#2563EB",
+        "onAccent": "#FFFFFF",
+        "background": "#FFFBEB",
+        "foreground": "#78350F",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FDE68A",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Home Services (Plumber/Electrician)",
+      "keywords": "plumber, electrician, hvac, handyman, repair, maintenance, home, emergency, leak, wiring, inspection, licensed",
+      "considerations": "Service list. Emergency contact. Booking. Price transparency. Certifications. Local trust signals.",
+      "colorFocus": "Trust Blue + Safety Orange + Professional grey",
+      "typographyMood": "Professional + Clear typography",
+      "avoid": "Hidden contact info + No certifications",
+      "palette": {
+        "primary": "#1E40AF",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#EFF6FF",
+        "foreground": "#1E3A8A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#BFDBFE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Childcare/Daycare",
+      "keywords": "childcare, daycare",
+      "considerations": "Programs. Staff profiles. Safety certifications. Parent portal. Activity updates. Cheerful imagery.",
+      "colorFocus": "Playful pastels + Safe colors + Warm accents",
+      "typographyMood": "Friendly + Playful typography",
+      "avoid": "Generic design + Hidden safety info",
+      "palette": {
+        "primary": "#F472B6",
+        "onPrimary": "#0F172A",
+        "accent": "#16A34A",
+        "onAccent": "#000000",
+        "background": "#FDF2F8",
+        "foreground": "#9D174D",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FCE7F3",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Senior Care/Elderly",
+      "keywords": "care, elderly, senior",
+      "considerations": "Care services. Staff qualifications. Facility tour. Family portal. Large touch targets. High contrast. Accessibility-first.",
+      "colorFocus": "Calm Blue + Warm neutrals + Large text",
+      "typographyMood": "Large + Clear typography (18px+)",
+      "avoid": "Small text + Complex navigation + AI purple/pink gradients",
+      "palette": {
+        "primary": "#0369A1",
+        "onPrimary": "#FFFFFF",
+        "accent": "#16A34A",
+        "onAccent": "#000000",
+        "background": "#F0F9FF",
+        "foreground": "#0C4A6E",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E0F2FE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Medical Clinic",
+      "keywords": "clinic, medical",
+      "considerations": "Services. Doctor profiles. Online booking. Patient portal. Insurance info. HIPAA compliant. Trust signals.",
+      "colorFocus": "Medical Blue (#0077B6) + Trust White + Calm Green",
+      "typographyMood": "Professional + Readable typography",
+      "avoid": "Outdated interface + Confusing booking + AI purple/pink gradients",
+      "palette": {
+        "primary": "#0891B2",
+        "onPrimary": "#000000",
+        "accent": "#16A34A",
+        "onAccent": "#000000",
+        "background": "#F0FDFA",
+        "foreground": "#134E4A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#CCFBF1",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Pharmacy/Drug Store",
+      "keywords": "drug, pharmacy, store",
+      "considerations": "Product catalog. Prescription upload. Refill reminders. Health info. Store locator. Safety certifications.",
+      "colorFocus": "Pharmacy Green + Trust Blue + Clean White",
+      "typographyMood": "Clear + Functional typography",
+      "avoid": "Confusing layout + Privacy concerns + AI purple/pink gradients",
+      "palette": {
+        "primary": "#15803D",
+        "onPrimary": "#FFFFFF",
+        "accent": "#0369A1",
+        "onAccent": "#FFFFFF",
+        "background": "#F0FDF4",
+        "foreground": "#14532D",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#BBF7D0",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Dental Practice",
+      "keywords": "dental, practice",
+      "considerations": "Services. Dentist profiles. Before/after. Online booking. Insurance. Patient testimonials. Friendly imagery.",
+      "colorFocus": "Fresh Blue + White + Smile Yellow accent",
+      "typographyMood": "Friendly + Professional typography",
+      "avoid": "Poor imagery + No testimonials",
+      "palette": {
+        "primary": "#0EA5E9",
+        "onPrimary": "#0F172A",
+        "accent": "#0EA5E9",
+        "onAccent": "#0F172A",
+        "background": "#F0F9FF",
+        "foreground": "#0C4A6E",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#BAE6FD",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Veterinary Clinic",
+      "keywords": "clinic, veterinary",
+      "considerations": "Pet services. Vet profiles. Online booking. Pet portal. Emergency info. Friendly animal imagery.",
+      "colorFocus": "Caring Blue + Pet-friendly colors + Warm accents",
+      "typographyMood": "Friendly + Welcoming typography",
+      "avoid": "Generic design + Hidden services",
+      "palette": {
+        "primary": "#0D9488",
+        "onPrimary": "#000000",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#F0FDFA",
+        "foreground": "#134E4A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#99F6E4",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Florist/Plant Shop",
+      "keywords": "florist, plant, shop",
+      "considerations": "Product catalog. Occasion categories. Delivery scheduling. Care guides. Seasonal collections. Beautiful imagery.",
+      "colorFocus": "Natural Green + Floral pinks/purples + Earth tones",
+      "typographyMood": "Elegant + Natural typography",
+      "avoid": "Poor imagery + No seasonal content",
+      "palette": {
+        "primary": "#15803D",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EC4899",
+        "onAccent": "#000000",
+        "background": "#F0FDF4",
+        "foreground": "#14532D",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#BBF7D0",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Bakery/Cafe",
+      "keywords": "bakery, cafe",
+      "considerations": "Menu display. Online ordering. Location/hours. Catering. Seasonal specials. Appetizing photography.",
+      "colorFocus": "Warm Brown + Cream + Appetizing accents",
+      "typographyMood": "Warm + Inviting typography",
+      "avoid": "Poor food photos + Hidden hours",
+      "palette": {
+        "primary": "#92400E",
+        "onPrimary": "#FFFFFF",
+        "accent": "#92400E",
+        "onAccent": "#FFFFFF",
+        "background": "#FEF3C7",
+        "foreground": "#78350F",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FDE68A",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Brewery/Winery",
+      "keywords": "brewery, winery",
+      "considerations": "Product showcase. Story/heritage. Tasting notes. Events. Club membership. Artisanal imagery.",
+      "colorFocus": "Deep amber/burgundy + Gold + Craft aesthetic",
+      "typographyMood": "Artisanal + Heritage typography",
+      "avoid": "Generic product pages + No story",
+      "palette": {
+        "primary": "#7C2D12",
+        "onPrimary": "#FFFFFF",
+        "accent": "#A16207",
+        "onAccent": "#FFFFFF",
+        "background": "#FEF2F2",
+        "foreground": "#450A0A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FECACA",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Airline",
+      "keywords": "airline, aviation, flight, travel, booking, airport, flying",
+      "considerations": "Flight search. Booking. Check-in. Boarding pass. Loyalty program. Route maps. Mobile-first.",
+      "colorFocus": "Sky Blue + Brand colors + Trust accents",
+      "typographyMood": "Clear + Professional typography",
+      "avoid": "Complex booking + Poor mobile",
+      "palette": {
+        "primary": "#1E3A8A",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#EFF6FF",
+        "foreground": "#1E40AF",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#BFDBFE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "News/Media Platform",
+      "keywords": "content, entertainment, media, news, platform, streaming, video",
+      "considerations": "Article layout. Breaking news. Categories. Search. Subscription. Mobile reading. Fast loading.",
+      "colorFocus": "Brand colors + High contrast + Category colors",
+      "typographyMood": "Clear + Readable typography",
+      "avoid": "Cluttered layout + Slow loading",
+      "palette": {
+        "primary": "#DC2626",
+        "onPrimary": "#FFFFFF",
+        "accent": "#1E40AF",
+        "onAccent": "#FFFFFF",
+        "background": "#FEF2F2",
+        "foreground": "#450A0A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FECACA",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Magazine/Blog",
+      "keywords": "articles, blog, content, magazine, posts, writing",
+      "considerations": "Article showcase. Category navigation. Author profiles. Newsletter signup. Related content. Typography-focused.",
+      "colorFocus": "Editorial colors + Brand primary + Clean white",
+      "typographyMood": "Editorial + Elegant typography",
+      "avoid": "Poor typography + Slow loading",
+      "palette": {
+        "primary": "#18181B",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EC4899",
+        "onAccent": "#000000",
+        "background": "#FAFAFA",
+        "foreground": "#09090B",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E4E4E7",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Freelancer Platform",
+      "keywords": "freelancer, platform",
+      "considerations": "Profile creation. Portfolio. Skill matching. Messaging. Payment. Reviews. Project management.",
+      "colorFocus": "Professional Blue + Success Green + Neutral",
+      "typographyMood": "Clear + Professional typography",
+      "avoid": "Poor profiles + No reviews",
+      "palette": {
+        "primary": "#6366F1",
+        "onPrimary": "#000000",
+        "accent": "#16A34A",
+        "onAccent": "#000000",
+        "background": "#EEF2FF",
+        "foreground": "#312E81",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#C7D2FE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Marketing Agency",
+      "keywords": "campaign, ads, growth, roi, seo, sem, ppc, social-media, conversion-funnel, ab-test, attribution, performance-marketing",
+      "considerations": "Portfolio. Case studies. Services. Team. Creative showcase. Results-focused. Bold aesthetic.",
+      "colorFocus": "Bold brand colors + Creative freedom",
+      "typographyMood": "Bold + Expressive typography",
+      "avoid": "Boring design + Hidden work",
+      "palette": {
+        "primary": "#EC4899",
+        "onPrimary": "#000000",
+        "accent": "#0891B2",
+        "onAccent": "#000000",
+        "background": "#FDF2F8",
+        "foreground": "#831843",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FBCFE8",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Event Management",
+      "keywords": "conference, event, management, meetup, registration, ticket",
+      "considerations": "Event showcase. Registration. Agenda. Speakers. Sponsors. Ticket sales. Countdown timer.",
+      "colorFocus": "Event theme colors + Excitement accents",
+      "typographyMood": "Bold + Engaging typography",
+      "avoid": "Confusing registration + No countdown",
+      "palette": {
+        "primary": "#7C3AED",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#FAF5FF",
+        "foreground": "#4C1D95",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#DDD6FE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Membership/Community",
+      "keywords": "community, membership",
+      "considerations": "Member benefits. Pricing tiers. Community showcase. Events. Member directory. Exclusive content.",
+      "colorFocus": "Community brand colors + Engagement accents",
+      "typographyMood": "Friendly + Engaging typography",
+      "avoid": "Hidden benefits + No community proof",
+      "palette": {
+        "primary": "#7C3AED",
+        "onPrimary": "#FFFFFF",
+        "accent": "#16A34A",
+        "onAccent": "#000000",
+        "background": "#FAF5FF",
+        "foreground": "#4C1D95",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#DDD6FE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Newsletter Platform",
+      "keywords": "newsletter, platform",
+      "considerations": "Subscribe form. Archive. About. Social proof. Sample content. Simple conversion.",
+      "colorFocus": "Brand primary + Clean white + CTA accent",
+      "typographyMood": "Clean + Readable typography",
+      "avoid": "Complex signup + No preview",
+      "palette": {
+        "primary": "#0369A1",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#F0F9FF",
+        "foreground": "#0C4A6E",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#BAE6FD",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Digital Products/Downloads",
+      "keywords": "digital, downloads, products",
+      "considerations": "Product showcase. Preview. Pricing. Instant delivery. License management. Customer reviews.",
+      "colorFocus": "Product category colors + Brand + Success green",
+      "typographyMood": "Modern + Clear typography",
+      "avoid": "No preview + Slow delivery",
+      "palette": {
+        "primary": "#6366F1",
+        "onPrimary": "#000000",
+        "accent": "#16A34A",
+        "onAccent": "#000000",
+        "background": "#EEF2FF",
+        "foreground": "#312E81",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#C7D2FE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Church/Religious Organization",
+      "keywords": "church, organization, religious",
+      "considerations": "Service times. Events. Sermons. Community. Giving. Location. Welcoming imagery.",
+      "colorFocus": "Warm Gold + Deep Purple/Blue + White",
+      "typographyMood": "Welcoming + Clear typography",
+      "avoid": "Outdated design + Hidden info",
+      "palette": {
+        "primary": "#7C3AED",
+        "onPrimary": "#FFFFFF",
+        "accent": "#A16207",
+        "onAccent": "#FFFFFF",
+        "background": "#FAF5FF",
+        "foreground": "#4C1D95",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#DDD6FE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Sports Team/Club",
+      "keywords": "club, sports, team",
+      "considerations": "Schedule. Roster. News. Tickets. Merchandise. Fan engagement. Action imagery.",
+      "colorFocus": "Team colors + Energetic accents",
+      "typographyMood": "Bold + Impactful typography",
+      "avoid": "Static content + Poor fan engagement",
+      "palette": {
+        "primary": "#DC2626",
+        "onPrimary": "#FFFFFF",
+        "accent": "#DC2626",
+        "onAccent": "#FFFFFF",
+        "background": "#FEF2F2",
+        "foreground": "#7F1D1D",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FECACA",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Museum/Gallery",
+      "keywords": "gallery, museum",
+      "considerations": "Exhibitions. Collections. Tickets. Events. Virtual tours. Educational content. Art-focused design.",
+      "colorFocus": "Art-appropriate neutrals + Exhibition accents",
+      "typographyMood": "Elegant + Minimal typography",
+      "avoid": "Cluttered layout + No online access",
+      "palette": {
+        "primary": "#18181B",
+        "onPrimary": "#FFFFFF",
+        "accent": "#18181B",
+        "onAccent": "#FFFFFF",
+        "background": "#FAFAFA",
+        "foreground": "#09090B",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E4E4E7",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Theater/Cinema",
+      "keywords": "cinema, theater",
+      "considerations": "Showtimes. Seat selection. Trailers. Coming soon. Membership. Dramatic imagery.",
+      "colorFocus": "Dark + Spotlight accents + Gold",
+      "typographyMood": "Dramatic + Bold typography",
+      "avoid": "Poor booking UX + No trailers",
+      "palette": {
+        "primary": "#1E1B4B",
+        "onPrimary": "#FFFFFF",
+        "accent": "#CA8A04",
+        "onAccent": "#0F172A",
+        "background": "#0F0F23",
+        "foreground": "#F8FAFC",
+        "card": "#1B1B30",
+        "muted": "#94A3B8",
+        "border": "#4338CA",
+        "destructive": "#EF4444"
+      }
+    },
+    {
+      "type": "Language Learning App",
+      "keywords": "app, language, learning",
+      "considerations": "Lesson structure. Progress tracking. Gamification. Speaking practice. Community. Achievement badges.",
+      "colorFocus": "Playful colors + Progress indicators + Country flags",
+      "typographyMood": "Friendly + Clear typography",
+      "avoid": "Boring design + No motivation",
+      "palette": {
+        "primary": "#4F46E5",
+        "onPrimary": "#FFFFFF",
+        "accent": "#16A34A",
+        "onAccent": "#000000",
+        "background": "#EEF2FF",
+        "foreground": "#312E81",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#C7D2FE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Coding Bootcamp",
+      "keywords": "bootcamp, coding",
+      "considerations": "Curriculum. Projects. Career outcomes. Alumni. Pricing. Application. Terminal aesthetic.",
+      "colorFocus": "Code editor colors + Brand + Success green",
+      "typographyMood": "Technical + Clear typography",
+      "avoid": "Light mode only + Hidden results",
+      "palette": {
+        "primary": "#0F172A",
+        "onPrimary": "#FFFFFF",
+        "accent": "#22C55E",
+        "onAccent": "#0F172A",
+        "background": "#020617",
+        "foreground": "#F8FAFC",
+        "card": "#0E1223",
+        "muted": "#94A3B8",
+        "border": "#334155",
+        "destructive": "#EF4444"
+      }
+    },
+    {
+      "type": "Cybersecurity Platform",
+      "keywords": "cyber, security, platform",
+      "considerations": "Data density. Threat visualization. Dark mode default.",
+      "colorFocus": "Matrix Green + Deep Black + Terminal feel",
+      "typographyMood": "Technical + Clear typography",
+      "avoid": "Light mode + Poor data viz",
+      "palette": {
+        "primary": "#00FF41",
+        "onPrimary": "#0F172A",
+        "accent": "#FF3333",
+        "onAccent": "#000000",
+        "background": "#000000",
+        "foreground": "#E0E0E0",
+        "card": "#0C130E",
+        "muted": "#94A3B8",
+        "border": "#1F1F1F",
+        "destructive": "#EF4444"
+      }
+    },
+    {
+      "type": "Developer Tool / IDE",
+      "keywords": "dev, developer, tool, ide",
+      "considerations": "Keyboard shortcuts. Syntax highlighting. Fast performance.",
+      "colorFocus": "Dark syntax theme colors + Blue focus",
+      "typographyMood": "Monospace + Functional typography",
+      "avoid": "Light mode default + Slow performance",
+      "palette": {
+        "primary": "#1E293B",
+        "onPrimary": "#FFFFFF",
+        "accent": "#22C55E",
+        "onAccent": "#0F172A",
+        "background": "#0F172A",
+        "foreground": "#F8FAFC",
+        "card": "#1B2336",
+        "muted": "#94A3B8",
+        "border": "#475569",
+        "destructive": "#EF4444"
+      }
+    },
+    {
+      "type": "Biotech / Life Sciences",
+      "keywords": "biotech, biology, science",
+      "considerations": "Data accuracy. Cleanliness. Complex data viz.",
+      "colorFocus": "Sterile White + DNA Blue + Life Green",
+      "typographyMood": "Scientific + Clear typography",
+      "avoid": "Cluttered data + Poor credibility",
+      "palette": {
+        "primary": "#0EA5E9",
+        "onPrimary": "#0F172A",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#F0F9FF",
+        "foreground": "#0C4A6E",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#BAE6FD",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Space Tech / Aerospace",
+      "keywords": "aerospace, space, tech",
+      "considerations": "High-tech feel. Precision. Telemetry data.",
+      "colorFocus": "Deep Space Black + Star White + Metallic",
+      "typographyMood": "Futuristic + Precise typography",
+      "avoid": "Generic design + No immersion",
+      "palette": {
+        "primary": "#F8FAFC",
+        "onPrimary": "#0F172A",
+        "accent": "#3B82F6",
+        "onAccent": "#000000",
+        "background": "#0B0B10",
+        "foreground": "#F8FAFC",
+        "card": "#1E1E23",
+        "muted": "#94A3B8",
+        "border": "#1E293B",
+        "destructive": "#EF4444"
+      }
+    },
+    {
+      "type": "Architecture / Interior",
+      "keywords": "architecture, design, interior",
+      "considerations": "High-res images. Typography. Space.",
+      "colorFocus": "Monochrome + Gold Accent + High Imagery",
+      "typographyMood": "Architectural + Elegant typography",
+      "avoid": "Poor imagery + Cluttered layout",
+      "palette": {
+        "primary": "#171717",
+        "onPrimary": "#FFFFFF",
+        "accent": "#A16207",
+        "onAccent": "#FFFFFF",
+        "background": "#FFFFFF",
+        "foreground": "#171717",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E5E5E5",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Quantum Computing Interface",
+      "keywords": "quantum, computing, physics, qubit, future, science",
+      "considerations": "Visualize complexity. Qubit states. Probability clouds. High-tech trust.",
+      "colorFocus": "Quantum Blue #00FFFF + Deep Black + Interference patterns",
+      "typographyMood": "Futuristic + Scientific typography",
+      "avoid": "Generic tech design + No viz",
+      "palette": {
+        "primary": "#00FFFF",
+        "onPrimary": "#0F172A",
+        "accent": "#FF00FF",
+        "onAccent": "#000000",
+        "background": "#050510",
+        "foreground": "#E0E0FF",
+        "card": "#101823",
+        "muted": "#94A3B8",
+        "border": "#333344",
+        "destructive": "#EF4444"
+      }
+    },
+    {
+      "type": "Biohacking / Longevity App",
+      "keywords": "biohacking, health, longevity, tracking, wellness, science",
+      "considerations": "Personal data privacy. Scientific credibility. Biological visualizations.",
+      "colorFocus": "Cellular Pink/Red + DNA Blue + Clean White",
+      "typographyMood": "Scientific + Clear typography",
+      "avoid": "Generic health app + No privacy",
+      "palette": {
+        "primary": "#FF4D4D",
+        "onPrimary": "#000000",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#F5F5F7",
+        "foreground": "#1C1C1E",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E5E5EA",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Autonomous Drone Fleet Manager",
+      "keywords": "drone, autonomous, fleet, aerial, logistics, robotics",
+      "considerations": "Real-time telemetry. 3D spatial awareness. Latency indicators. Safety alerts.",
+      "colorFocus": "Tactical Green #00FF00 + Alert Red + Map Dark",
+      "typographyMood": "Technical + Functional typography",
+      "avoid": "Slow updates + Poor spatial viz",
+      "palette": {
+        "primary": "#00FF41",
+        "onPrimary": "#0F172A",
+        "accent": "#FF3333",
+        "onAccent": "#000000",
+        "background": "#0D1117",
+        "foreground": "#E6EDF3",
+        "card": "#182424",
+        "muted": "#94A3B8",
+        "border": "#30363D",
+        "destructive": "#EF4444"
+      }
+    },
+    {
+      "type": "Generative Art Platform",
+      "keywords": "art, generative, ai, creative, platform, gallery",
+      "considerations": "Content is king. Fast loading. Creator attribution. Minting flow.",
+      "colorFocus": "Neutral #F5F5F5 (Canvas) + User Content",
+      "typographyMood": "Minimal + Content-focused typography",
+      "avoid": "Heavy chrome + Slow loading",
+      "palette": {
+        "primary": "#18181B",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EC4899",
+        "onAccent": "#000000",
+        "background": "#FAFAFA",
+        "foreground": "#09090B",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E4E4E7",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Spatial Computing OS / App",
+      "keywords": "spatial, vr, ar, vision, os, immersive, mixed-reality",
+      "considerations": "Gaze/Pinch interaction. Depth hierarchy. Environment awareness.",
+      "colorFocus": "Frosted Glass + System Colors + Depth",
+      "typographyMood": "Spatial + Readable typography",
+      "avoid": "2D design + No spatial depth"
+    },
+    {
+      "type": "Sustainable Energy / Climate Tech",
+      "keywords": "climate, energy, sustainable, green, tech, carbon",
+      "considerations": "Data transparency. Impact visualization. Low-carbon web design.",
+      "colorFocus": "Earth Green + Sky Blue + Solar Yellow",
+      "typographyMood": "Clear + Informative typography",
+      "avoid": "Greenwashing + No real data",
+      "palette": {
+        "primary": "#059669",
+        "onPrimary": "#000000",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#ECFDF5",
+        "foreground": "#064E3B",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#A7F3D0",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Personal Finance Tracker",
+      "keywords": "budget, expense, money, finance, spending, savings, tracker, personal, wallet",
+      "considerations": "Category pie/donut charts. Monthly trend lines. Budget progress bars. Transaction list with swipe actions. Receipt camera. Currency formatting. Recurring entries.",
+      "colorFocus": "Calm blue + success green + alert red + chart accents",
+      "typographyMood": "Modern + Clear hierarchy",
+      "avoid": "Pure white backgrounds",
+      "palette": {
+        "primary": "#1E40AF",
+        "onPrimary": "#FFFFFF",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#0F172A",
+        "foreground": "#FFFFFF",
+        "card": "#192134",
+        "muted": "#94A3B8",
+        "border": "rgba(255,255,255,0.08)",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Chat & Messaging App",
+      "keywords": "chat, message, messenger, im, realtime, conversation, inbox, dm, whatsapp, telegram",
+      "considerations": "Bubble UI (left/right alignment). Typing indicators. Read receipts (✓✓). Image/file preview. Emoji reactions. Group avatars. Online status dots. Swipe-to-reply.",
+      "colorFocus": "Brand primary + bubble contrast (sender/receiver) + typing grey",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration",
+      "palette": {
+        "primary": "#2563EB",
+        "onPrimary": "#FFFFFF",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#FFFFFF",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E4ECFC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Notes & Writing App",
+      "keywords": "notes, memo, writing, editor, notebook, markdown, journal, notion, obsidian",
+      "considerations": "WYSIWYG or Markdown toggle. Folder/tag organization. Full-text search. Cloud sync. Typography-first. Distraction-free zen mode. Slash-command palette.",
+      "colorFocus": "Clean white/cream + minimal accent + editor syntax colors",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration + Complex shadows + 3D effects",
+      "palette": {
+        "primary": "#78716C",
+        "onPrimary": "#FFFFFF",
+        "accent": "#D97706",
+        "onAccent": "#000000",
+        "background": "#FFFBEB",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#EEEDED",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Habit Tracker",
+      "keywords": "habit, streak, routine, daily, tracker, goals, consistency, discipline",
+      "considerations": "Streak calendar heatmap. Daily check-in interaction. Gamification (badges/levels/fire). Reminder push. Progress ring charts. Weekly/monthly stats. Motivational micro-copy.",
+      "colorFocus": "Streak warm (amber/orange) + progress green + motivational accents",
+      "typographyMood": "Playful + Rounded + Friendly",
+      "avoid": "Muted colors + Low energy",
+      "palette": {
+        "primary": "#D97706",
+        "onPrimary": "#000000",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#FFFBEB",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FAEEE1",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Food Delivery / On-Demand",
+      "keywords": "delivery, food, order, uber-eats, doordash, takeout, on-demand, courier",
+      "considerations": "Restaurant cards with ratings. Menu category horizontal scroll. Cart bottom sheet. Real-time map tracking + driver ETA. Order status stepper. Rating post-delivery.",
+      "colorFocus": "Appetizing warm (orange/red) + trust blue + map accent",
+      "typographyMood": "Energetic + Bold + Large",
+      "avoid": "Muted colors + Low energy",
+      "palette": {
+        "primary": "#EA580C",
+        "onPrimary": "#000000",
+        "accent": "#2563EB",
+        "onAccent": "#FFFFFF",
+        "background": "#FFF7ED",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FCEAE1",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Ride Hailing / Transportation",
+      "keywords": "ride, taxi, uber, lyft, transport, carpool, driver, trip, fare",
+      "considerations": "Map-centric full-screen UI. Pickup/dropoff pins + route polyline. Driver card (photo/rating/vehicle). Fare estimate. Trip timer. Safety SOS button. Payment sheet.",
+      "colorFocus": "Brand primary + map neutral + status indicator colors",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration",
+      "palette": {
+        "primary": "#1E293B",
+        "onPrimary": "#FFFFFF",
+        "accent": "#2563EB",
+        "onAccent": "#FFFFFF",
+        "background": "#0F172A",
+        "foreground": "#FFFFFF",
+        "card": "#192134",
+        "muted": "#94A3B8",
+        "border": "rgba(255,255,255,0.08)",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Recipe & Cooking App",
+      "keywords": "recipe, cooking, food, kitchen, cookbook, meal, ingredient, chef",
+      "considerations": "Step-by-step with checkable instructions. Ingredient list with serving adjuster. Built-in timer per step. Cooking mode (screen-awake + large text). Save/bookmark. Share.",
+      "colorFocus": "Warm food tones (terracotta/sage/cream) + appetizing imagery",
+      "typographyMood": "Playful + Rounded + Friendly",
+      "avoid": "Muted colors + Low energy",
+      "palette": {
+        "primary": "#9A3412",
+        "onPrimary": "#FFFFFF",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#FFFBEB",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#F2E6E2",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Meditation & Mindfulness",
+      "keywords": "meditation, mindfulness, calm, breathe, wellness, relaxation, sleep, headspace",
+      "considerations": "Breathing circle animation. Session duration picker. Ambient sound mixer. Streak/consistency tracking. Guided audio player. Sleep timer. Minimal chrome. Slow easing transitions only.",
+      "colorFocus": "Ultra-calm pastels (lavender/sage/sky) + breathing animation gradient",
+      "typographyMood": "Subtle + Soft + Monochromatic",
+      "avoid": "Inconsistent styling + Poor contrast ratios",
+      "palette": {
+        "primary": "#7C3AED",
+        "onPrimary": "#FFFFFF",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#FAF5FF",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#EFE7FC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Weather App",
+      "keywords": "weather, forecast, temperature, climate, rain, sun, location, humidity",
+      "considerations": "Location auto-detect. Hourly horizontal scroll + daily/weekly list. Animated weather icons. Air quality index. UV/wind/humidity chips. Radar map overlay. Widget-friendly layout.",
+      "colorFocus": "Atmospheric gradients (sky blue → sunset → storm grey) + temp scale",
+      "typographyMood": "Modern + Clear hierarchy",
+      "avoid": "Inconsistent styling + Poor contrast ratios",
+      "palette": {
+        "primary": "#0284C7",
+        "onPrimary": "#000000",
+        "accent": "#F59E0B",
+        "onAccent": "#0F172A",
+        "background": "#F0F9FF",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E0F0F8",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Diary & Journal App",
+      "keywords": "diary, journal, personal, daily, reflection, mood, gratitude, writing",
+      "considerations": "Calendar month-view entry. Mood tag selector (emoji/color). Photo/voice attachment. Writing prompts. Privacy lock (FaceID/PIN). Search across entries. Export to PDF.",
+      "colorFocus": "Warm paper tones (cream/linen) + muted ink + mood-coded accents",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration",
+      "palette": {
+        "primary": "#92400E",
+        "onPrimary": "#FFFFFF",
+        "accent": "#6366F1",
+        "onAccent": "#000000",
+        "background": "#FFFBEB",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#F1E8E2",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "CRM & Client Management",
+      "keywords": "crm, client, customer, sales, pipeline, contact, lead, deal, hubspot",
+      "considerations": "Contact card list with avatar. Pipeline kanban board. Activity timeline. Quick-log (call/email/meeting). Deal amount + probability. Tag/segment filter. Mobile quick-actions.",
+      "colorFocus": "Professional blue + pipeline stage colors + closed-won green",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration + Complex shadows + 3D effects",
+      "palette": {
+        "primary": "#2563EB",
+        "onPrimary": "#FFFFFF",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E4ECFC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Inventory & Stock Management",
+      "keywords": "inventory, stock, warehouse, product, barcode, supply, sku, management",
+      "considerations": "Product list/grid with thumbnails. Barcode/QR scanner. Stock level badges. Low-stock alert banner. Category/location filter. Batch edit. Reorder trigger. Audit log.",
+      "colorFocus": "Functional neutral + status traffic-light (green/amber/red) + scanner accent",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration + Complex shadows + 3D effects",
+      "palette": {
+        "primary": "#334155",
+        "onPrimary": "#FFFFFF",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E6E8EA",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Flashcard & Study Tool",
+      "keywords": "flashcard, quiz, study, spaced-repetition, anki, learn, memory, exam",
+      "considerations": "3D card flip animation. Spaced repetition algorithm. Deck browser. Session progress bar. Streak tracking. Timed quiz mode. Share/import decks. Rich text + image cards.",
+      "colorFocus": "Playful primary + correct green + incorrect red + progress blue",
+      "typographyMood": "Playful + Rounded + Friendly",
+      "avoid": "Inconsistent styling + Poor contrast ratios",
+      "palette": {
+        "primary": "#7C3AED",
+        "onPrimary": "#FFFFFF",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#FAF5FF",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#EFE7FC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Booking & Appointment App",
+      "keywords": "booking, appointment, schedule, calendar, reservation, slot, service",
+      "considerations": "Calendar strip or month picker. Available time-slot grid. Service + staff selector. Confirmation summary. Reminder push. Reschedule/cancel flow. Two-sided (provider ↔ client).",
+      "colorFocus": "Trust blue + available green + booked grey + confirm accent",
+      "typographyMood": "Bold + Clean + Sans-serif",
+      "avoid": "Complex shadows + 3D effects",
+      "palette": {
+        "primary": "#0284C7",
+        "onPrimary": "#000000",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#F0F9FF",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E0F0F8",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Invoice & Billing Tool",
+      "keywords": "invoice, billing, payment, receipt, freelance, estimate, quote, accounting",
+      "considerations": "Invoice template with line items. Tax/discount calculation. Status badges (Draft/Sent/Paid/Overdue). PDF export + share. Payment link generation. Client address book. Recurring invoices.",
+      "colorFocus": "Professional navy + paid green + overdue red + neutral grey",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration + Complex shadows + 3D effects",
+      "palette": {
+        "primary": "#1E3A5F",
+        "onPrimary": "#FFFFFF",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E4E7EB",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Grocery & Shopping List",
+      "keywords": "grocery, shopping, list, supermarket, checklist, pantry, meal-plan, buy",
+      "considerations": "Category-grouped list. Tap-to-check interaction (with strikethrough). Quantity stepper. Share list with family. Store aisle sorting. Barcode scan to add. Frequently bought suggestions.",
+      "colorFocus": "Fresh green + food-category colors + checkmark accent",
+      "typographyMood": "Bold + Clean + Sans-serif",
+      "avoid": "Complex shadows + 3D effects + Muted colors + Low energy",
+      "palette": {
+        "primary": "#059669",
+        "onPrimary": "#000000",
+        "accent": "#D97706",
+        "onAccent": "#000000",
+        "background": "#ECFDF5",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E1F2ED",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Timer & Pomodoro",
+      "keywords": "timer, pomodoro, countdown, stopwatch, focus, clock, productivity, interval",
+      "considerations": "Large centered countdown digits. Circular progress ring. Session/break auto-switch. Session history log. Custom interval settings. Sound + haptic alerts. Focus stats chart.",
+      "colorFocus": "High-contrast on dark + focus red/amber + break green",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration",
+      "palette": {
+        "primary": "#DC2626",
+        "onPrimary": "#FFFFFF",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#0F172A",
+        "foreground": "#FFFFFF",
+        "card": "#192134",
+        "muted": "#94A3B8",
+        "border": "rgba(255,255,255,0.08)",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Parenting & Baby Tracker",
+      "keywords": "baby, parenting, child, feeding, sleep, diaper, milestone, family, newborn",
+      "considerations": "Feed/sleep/diaper quick-log buttons. Growth percentile chart. Milestone timeline with photos. Multiple child profiles. Partner invite + shared access. Pediatric reference. One-handed operation.",
+      "colorFocus": "Soft pastels (baby pink/sky blue/mint/peach) + warm accents",
+      "typographyMood": "Playful + Rounded + Friendly",
+      "avoid": "Inconsistent styling + Poor contrast ratios",
+      "palette": {
+        "primary": "#EC4899",
+        "onPrimary": "#000000",
+        "accent": "#0284C7",
+        "onAccent": "#000000",
+        "background": "#FDF2F8",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FCE9F2",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Scanner & Document Manager",
+      "keywords": "scanner, document, ocr, pdf, scan, camera, file, archive, digitize",
+      "considerations": "Camera capture with auto-edge detection. Crop/rotate/enhance. OCR text extraction overlay. PDF multi-page creation. Folder tree organization. Cloud sync. Share/export. Batch scan mode.",
+      "colorFocus": "Clean white + camera viewfinder accent + file-type color coding",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration + Complex shadows + 3D effects",
+      "palette": {
+        "primary": "#1E293B",
+        "onPrimary": "#FFFFFF",
+        "accent": "#2563EB",
+        "onAccent": "#FFFFFF",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E4E5E7",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Calendar & Scheduling App",
+      "keywords": "calendar, scheduling, planner, agenda, events, reminder, appointment, organize, date, sync",
+      "considerations": "Event color coding. Week/month/day views. Recurring events. Conflict detection. Multi-calendar sync.",
+      "colorFocus": "Clean blue + event category accent colors + success green",
+      "typographyMood": "Bold + Clean + Sans-serif",
+      "avoid": "Complex shadows + 3D effects",
+      "palette": {
+        "primary": "#2563EB",
+        "onPrimary": "#FFFFFF",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E4ECFC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Password Manager",
+      "keywords": "password, security, vault, credentials, login, secure, encrypt, keychain, 2fa, biometric",
+      "considerations": "Security-first. Zero-knowledge architecture. Biometric unlock. Breach alert dashboard. Password generator.",
+      "colorFocus": "Trust blue + security green + dark neutral",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration + Color-only indicators",
+      "palette": {
+        "primary": "#1E3A5F",
+        "onPrimary": "#FFFFFF",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#0F172A",
+        "foreground": "#FFFFFF",
+        "card": "#192134",
+        "muted": "#94A3B8",
+        "border": "rgba(255,255,255,0.08)",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Expense Splitter / Bill Split",
+      "keywords": "split, expense, bill, aa, share, friends, group, settle, debt, payment, owe",
+      "considerations": "Group expense tracking. Debt simplification algorithm. Payment reminders. Multi-currency. Receipt photo import.",
+      "colorFocus": "Success green + alert red + neutral grey + avatar accent colors",
+      "typographyMood": "Bold + Clean + Sans-serif",
+      "avoid": "Complex shadows + 3D effects + Muted colors + Low energy",
+      "palette": {
+        "primary": "#059669",
+        "onPrimary": "#000000",
+        "accent": "#DC2626",
+        "onAccent": "#FFFFFF",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E1F2ED",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Voice Recorder & Memo",
+      "keywords": "voice, recorder, memo, audio, transcription, dictate, recording, microphone, note, otter",
+      "considerations": "Waveform display. Background recording. Auto-transcription (AI). Tag/organize. Cloud sync.",
+      "colorFocus": "Clean white + recording red + waveform accent",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration",
+      "palette": {
+        "primary": "#DC2626",
+        "onPrimary": "#FFFFFF",
+        "accent": "#2563EB",
+        "onAccent": "#FFFFFF",
+        "background": "#FFFFFF",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FAE4E4",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Bookmark & Read-Later",
+      "keywords": "bookmark, read-later, save, article, pocket, link, reading, archive, collection, raindrop",
+      "considerations": "Fast save via share sheet. Article distraction-free view. Tags and collections. Offline sync. Reading progress.",
+      "colorFocus": "Paper warm white + ink neutral + minimal accent + tag colors",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration + Complex shadows + 3D effects",
+      "palette": {
+        "primary": "#D97706",
+        "onPrimary": "#000000",
+        "accent": "#2563EB",
+        "onAccent": "#FFFFFF",
+        "background": "#FFFBEB",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FAEEE1",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Translator App",
+      "keywords": "translate, language, text, voice, ocr, dictionary, multilingual, real-time, detect, deepl",
+      "considerations": "Real-time camera translation (OCR). Voice input and output. Offline mode. Conversation mode. Phrasebook.",
+      "colorFocus": "Global blue + neutral grey + language flag accent",
+      "typographyMood": "Bold + Clean + Sans-serif",
+      "avoid": "Complex shadows + 3D effects",
+      "palette": {
+        "primary": "#2563EB",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E4ECFC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Calculator & Unit Converter",
+      "keywords": "calculator, converter, unit, math, currency, measurement, scientific, formula, percentage",
+      "considerations": "Scientific mode toggle. Live currency rates. Calculation history. Widget support. Gesture input.",
+      "colorFocus": "Dark functional + orange operation keys + clear button hierarchy",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration",
+      "palette": {
+        "primary": "#EA580C",
+        "onPrimary": "#000000",
+        "accent": "#2563EB",
+        "onAccent": "#FFFFFF",
+        "background": "#1C1917",
+        "foreground": "#FFFFFF",
+        "card": "#262321",
+        "muted": "#94A3B8",
+        "border": "rgba(255,255,255,0.08)",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Alarm & World Clock",
+      "keywords": "alarm, clock, world, timezone, timer, wake, sleep, schedule, reminder, bedtime",
+      "considerations": "Gentle wake (gradual volume). Timezone visualizer. Sleep tracking integration. Smart alarm skip. Bedtime mode.",
+      "colorFocus": "Deep dark + ambient glow accent + timezone gradient",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration + Pure white backgrounds",
+      "palette": {
+        "primary": "#D97706",
+        "onPrimary": "#000000",
+        "accent": "#6366F1",
+        "onAccent": "#000000",
+        "background": "#0F172A",
+        "foreground": "#FFFFFF",
+        "card": "#192134",
+        "muted": "#94A3B8",
+        "border": "rgba(255,255,255,0.08)",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "File Manager & Transfer",
+      "keywords": "file, manager, transfer, folder, document, storage, cloud, share, organize, compress",
+      "considerations": "Folder tree navigation. File type preview. Wireless P2P transfer. Cloud integration. Compress and extract.",
+      "colorFocus": "Functional neutral + file type color coding (PDF orange, doc blue, image purple)",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration + Complex shadows + 3D effects",
+      "palette": {
+        "primary": "#2563EB",
+        "onPrimary": "#FFFFFF",
+        "accent": "#D97706",
+        "onAccent": "#000000",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E4ECFC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Email Client",
+      "keywords": "email, mail, inbox, compose, thread, newsletter, filter, reply, gmail, spark, superhuman",
+      "considerations": "Unified inbox. Swipe actions (archive/delete/snooze). Priority sorting. Smart reply. Unsubscribe tool.",
+      "colorFocus": "Clean white + brand primary + priority red + snooze amber",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration + Complex shadows + 3D effects",
+      "palette": {
+        "primary": "#2563EB",
+        "onPrimary": "#FFFFFF",
+        "accent": "#DC2626",
+        "onAccent": "#FFFFFF",
+        "background": "#FFFFFF",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E4ECFC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Casual Puzzle Game",
+      "keywords": "puzzle, casual, match, brain, game, relaxing, level, tiles, logic, block, three",
+      "considerations": "Satisfying match/clear animations. Progressive difficulty. Daily challenges. No-skip tutorials. Offline play.",
+      "colorFocus": "Cheerful pastels + progression gradient + reward gold + bright accent",
+      "typographyMood": "Playful + Rounded + Friendly",
+      "avoid": "Muted colors + Low energy",
+      "palette": {
+        "primary": "#EC4899",
+        "onPrimary": "#000000",
+        "accent": "#F59E0B",
+        "onAccent": "#0F172A",
+        "background": "#FDF2F8",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FCE9F2",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Trivia & Quiz Game",
+      "keywords": "trivia, quiz, knowledge, question, answer, challenge, leaderboard, fact, brain, compete",
+      "considerations": "Timer pressure UX. Category selection. Streak system. Real-time multiplayer. Daily quiz mode.",
+      "colorFocus": "Energetic blue + correct green + incorrect red + leaderboard gold",
+      "typographyMood": "Energetic + Bold + Large",
+      "avoid": "Muted colors + Low energy",
+      "palette": {
+        "primary": "#2563EB",
+        "onPrimary": "#FFFFFF",
+        "accent": "#F59E0B",
+        "onAccent": "#0F172A",
+        "background": "#EFF6FF",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E4ECFC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Card & Board Game",
+      "keywords": "card, board, chess, checkers, poker, strategy, turn-based, multiplayer, classic, tabletop",
+      "considerations": "Real-time or async multiplayer. Game state sync. Tutorial mode. Match history. ELO rating system.",
+      "colorFocus": "Game-theme felt green + dark wood + card back patterns",
+      "typographyMood": "Bold + Clean + Sans-serif",
+      "avoid": "Complex shadows + 3D effects",
+      "palette": {
+        "primary": "#15803D",
+        "onPrimary": "#FFFFFF",
+        "accent": "#D97706",
+        "onAccent": "#000000",
+        "background": "#0F172A",
+        "foreground": "#FFFFFF",
+        "card": "#192134",
+        "muted": "#94A3B8",
+        "border": "rgba(255,255,255,0.08)",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Idle & Clicker Game",
+      "keywords": "idle, clicker, incremental, passive, cookie, adventure, progress, offline, collect, prestige",
+      "considerations": "Offline progress calculation. Satisfying number animations. Upgrade tree clarity. Prestige system. Optional ads.",
+      "colorFocus": "Coin gold + upgrade blue + prestige purple + progress green",
+      "typographyMood": "Energetic + Bold + Large",
+      "avoid": "Muted colors + Low energy",
+      "palette": {
+        "primary": "#D97706",
+        "onPrimary": "#000000",
+        "accent": "#7C3AED",
+        "onAccent": "#FFFFFF",
+        "background": "#FFFBEB",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FAEEE1",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Word & Crossword Game",
+      "keywords": "word, crossword, wordle, spelling, vocabulary, letters, grid, puzzle, dictionary, daily",
+      "considerations": "Daily challenge with shareable results. Physical keyboard feel. Difficulty levels. Dictionary hints. Streak stats.",
+      "colorFocus": "Clean white + warm letter tiles + success green + shake red",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration + Complex shadows + 3D effects",
+      "palette": {
+        "primary": "#15803D",
+        "onPrimary": "#FFFFFF",
+        "accent": "#D97706",
+        "onAccent": "#000000",
+        "background": "#FFFFFF",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E2EFE7",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Arcade & Retro Game",
+      "keywords": "arcade, retro, 8bit, action, shoot, runner, tap, reflex, endless, pixel, classic, score",
+      "considerations": "Instant play with no login. Game Center leaderboards. Haptic feedback on collision. Offline. Controller support.",
+      "colorFocus": "Neon on black + pixel palette + score gold + danger red",
+      "typographyMood": "Nostalgic + Monospace + Neon",
+      "avoid": "Inconsistent styling + Poor contrast ratios",
+      "palette": {
+        "primary": "#DC2626",
+        "onPrimary": "#FFFFFF",
+        "accent": "#22C55E",
+        "onAccent": "#0F172A",
+        "background": "#0F172A",
+        "foreground": "#FFFFFF",
+        "card": "#192134",
+        "muted": "#94A3B8",
+        "border": "rgba(255,255,255,0.08)",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Photo Editor & Filters",
+      "keywords": "photo, edit, filter, vsco, snapseed, enhance, crop, retouch, adjust, luts, preset, adjust",
+      "considerations": "Non-destructive editing. Filter preview carousel. Histogram. RAW support. Batch export. Social share direct.",
+      "colorFocus": "Dark editor background + vibrant filter preview strip + tool icon accent",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration + Pure white backgrounds",
+      "palette": {
+        "primary": "#7C3AED",
+        "onPrimary": "#FFFFFF",
+        "accent": "#0891B2",
+        "onAccent": "#000000",
+        "background": "#0F172A",
+        "foreground": "#FFFFFF",
+        "card": "#192134",
+        "muted": "#94A3B8",
+        "border": "rgba(255,255,255,0.08)",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Short Video Editor",
+      "keywords": "video, edit, capcut, inshot, clip, reel, tiktok, trim, effects, transitions, music, timeline",
+      "considerations": "Multi-track timeline. Licensed music library. Text overlays. Auto-captions. Export 9:16 / 16:9 / 1:1.",
+      "colorFocus": "Dark background + timeline track accent colors + effect preview vivid",
+      "typographyMood": "High contrast + Light on dark",
+      "avoid": "Pure white backgrounds",
+      "palette": {
+        "primary": "#EC4899",
+        "onPrimary": "#000000",
+        "accent": "#2563EB",
+        "onAccent": "#FFFFFF",
+        "background": "#0F172A",
+        "foreground": "#FFFFFF",
+        "card": "#192134",
+        "muted": "#94A3B8",
+        "border": "rgba(255,255,255,0.08)",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Drawing & Sketching Canvas",
+      "keywords": "drawing, sketch, procreate, canvas, paint, illustration, digital, brush, layers, art, stylus",
+      "considerations": "Pressure sensitivity. Infinite canvas (pan/zoom). Layer management. Undo history. Export PNG/PSD/SVG.",
+      "colorFocus": "Neutral canvas + full-spectrum color picker + tool panel dark",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration + Pure white backgrounds",
+      "palette": {
+        "primary": "#7C3AED",
+        "onPrimary": "#FFFFFF",
+        "accent": "#0891B2",
+        "onAccent": "#000000",
+        "background": "#1C1917",
+        "foreground": "#FFFFFF",
+        "card": "#262321",
+        "muted": "#94A3B8",
+        "border": "rgba(255,255,255,0.08)",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Music Creation & Beat Maker",
+      "keywords": "music, beat, daw, garageband, create, loop, sample, instrument, track, compose, record, midi",
+      "considerations": "Touch piano and drum pad. Loop browser. MIDI support. Export MP3/WAV. Low-latency audio engine.",
+      "colorFocus": "Dark studio background + track colors rainbow + waveform accent + BPM pulse",
+      "typographyMood": "High contrast + Light on dark",
+      "avoid": "Pure white backgrounds",
+      "palette": {
+        "primary": "#7C3AED",
+        "onPrimary": "#FFFFFF",
+        "accent": "#22C55E",
+        "onAccent": "#0F172A",
+        "background": "#0F172A",
+        "foreground": "#FFFFFF",
+        "card": "#192134",
+        "muted": "#94A3B8",
+        "border": "rgba(255,255,255,0.08)",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Meme & Sticker Maker",
+      "keywords": "meme, sticker, maker, funny, caption, template, edit, share, viral, emoji, creator, reaction",
+      "considerations": "Template library. Caption text overlay. Font variety. Reaction sticker packs. Share to all platforms. Fast creation.",
+      "colorFocus": "Bold primary + comedic yellow + viral red + high saturation accent",
+      "typographyMood": "Bold + Clean + Sans-serif",
+      "avoid": "Complex shadows + 3D effects + Muted colors + Low energy",
+      "palette": {
+        "primary": "#EC4899",
+        "onPrimary": "#000000",
+        "accent": "#2563EB",
+        "onAccent": "#FFFFFF",
+        "background": "#FFFFFF",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FCE9F2",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "AI Photo & Avatar Generator",
+      "keywords": "ai, photo, avatar, lensa, portrait, generate, selfie, style, filter, prisma, art",
+      "considerations": "Style selection. Multiple output variations. Privacy policy prominent. Fast generation. Credits/subscription system.",
+      "colorFocus": "AI purple + aurora gradients + before/after neutral",
+      "typographyMood": "Elegant + Gradient-friendly",
+      "avoid": "Inconsistent styling + Poor contrast ratios",
+      "palette": {
+        "primary": "#7C3AED",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EC4899",
+        "onAccent": "#000000",
+        "background": "#FAF5FF",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#EFE7FC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Link-in-Bio Page Builder",
+      "keywords": "bio, link, linktree, personal, page, creator, social, portfolio, profile, landing, custom",
+      "considerations": "Drag-drop builder. Theme templates. Click analytics. Custom domain. Social icon integration. QR code export.",
+      "colorFocus": "Brand-customizable + accent link color + clean white canvas",
+      "typographyMood": "Energetic + Bold + Large",
+      "avoid": "Muted colors + Low energy",
+      "palette": {
+        "primary": "#2563EB",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EC4899",
+        "onAccent": "#000000",
+        "background": "#FFFFFF",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E4ECFC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Wardrobe & Outfit Planner",
+      "keywords": "wardrobe, outfit, fashion, clothes, closet, style, wear, plan, capsule, ootd, lookbook",
+      "considerations": "Photo catalog of clothes. AI outfit suggestions. Calendar integration. Capsule wardrobe. Season filtering.",
+      "colorFocus": "Clean fashion neutral + full clothes color palette + accent",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration",
+      "palette": {
+        "primary": "#BE185D",
+        "onPrimary": "#FFFFFF",
+        "accent": "#D97706",
+        "onAccent": "#000000",
+        "background": "#FDF2F8",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#F7E3EB",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Plant Care Tracker",
+      "keywords": "plant, care, water, garden, tracker, reminder, species, photo, grow, health, planta",
+      "considerations": "Plant database with care guides. Watering reminders. Growth photo timeline. AI health diagnosis. Collection sharing.",
+      "colorFocus": "Nature greens + earth brown + sunny yellow reminder + water blue",
+      "typographyMood": "Warm + Humanist + Natural",
+      "avoid": "Inconsistent styling + Poor contrast ratios",
+      "palette": {
+        "primary": "#15803D",
+        "onPrimary": "#FFFFFF",
+        "accent": "#D97706",
+        "onAccent": "#000000",
+        "background": "#F0FDF4",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E2EFE7",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Book & Reading Tracker",
+      "keywords": "book, reading, tracker, goodreads, library, shelf, progress, review, notes, goal, literature",
+      "considerations": "Barcode scan to add. Progress percentage. Annual reading goal. Notes and quotes. Friends activity. Genre stats.",
+      "colorFocus": "Warm paper white + ink brown + reading progress green + book cover colors",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration",
+      "palette": {
+        "primary": "#78716C",
+        "onPrimary": "#FFFFFF",
+        "accent": "#D97706",
+        "onAccent": "#000000",
+        "background": "#FFFBEB",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#EEEDED",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Couple & Relationship App",
+      "keywords": "couple, relationship, partner, love, date, anniversary, memory, shared, intimate, between",
+      "considerations": "Shared timeline. Anniversary countdowns. Secret chat. Photo albums. Love language quiz. Date night ideas.",
+      "colorFocus": "Warm romantic pink/rose + soft gradient + memory photo tones",
+      "typographyMood": "Elegant + Gradient-friendly",
+      "avoid": "Inconsistent styling + Poor contrast ratios",
+      "palette": {
+        "primary": "#BE185D",
+        "onPrimary": "#FFFFFF",
+        "accent": "#DC2626",
+        "onAccent": "#FFFFFF",
+        "background": "#FDF2F8",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#F7E3EB",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Family Calendar & Chores",
+      "keywords": "family, calendar, chores, tasks, household, shared, kids, schedule, cozi, organize, member",
+      "considerations": "Member color coding. Chore assignment rotation. Recurring events. Shared shopping list. Allowance tracking.",
+      "colorFocus": "Warm playful + member color coding + chore completion green",
+      "typographyMood": "Playful + Rounded + Friendly",
+      "avoid": "Complex shadows + 3D effects",
+      "palette": {
+        "primary": "#2563EB",
+        "onPrimary": "#FFFFFF",
+        "accent": "#D97706",
+        "onAccent": "#000000",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E4ECFC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Mood Tracker",
+      "keywords": "mood, emotion, feeling, mental, daily, journal, wellbeing, check-in, log, track, daylio",
+      "considerations": "One-tap daily check-in. Emotion wheel selector. Mood calendar heatmap. Pattern insights. Export and share.",
+      "colorFocus": "Emotion gradient (blue sad to yellow happy) + pastel per mood + insight accent",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration",
+      "palette": {
+        "primary": "#7C3AED",
+        "onPrimary": "#FFFFFF",
+        "accent": "#D97706",
+        "onAccent": "#000000",
+        "background": "#FAF5FF",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#EFE7FC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Gift & Wishlist",
+      "keywords": "gift, wishlist, present, birthday, occasion, registry, idea, shop, list, share, surprise",
+      "considerations": "Add from any URL. Price range filter. Reserved-by-others system. Occasion calendar. Collaborative list. Surprise mode.",
+      "colorFocus": "Celebration warm pink/gold/red + category colors + surprise accent",
+      "typographyMood": "Energetic + Bold + Large",
+      "avoid": "Muted colors + Low energy",
+      "palette": {
+        "primary": "#DC2626",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EC4899",
+        "onAccent": "#000000",
+        "background": "#FFF1F2",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FAE4E4",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Running & Cycling GPS",
+      "keywords": "running, cycling, gps, strava, track, route, speed, distance, cadence, pace, workout, sport",
+      "considerations": "Live GPS tracking. Route map. Auto-pause detection. Segment leaderboards. Training zones. Social feed. Garmin sync.",
+      "colorFocus": "Energetic orange + map accent + pace zones (green/yellow/red)",
+      "typographyMood": "High contrast + Light on dark",
+      "avoid": "Pure white backgrounds + Muted colors + Low energy",
+      "palette": {
+        "primary": "#EA580C",
+        "onPrimary": "#000000",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#0F172A",
+        "foreground": "#FFFFFF",
+        "card": "#192134",
+        "muted": "#94A3B8",
+        "border": "rgba(255,255,255,0.08)",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Yoga & Stretching Guide",
+      "keywords": "yoga, stretch, flexibility, pose, asana, guided, session, calm, routine, wellness, down-dog",
+      "considerations": "Pose library with illustrations. Guided sessions with audio. Breathing exercises. Progress calendar. Beginner to advanced.",
+      "colorFocus": "Earth calming sage/terracotta/cream + breathing gradient + warm accent",
+      "typographyMood": "Warm + Humanist + Natural",
+      "avoid": "Inconsistent styling + Poor contrast ratios",
+      "palette": {
+        "primary": "#6B7280",
+        "onPrimary": "#FFFFFF",
+        "accent": "#0891B2",
+        "onAccent": "#000000",
+        "background": "#F5F5F0",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#EDEEEF",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Sleep Tracker",
+      "keywords": "sleep, tracker, alarm, cycle, quality, snore, analysis, rem, deep, smart, wake, insomnia",
+      "considerations": "Sleep cycle detection. Smart alarm wakes at light sleep. Snore detection. Weekly trends. Apple Health integration.",
+      "colorFocus": "Deep midnight blue + stars/moon accent + sleep quality gradient (poor red to great green)",
+      "typographyMood": "High contrast + Light on dark",
+      "avoid": "Pure white backgrounds",
+      "palette": {
+        "primary": "#4338CA",
+        "onPrimary": "#FFFFFF",
+        "accent": "#7C3AED",
+        "onAccent": "#FFFFFF",
+        "background": "#0F172A",
+        "foreground": "#FFFFFF",
+        "card": "#192134",
+        "muted": "#94A3B8",
+        "border": "rgba(255,255,255,0.08)",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Calorie & Nutrition Counter",
+      "keywords": "calorie, nutrition, food, diet, macro, protein, carb, fat, log, fitness, myfitnesspal",
+      "considerations": "Barcode scanner food log. Large database. Macro goals. Restaurant lookup. Recipe builder. AI photo food logging.",
+      "colorFocus": "Healthy green + macro colors (protein blue, carb orange, fat yellow) + progress circle",
+      "typographyMood": "Bold + Clean + Sans-serif",
+      "avoid": "Complex shadows + 3D effects + Muted colors + Low energy",
+      "palette": {
+        "primary": "#059669",
+        "onPrimary": "#000000",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#ECFDF5",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E1F2ED",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Period & Cycle Tracker",
+      "keywords": "period, cycle, menstrual, fertility, ovulation, pms, log, women, health, flo, clue, hormone",
+      "considerations": "Cycle prediction. Symptom logging. Fertility window. Personalized insights. Privacy-first. Partner sharing option.",
+      "colorFocus": "Rose/blush + lavender + fertility green + soft calendar tones",
+      "typographyMood": "Elegant + Gradient-friendly",
+      "avoid": "Inconsistent styling + Poor contrast ratios",
+      "palette": {
+        "primary": "#BE185D",
+        "onPrimary": "#FFFFFF",
+        "accent": "#7C3AED",
+        "onAccent": "#FFFFFF",
+        "background": "#FDF2F8",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#F7E3EB",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Medication & Pill Reminder",
+      "keywords": "medication, pill, reminder, dose, schedule, prescription, drug, health, medisafe, refill",
+      "considerations": "Multi-medication schedule. Caregiver sharing. Refill reminders. Drug interaction warnings. Large touch targets.",
+      "colorFocus": "Medical trust blue + missed alert red + taken green + clean white",
+      "typographyMood": "Bold + Clean + Sans-serif",
+      "avoid": "Complex shadows + 3D effects + Color-only indicators",
+      "palette": {
+        "primary": "#0284C7",
+        "onPrimary": "#000000",
+        "accent": "#DC2626",
+        "onAccent": "#FFFFFF",
+        "background": "#F0F9FF",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E0F0F8",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Water & Hydration Reminder",
+      "keywords": "water, hydration, drink, reminder, daily, tracker, glasses, intake, health, cup, aqua",
+      "considerations": "Tap to log quickly. Animated fill visualization. Custom reminders. Goal by weight/weather. Streak system. Widget.",
+      "colorFocus": "Refreshing blue + water wave animation + goal progress accent",
+      "typographyMood": "Playful + Rounded + Friendly",
+      "avoid": "Muted colors + Low energy",
+      "palette": {
+        "primary": "#0284C7",
+        "onPrimary": "#000000",
+        "accent": "#0891B2",
+        "onAccent": "#000000",
+        "background": "#F0F9FF",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E0F0F8",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Fasting & Intermittent Timer",
+      "keywords": "fasting, intermittent, 16:8, timer, fast, eating, window, keto, diet, zero, weight, protocol",
+      "considerations": "Protocol selector (16:8, 18:6, OMAD). Circular countdown timer. Fasting history log. Tips during fast. Electrolytes.",
+      "colorFocus": "Fasting deep blue/purple + eating window green + timeline neutral",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration + Pure white backgrounds",
+      "palette": {
+        "primary": "#6366F1",
+        "onPrimary": "#000000",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#0F172A",
+        "foreground": "#FFFFFF",
+        "card": "#192134",
+        "muted": "#94A3B8",
+        "border": "rgba(255,255,255,0.08)",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Anonymous Community / Confession",
+      "keywords": "anonymous, community, confess, whisper, secret, vent, share, safe, private, social, yikyak",
+      "considerations": "Anonymous posting with moderation. Safety reporting. Reaction system. Trending topics. Mental health resources link.",
+      "colorFocus": "Dark protective + subtle gradient + upvote green + empathy warm accent",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration + Pure white backgrounds",
+      "palette": {
+        "primary": "#475569",
+        "onPrimary": "#FFFFFF",
+        "accent": "#0891B2",
+        "onAccent": "#000000",
+        "background": "#0F172A",
+        "foreground": "#FFFFFF",
+        "card": "#192134",
+        "muted": "#94A3B8",
+        "border": "rgba(255,255,255,0.08)",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Local Events & Discovery",
+      "keywords": "local, events, discovery, meetup, nearby, social, city, activities, calendar, community, explore",
+      "considerations": "Location-based discovery. Category filters. RSVP flow. Map view. Friend attendance. Organizer tools. Reminders.",
+      "colorFocus": "City vibrant + event category colors + map accent + date highlight",
+      "typographyMood": "Energetic + Bold + Large",
+      "avoid": "Muted colors + Low energy",
+      "palette": {
+        "primary": "#EA580C",
+        "onPrimary": "#000000",
+        "accent": "#2563EB",
+        "onAccent": "#FFFFFF",
+        "background": "#FFF7ED",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FCEAE1",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Study Together / Virtual Coworking",
+      "keywords": "study, focus, cowork, pomodoro, virtual, together, session, accountability, live, stream, room",
+      "considerations": "Live study rooms with video/avatar presence. Shared focus timer. Ambient music. Goals sharing. Streak accountability.",
+      "colorFocus": "Calm focus blue + session progress indicator + ambient warm neutrals",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration",
+      "palette": {
+        "primary": "#2563EB",
+        "onPrimary": "#FFFFFF",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E4ECFC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Coding Challenge & Practice",
+      "keywords": "coding, leetcode, challenge, algorithm, practice, programming, competitive, skill, interview, problem",
+      "considerations": "Code editor with syntax highlight. Multiple languages. Hint system. Solution explanation. Company tags. Contest mode.",
+      "colorFocus": "Code editor dark + success green + difficulty gradient (easy green / medium amber / hard red)",
+      "typographyMood": "High contrast + Light on dark",
+      "avoid": "Pure white backgrounds",
+      "palette": {
+        "primary": "#22C55E",
+        "onPrimary": "#0F172A",
+        "accent": "#D97706",
+        "onAccent": "#000000",
+        "background": "#0F172A",
+        "foreground": "#FFFFFF",
+        "card": "#192134",
+        "muted": "#94A3B8",
+        "border": "rgba(255,255,255,0.08)",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Kids Learning (ABC & Math)",
+      "keywords": "kids, children, learning, abc, math, phonics, numbers, education, games, preschool, early",
+      "considerations": "Age-appropriate UI for 2-8. No ads. No dark patterns. Curriculum aligned. Parent progress reports. Reward system.",
+      "colorFocus": "Bright primary + child-safe pastels + reward gold + interactive accent",
+      "typographyMood": "Playful + Rounded + Friendly",
+      "avoid": "Muted colors + Low energy",
+      "palette": {
+        "primary": "#2563EB",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EC4899",
+        "onAccent": "#000000",
+        "background": "#EFF6FF",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E4ECFC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Music Instrument Learning",
+      "keywords": "music, instrument, piano, guitar, learn, lesson, tutorial, notes, play, chord, practice, simply",
+      "considerations": "Interactive instrument on-screen. Sheet music display. Song library. Slow-tempo practice. Recording and playback. Teacher mode.",
+      "colorFocus": "Musical warm deep red/brown + note color system + skill progress bar",
+      "typographyMood": "Energetic + Bold + Large",
+      "avoid": "Muted colors + Low energy",
+      "palette": {
+        "primary": "#DC2626",
+        "onPrimary": "#FFFFFF",
+        "accent": "#D97706",
+        "onAccent": "#000000",
+        "background": "#FFFBEB",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FAE4E4",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Parking Finder",
+      "keywords": "parking, spot, finder, map, pay, meter, garage, location, car, reserve, spothero",
+      "considerations": "Real-time availability. In-app navigation. Payment integration. Parking timer alert. Favorite spots. Street vs garage.",
+      "colorFocus": "Trust blue + available green + occupied red + map neutral",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration",
+      "palette": {
+        "primary": "#2563EB",
+        "onPrimary": "#FFFFFF",
+        "accent": "#DC2626",
+        "onAccent": "#FFFFFF",
+        "background": "#F0F9FF",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E4ECFC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Public Transit Guide",
+      "keywords": "transit, bus, metro, subway, train, route, schedule, map, city, commute, trip, citymapper",
+      "considerations": "Real-time arrivals. Offline maps. Disruption alerts. Multi-modal routing. Fare calculation. Accessibility features.",
+      "colorFocus": "Transit brand line colors + real-time indicator green/red + map neutral",
+      "typographyMood": "Bold + Clean + Sans-serif",
+      "avoid": "Complex shadows + 3D effects + Color-only indicators",
+      "palette": {
+        "primary": "#2563EB",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E4ECFC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Road Trip Planner",
+      "keywords": "road, trip, drive, route, planner, travel, stop, map, adventure, scenic, car, wanderlog",
+      "considerations": "Route planning with stops. Point-of-interest discovery. Gas/food/hotel along route. Offline maps. Trip sharing.",
+      "colorFocus": "Adventure warm sunset orange + map teal + stop markers + road neutral",
+      "typographyMood": "Elegant + Gradient-friendly",
+      "avoid": "Inconsistent styling + Poor contrast ratios",
+      "palette": {
+        "primary": "#EA580C",
+        "onPrimary": "#000000",
+        "accent": "#D97706",
+        "onAccent": "#000000",
+        "background": "#FFF7ED",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FCEAE1",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "VPN & Privacy Tool",
+      "keywords": "vpn, privacy, secure, anonymous, encrypt, proxy, ip, protect, shield, network, nordvpn",
+      "considerations": "One-tap connect. Server selection by country. No-log policy prominent. Speed indicator. Kill switch. Protocol choice.",
+      "colorFocus": "Dark shield blue + connected green + disconnected red + trust accent",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration + Pure white backgrounds",
+      "palette": {
+        "primary": "#1E3A5F",
+        "onPrimary": "#FFFFFF",
+        "accent": "#22C55E",
+        "onAccent": "#0F172A",
+        "background": "#0F172A",
+        "foreground": "#FFFFFF",
+        "card": "#192134",
+        "muted": "#94A3B8",
+        "border": "rgba(255,255,255,0.08)",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Emergency SOS & Safety",
+      "keywords": "emergency, sos, safety, alert, location, help, danger, crisis, first-aid, guard, bsafe",
+      "considerations": "One-tap SOS. Emergency contacts auto-notify. Live location sharing. Fake call feature. Safe walk mode. Local emergency numbers.",
+      "colorFocus": "Alert red + safety blue + location green + high contrast critical",
+      "typographyMood": "Bold + Clean + Sans-serif",
+      "avoid": "Complex shadows + 3D effects + Color-only indicators",
+      "palette": {
+        "primary": "#DC2626",
+        "onPrimary": "#FFFFFF",
+        "accent": "#2563EB",
+        "onAccent": "#FFFFFF",
+        "background": "#FFF1F2",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FAE4E4",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Wallpaper & Theme App",
+      "keywords": "wallpaper, theme, background, customize, aesthetic, home-screen, lock-screen, widget, design, zedge",
+      "considerations": "Category browsing. Preview on device. Daily wallpaper auto-set. Widget matching. Creator uploads. Resolution auto-fit.",
+      "colorFocus": "Content-driven + trending aesthetic palettes + download accent",
+      "typographyMood": "Energetic + Bold + Large",
+      "avoid": "Muted colors + Low energy",
+      "palette": {
+        "primary": "#7C3AED",
+        "onPrimary": "#FFFFFF",
+        "accent": "#2563EB",
+        "onAccent": "#FFFFFF",
+        "background": "#FAF5FF",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#EFE7FC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "White Noise & Ambient Sound",
+      "keywords": "white noise, ambient, sound, sleep, focus, rain, nature, relax, concentration, background, noisli",
+      "considerations": "Sound mixer with multiple simultaneous layers. Sleep timer with fade. Custom soundscapes. Offline. Background audio.",
+      "colorFocus": "Calming dark + ambient texture visual + subtle sound wave + sleep blue",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration + Pure white backgrounds",
+      "palette": {
+        "primary": "#475569",
+        "onPrimary": "#FFFFFF",
+        "accent": "#4338CA",
+        "onAccent": "#FFFFFF",
+        "background": "#0F172A",
+        "foreground": "#FFFFFF",
+        "card": "#192134",
+        "muted": "#94A3B8",
+        "border": "rgba(255,255,255,0.08)",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Home Decoration & Interior Design",
+      "keywords": "home, interior, decor, design, furniture, room, renovation, ar, plan, inspire, 3d, houzz",
+      "considerations": "AR room visualization. Style quiz. Product catalog with purchase links. 3D room planner. Mood board. Before/after.",
+      "colorFocus": "Neutral interior palette + material texture accent + AR blue",
+      "typographyMood": "Professional + Clean hierarchy",
+      "avoid": "Excessive decoration",
+      "palette": {
+        "primary": "#78716C",
+        "onPrimary": "#FFFFFF",
+        "accent": "#D97706",
+        "onAccent": "#000000",
+        "background": "#FAF5F2",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#EEEDED",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Academic Journal / Scholarly Publishing",
+      "keywords": "academic, journal, paper, research, peer-review, open-access, scholarly, publication, citation, manuscript, issn, doi",
+      "considerations": "Prioritize readability (serif body text). Clear article hierarchy. Abstract/DOI prominence. WCAG AAA. Minimal visual noise. Trust signals: ISSN, indexing badges.",
+      "colorFocus": "Trust navy + White + Citation blue + Serif accents",
+      "typographyMood": "Serif body + Formal hierarchy",
+      "avoid": "Low contrast + Visual clutter + motion-heavy chrome",
+      "palette": {
+        "primary": "#1E3A5F",
+        "onPrimary": "#FFFFFF",
+        "accent": "#B45309",
+        "onAccent": "#FFFFFF",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#CBD5E1",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "API Developer Portal",
+      "keywords": "api, developer, documentation, sdk, endpoint, integration, rest, graphql, webhook, reference, getting-started, auth",
+      "considerations": "Endpoint discoverability. Copy-paste code samples. Auth flow clarity. Version switching. Interactive playground. Rate limit visibility.",
+      "colorFocus": "Dark code theme + Brand accent + Syntax colors",
+      "typographyMood": "Monospace + Clear typography",
+      "avoid": "Buried endpoints + Broken version switching + missing rate-limit state",
+      "palette": {
+        "primary": "#0F172A",
+        "onPrimary": "#FFFFFF",
+        "accent": "#22C55E",
+        "onAccent": "#0F172A",
+        "background": "#020617",
+        "foreground": "#F8FAFC",
+        "card": "#0E1223",
+        "muted": "#94A3B8",
+        "border": "#334155",
+        "destructive": "#EF4444"
+      }
+    },
+    {
+      "type": "Forum / Discussion Board",
+      "keywords": "forum, discussion, thread, post, reply, community, comment, moderation, subreddit, stackexchange, topic",
+      "considerations": "Thread list with pagination. Rich text editor. Quote/mention system. Upvote/downvote. User badges. Moderation tools.",
+      "colorFocus": "Dark neutral + topic accent colors + unread indicator + reputation badge",
+      "typographyMood": "Readable + Community-first typography",
+      "avoid": "No moderation cues + cluttered threads + hidden post state",
+      "palette": {
+        "primary": "#475569",
+        "onPrimary": "#FFFFFF",
+        "accent": "#2563EB",
+        "onAccent": "#FFFFFF",
+        "background": "#F8FAFC",
+        "foreground": "#1E293B",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E2E8F0",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Directory / Listing Site",
+      "keywords": "directory, listing, classifieds, catalogue, business-directory, yellow-pages, venue, find, search, filter, map",
+      "considerations": "Category tree. Multi-filter sidebar. Map/list toggle. Verified badges. Reviews. Claim listing flow.",
+      "colorFocus": "Neutral bg + category color chips + map accent + verified badge",
+      "typographyMood": "Scan-friendly + Neutral typography",
+      "avoid": "No trust cues + Text-heavy cards + hidden filters",
+      "palette": {
+        "primary": "#059669",
+        "onPrimary": "#000000",
+        "accent": "#D97706",
+        "onAccent": "#000000",
+        "background": "#ECFDF5",
+        "foreground": "#064E3B",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#A7F3D0",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Status Page / Incident Management",
+      "keywords": "status, incident, outage, uptime, downtime, statuspage, monitoring, sla, maintenance, sev1, postmortem",
+      "considerations": "Service status matrix. Incident timeline. Severity badges. Maintenance schedule. SLA uptime history. Email/SMS subscribe.",
+      "colorFocus": "Status green + incident red + maintenance amber + neutral dark",
+      "typographyMood": "Functional + Status typography",
+      "avoid": "Slow dashboards + decorative charts + hidden error states",
+      "palette": {
+        "primary": "#16A34A",
+        "onPrimary": "#000000",
+        "accent": "#DC2626",
+        "onAccent": "#FFFFFF",
+        "background": "#F0FDF4",
+        "foreground": "#14532D",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#BBF7D0",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Wiki / Encyclopedia",
+      "keywords": "wiki, encyclopedia, knowledge, article, reference, wikipedia, documentation, collaborative, edit, version, citation",
+      "considerations": "Full-text search bar. Table of contents sidebar. Edit history. Inter-page linking. Mobile responsive. Print-friendly.",
+      "colorFocus": "Clean white + link blue + heading hierarchy + citation grey",
+      "typographyMood": "Clear + Hierarchical typography",
+      "avoid": "No search + flat hierarchy + noisy page chrome",
+      "palette": {
+        "primary": "#1E3A8A",
+        "onPrimary": "#FFFFFF",
+        "accent": "#7C3AED",
+        "onAccent": "#FFFFFF",
+        "background": "#F8FAFC",
+        "foreground": "#1E40AF",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#BFDBFE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Auction Platform",
+      "keywords": "auction, bid, hammer, lot, live-auction, bidding-war, estate-sale, proxibid, gavel, lot-number, reserve-price",
+      "considerations": "Real-time bid updates. Countdown timer urgency. Auto-bid ceiling. Outbid notifications. Bid history. Reserve price indicator.",
+      "colorFocus": "Dark bg + bid green + outbid red + countdown amber",
+      "typographyMood": "Bold + Urgent typography",
+      "avoid": "Static design + No bid state + poor mobile",
+      "palette": {
+        "primary": "#0F172A",
+        "onPrimary": "#FFFFFF",
+        "accent": "#16A34A",
+        "onAccent": "#0F172A",
+        "background": "#020617",
+        "foreground": "#F8FAFC",
+        "card": "#0E1223",
+        "muted": "#94A3B8",
+        "border": "#334155",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Changelog / Release Notes",
+      "keywords": "changelog, release-notes, version-history, whats-new, product-updates, semver, patch-notes, release-tracker",
+      "considerations": "Chronological release feed. Semver badges. Breaking change warnings. Copy-paste install commands. Subscribe to feed. Search by version.",
+      "colorFocus": "Neutral bg + version badge colors (feat=green, fix=blue, breaking=red) + date grey",
+      "typographyMood": "Neutral + Versioned hierarchy",
+      "avoid": "No chronological order + no version tags + noisy marketing copy",
+      "palette": {
+        "primary": "#475569",
+        "onPrimary": "#FFFFFF",
+        "accent": "#059669",
+        "onAccent": "#000000",
+        "background": "#F8FAFC",
+        "foreground": "#1E293B",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E2E8F0",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Citizen Science Platform",
+      "keywords": "citizen-science, zooniverse, crowdsourced-research, volunteer-science, public-participation, distributed-research, citizen-researcher",
+      "considerations": "Project cards with impact metrics. Contribution tracker. Beginner-friendly onboarding. Data quality feedback loop. Leaderboards. Community forums.",
+      "colorFocus": "Earth green + discovery orange + volunteer badge blue + data neutral",
+      "typographyMood": "Readable + Community-first typography",
+      "avoid": "No progress feedback + reward-less contributions",
+      "palette": {
+        "primary": "#15803D",
+        "onPrimary": "#FFFFFF",
+        "accent": "#D97706",
+        "onAccent": "#000000",
+        "background": "#F0FDF4",
+        "foreground": "#14532D",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#BBF7D0",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Classifieds / Buy-Sell",
+      "keywords": "classifieds, buy-sell, craigslist, secondhand, marketplace-listing, for-sale, trade, flea-market, thrift, resell",
+      "considerations": "Category tree. Photo-first listing cards. Price negotiation. Location radius filter. Saved searches. Seller reputation. Flag/report.",
+      "colorFocus": "Neutral bg + price green + category chips + verified seller badge",
+      "typographyMood": "Scan-friendly + Marketplace typography",
+      "avoid": "No trust cues + text-heavy pages + hidden filters",
+      "palette": {
+        "primary": "#2563EB",
+        "onPrimary": "#FFFFFF",
+        "accent": "#16A34A",
+        "onAccent": "#000000",
+        "background": "#EFF6FF",
+        "foreground": "#1E40AF",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#BFDBFE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Conference / Symposium Landing Page",
+      "keywords": "conference, symposium, summit, cfp, call-for-papers, speaker-lineup, registration, venue, proceedings, keynote, track",
+      "considerations": "Speaker grid. Multi-track agenda. CFP deadline countdown. Venue map. Sponsor tiers. Early-bird pricing. Proceedings download.",
+      "colorFocus": "Academic navy + track color chips + gold keynote + neutral white",
+      "typographyMood": "Academic + Hierarchical typography",
+      "avoid": "Ornate design + unclear schedule + hidden speaker info",
+      "palette": {
+        "primary": "#1E3A5F",
+        "onPrimary": "#FFFFFF",
+        "accent": "#A16207",
+        "onAccent": "#FFFFFF",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#CBD5E1",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Crowdfunding Platform",
+      "keywords": "crowdfunding, kickstarter, indiegogo, campaign, backer, pledge, funding-goal, stretch-goal, reward-tier, all-or-nothing",
+      "considerations": "Funding progress bar with % goal. Reward tier selector. Backer count. Countdown timer. Updates feed. Creator profile. Risk/disclaimer section.",
+      "colorFocus": "Brand primary + funding progress green + urgency amber + reward tier colors",
+      "typographyMood": "Emotional + High-contrast typography",
+      "avoid": "Static design + no progress bar + weak social proof",
+      "palette": {
+        "primary": "#D97706",
+        "onPrimary": "#000000",
+        "accent": "#16A34A",
+        "onAccent": "#000000",
+        "background": "#FFFBEB",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FAEEE1",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Digital Signage / Kiosk",
+      "keywords": "digital-signage, kiosk, interactive-display, touchscreen, wayfinding, lobby-display, menu-board, point-of-sale-display",
+      "considerations": "Full-screen single-purpose layout. Touch targets ≥56px. Auto-rotate content. Offline fallback. Brightness-aware color palette. No scroll.",
+      "colorFocus": "High contrast + brand accent + touch target emphasis (56px min)",
+      "typographyMood": "Large + Immediate typography",
+      "avoid": "Tiny tap targets + scroll-heavy layout + flashy motion",
+      "palette": {
+        "primary": "#0F172A",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EF4444",
+        "onAccent": "#000000",
+        "background": "#020617",
+        "foreground": "#F8FAFC",
+        "card": "#0E1223",
+        "muted": "#94A3B8",
+        "border": "#334155",
+        "destructive": "#EF4444"
+      }
+    },
+    {
+      "type": "E-signature / Document Workflow",
+      "keywords": "esignature, e-sign, docusign, digital-signature, document-workflow, approval-chain, contract-signing, signing-ceremony",
+      "considerations": "Document preview with annotation. Signature placement UI. Multi-signer workflow. Audit trail. Compliance badges. Mobile signing. Expiry reminders.",
+      "colorFocus": "Trust navy + signature green + pending amber + neutral grey",
+      "typographyMood": "Professional + Document-readable typography",
+      "avoid": "Confusing signing flow + weak audit trail + hidden consent",
+      "palette": {
+        "primary": "#1E3A5F",
+        "onPrimary": "#FFFFFF",
+        "accent": "#16A34A",
+        "onAccent": "#000000",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#CBD5E1",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Feature Flag / Config Management",
+      "keywords": "feature-flag, config, launchdarkly, feature-toggle, experiment, rollout, kill-switch, a-b-test-config, percentage-rollout",
+      "considerations": "Feature list with on/off toggles. Percentage rollout slider. Environment selector (prod/staging). User targeting rules. Kill switch. Audit log.",
+      "colorFocus": "Dark bg + enabled green + disabled grey + experimental amber + kill-switch red",
+      "typographyMood": "Functional + Technical typography",
+      "avoid": "Decorative visuals + ambiguous toggle states + slow performance",
+      "palette": {
+        "primary": "#0F172A",
+        "onPrimary": "#FFFFFF",
+        "accent": "#16A34A",
+        "onAccent": "#0F172A",
+        "background": "#020617",
+        "foreground": "#F8FAFC",
+        "card": "#0E1223",
+        "muted": "#94A3B8",
+        "border": "#334155",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Government Portal / Civic Services",
+      "keywords": "government-portal, civic-services, city-hall, permit-application, tax-payment, voter-registration, public-records, municipal-online",
+      "considerations": "Multilingual toggle. Service A-Z index. Form wizard with save-progress. Document upload. Appointment booking. Status tracker. WCAG AAA. Plain language.",
+      "colorFocus": "Professional blue + accessibility high contrast + service category colors",
+      "typographyMood": "Clear + Large typography",
+      "avoid": "Ornate design + low contrast + motion effects + AI purple/pink gradients",
+      "palette": {
+        "primary": "#1E40AF",
+        "onPrimary": "#FFFFFF",
+        "accent": "#16A34A",
+        "onAccent": "#000000",
+        "background": "#EFF6FF",
+        "foreground": "#1E3A8A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#BFDBFE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Grant / Funding Portal",
+      "keywords": "grant, funding, rfp, proposal, research-grant, foundation, fellowship, award, application-portal, funding-opportunity",
+      "considerations": "Funding opportunity cards. Eligibility checker. Deadline countdown. Application form wizard. Document checklist. Review status tracker. Award announcement feed.",
+      "colorFocus": "Institution navy + funding green + deadline red + neutral white",
+      "typographyMood": "Formal + Clear typography",
+      "avoid": "No deadlines + no eligibility clarity + buried docs",
+      "palette": {
+        "primary": "#1E3A5F",
+        "onPrimary": "#FFFFFF",
+        "accent": "#16A34A",
+        "onAccent": "#000000",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#CBD5E1",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "LMS (Learning Management System)",
+      "keywords": "lms, course-management, learning-management, canvas, moodle, blackboard, enrollment, gradebook, syllabus, assignment-submit",
+      "considerations": "Dashboard with enrolled courses. Assignment deadlines. Gradebook view. Discussion forums. File upload. Calendar integration. Mobile offline sync.",
+      "colorFocus": "Calm blue + course category colors + grade green + alert red",
+      "typographyMood": "Readable + Instructional typography",
+      "avoid": "Hidden assignments + poor mobile + cluttered navigation",
+      "palette": {
+        "primary": "#0D9488",
+        "onPrimary": "#000000",
+        "accent": "#D97706",
+        "onAccent": "#000000",
+        "background": "#F0FDFA",
+        "foreground": "#134E4A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#5EEAD4",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "No-code / Low-code Builder",
+      "keywords": "no-code, low-code, builder, bubble, webflow, drag-drop, visual-builder, app-builder, workflow-builder, logic-blocks",
+      "considerations": "Drag-drop canvas. Component library sidebar. Logic flow visual editor. Preview pane. Template gallery. Publish button. Version history.",
+      "colorFocus": "Brand primary + component palette colors + canvas neutral + connect blue",
+      "typographyMood": "Functional + UI-focused typography",
+      "avoid": "No live preview + hidden logic + sluggish canvas",
+      "palette": {
+        "primary": "#7C3AED",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EC4899",
+        "onAccent": "#000000",
+        "background": "#FAF5FF",
+        "foreground": "#4C1D95",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#DDD6FE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Open Source Project Landing",
+      "keywords": "open-source, github-project, oss, contributor, star, fork, pull-request, maintainer, sponsoring, readme, repository",
+      "considerations": "Star/fork count badges. Install command (copy-paste). Language breakdown bar. Top contributors grid. Sponsor CTA. Documentation link. Issue/pr status.",
+      "colorFocus": "Dark bg + language color bar + star gold + fork silver + sponsor purple",
+      "typographyMood": "Technical + Clear typography",
+      "avoid": "No install command + weak contributor proof + marketing fluff",
+      "palette": {
+        "primary": "#0F172A",
+        "onPrimary": "#FFFFFF",
+        "accent": "#A16207",
+        "onAccent": "#FFFFFF",
+        "background": "#020617",
+        "foreground": "#F8FAFC",
+        "card": "#0E1223",
+        "muted": "#94A3B8",
+        "border": "#334155",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Patient Portal / Health Records",
+      "keywords": "patient-portal, health-records, ehr, emr, mychart, lab-results, prescription-refill, medical-history, test-results, care-team",
+      "considerations": "Labs and results timeline. Medication list with refill. Appointment scheduling. Message care team. Immunization records. Allergy alerts. Family access proxy.",
+      "colorFocus": "Clinical blue + health green + alert red + calm white + accessible contrast",
+      "typographyMood": "Professional + Readable typography",
+      "avoid": "Confusing booking + low contrast + missing lab hierarchy",
+      "palette": {
+        "primary": "#0284C7",
+        "onPrimary": "#000000",
+        "accent": "#16A34A",
+        "onAccent": "#000000",
+        "background": "#F0F9FF",
+        "foreground": "#0C4A6E",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#BAE6FD",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Patent / IP Database",
+      "keywords": "patent, intellectual-property, trademark, prior-art, uspto, wipo, invention, ip-portfolio, patent-search, claims",
+      "considerations": "Full-text patent search. Classification tree. Citation graph. Prior art comparison. Patent family view. PDF download. Legal status tracker.",
+      "colorFocus": "Formal neutral + patent type chips + status badges (granted/pending/rejected)",
+      "typographyMood": "Formal + Search-friendly typography",
+      "avoid": "No search + no citation graph + visual clutter",
+      "palette": {
+        "primary": "#475569",
+        "onPrimary": "#FFFFFF",
+        "accent": "#A16207",
+        "onAccent": "#FFFFFF",
+        "background": "#F8FAFC",
+        "foreground": "#1E293B",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E2E8F0",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Q&A Community Platform",
+      "keywords": "qa, stack-overflow, question-answer, knowledge-sharing, community-qa, expert-answer, upvote, accepted-answer, reputation",
+      "considerations": "Question list with vote count. Rich code blocks. Tag filter. Reputation system. Accepted answer highlight. Comment threads. Bookmark/save.",
+      "colorFocus": "Clean white + upvote orange + accepted green + reputation gold + tag colors",
+      "typographyMood": "Readable + Code-friendly typography",
+      "avoid": "No code support + poor vote clarity + hidden accepted answer",
+      "palette": {
+        "primary": "#2563EB",
+        "onPrimary": "#FFFFFF",
+        "accent": "#D97706",
+        "onAccent": "#000000",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#E4ECFC",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Research Lab / University Department",
+      "keywords": "research-lab, university-department, academic-lab, principal-investigator, lab-members, publications, research-group, pi-page",
+      "considerations": "PI bio and research focus. Current members grid. Publication list with links. Open positions. Lab facilities photos. Funding acknowledgments.",
+      "colorFocus": "Institutional navy + white + research area accent colors + serif headings",
+      "typographyMood": "Academic + Clear typography",
+      "avoid": "Low hierarchy + no publication filtering + cluttered visuals",
+      "palette": {
+        "primary": "#1E3A5F",
+        "onPrimary": "#FFFFFF",
+        "accent": "#A16207",
+        "onAccent": "#FFFFFF",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#CBD5E1",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Resume / CV Builder",
+      "keywords": "resume, cv, builder, job-search, curriculum-vitae, portfolio-resume, cover-letter, career-builder, ats-friendly",
+      "considerations": "Template picker. Section-by-section editor. Real-time preview. ATS score indicator. PDF export. Cover letter generator. Import from LinkedIn.",
+      "colorFocus": "Professional navy + section accent + success green + clean white",
+      "typographyMood": "Professional + Resume-friendly typography",
+      "avoid": "No live preview + weak ATS signals + decorative clutter",
+      "palette": {
+        "primary": "#1E3A5F",
+        "onPrimary": "#FFFFFF",
+        "accent": "#16A34A",
+        "onAccent": "#000000",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#CBD5E1",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Review Platform",
+      "keywords": "review, rating, yelp, trustpilot, testimonial, customer-review, star-rating, verified-purchase, pros-cons",
+      "considerations": "Star rating summary with distribution. Verified purchase badge. Photo/video reviews. Helpful/upvote. Filter by rating. Response from business. Sort by recency.",
+      "colorFocus": "Brand primary + star gold + positive green + negative red + verified blue",
+      "typographyMood": "Readable + Review-first typography",
+      "avoid": "No verified badges + text-heavy pages + hidden filter controls",
+      "palette": {
+        "primary": "#F59E0B",
+        "onPrimary": "#0F172A",
+        "accent": "#16A34A",
+        "onAccent": "#000000",
+        "background": "#FFFBEB",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#FAEEE1",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "RPA / Automation Dashboard",
+      "keywords": "rpa, robotic-process-automation, uipath, automation-anywhere, bot-orchestrator, process-discovery, attended-bot, unattended-bot",
+      "considerations": "Bot status grid (running/idle/failed). Queue depth. Process flow visualization. Exception handling alert. ROI metrics. Bot scheduling calendar. Audit trail.",
+      "colorFocus": "Dark bg + running green + failed red + queued amber + completed blue",
+      "typographyMood": "Functional + Operational typography",
+      "avoid": "Slow dashboards + decorative charts + hidden error states",
+      "palette": {
+        "primary": "#0F172A",
+        "onPrimary": "#FFFFFF",
+        "accent": "#16A34A",
+        "onAccent": "#0F172A",
+        "background": "#020617",
+        "foreground": "#F8FAFC",
+        "card": "#0E1223",
+        "muted": "#94A3B8",
+        "border": "#334155",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Survey / Form Builder",
+      "keywords": "survey, form-builder, questionnaire, typeform, survey-monkey, poll, feedback-form, multi-step-form, nps-survey, logic-jump",
+      "considerations": "Drag-drop form builder. Question type library. Conditional logic visualizer. Theme picker. Response dashboard with charts. Export CSV. Share link/QR/embed.",
+      "colorFocus": "Clean white + question accent + progress green + submit blue",
+      "typographyMood": "Clear + Form-first typography",
+      "avoid": "Static forms + hidden conditional logic + weak progress cues",
+      "palette": {
+        "primary": "#0D9488",
+        "onPrimary": "#000000",
+        "accent": "#D97706",
+        "onAccent": "#000000",
+        "background": "#F0FDFA",
+        "foreground": "#134E4A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#5EEAD4",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Telemedicine Platform",
+      "keywords": "telemedicine, telehealth, virtual-visit, remote-consultation, video-doctor, remote-patient-monitoring, telehealth-app",
+      "considerations": "Video call UI with screen share. Appointment queue. Symptom intake form. Prescription e-delivery. Waiting room with ETA. Post-visit summary. Insurance verification.",
+      "colorFocus": "Calm medical blue + video green + waiting amber + trust white",
+      "typographyMood": "Professional + Calm typography",
+      "avoid": "Low trust cues + confusing waiting state + tiny controls",
+      "palette": {
+        "primary": "#0891B2",
+        "onPrimary": "#000000",
+        "accent": "#16A34A",
+        "onAccent": "#000000",
+        "background": "#F0FDFA",
+        "foreground": "#134E4A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#CCFBF1",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Testimonial & Social Proof Widget",
+      "keywords": "testimonial, social-proof, wall-of-love, customer-quote, case-study, review-widget, trust-signal, user-story",
+      "considerations": "Testimonial cards with photo. Star ratings. Video testimonials. Case study summaries. Filter by industry/product. Embeddable widget code. Auto-rotate carousel.",
+      "colorFocus": "Brand primary + quote accent + star gold + verified blue",
+      "typographyMood": "Readable + Social-proof typography",
+      "avoid": "No evidence badges + static layout + tiny media",
+      "palette": {
+        "primary": "#7C3AED",
+        "onPrimary": "#FFFFFF",
+        "accent": "#F59E0B",
+        "onAccent": "#0F172A",
+        "background": "#FAF5FF",
+        "foreground": "#4C1D95",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#DDD6FE",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Ticketing / Box Office",
+      "keywords": "ticketing, box-office, eventbrite, ticket-sales, seat-selection, will-call, qr-ticket, venue-capacity, will-call-pickup",
+      "considerations": "Event cards with date/venue. Interactive seat map. Cart with countdown. QR code ticket. Will-call pickup. Group discounts. Refund policy.",
+      "colorFocus": "Event theme colors + available green + sold-out red + seat map neutral",
+      "typographyMood": "Bold + Event typography",
+      "avoid": "No seat-map feedback + hidden fees + weak mobile",
+      "palette": {
+        "primary": "#0F172A",
+        "onPrimary": "#FFFFFF",
+        "accent": "#16A34A",
+        "onAccent": "#0F172A",
+        "background": "#020617",
+        "foreground": "#F8FAFC",
+        "card": "#0E1223",
+        "muted": "#94A3B8",
+        "border": "#334155",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "GIS / Web Map Dashboard",
+      "keywords": "gis, webgis, web-map, geospatial, geospatial-platform, mapping-platform, spatial-analytics, map-dashboard, choropleth, map-layers, basemap, maplibre, leaflet, openlayers, mapbox, arcgis",
+      "considerations": "Map is the main region with a side panel for layers, legend and filters. Attribution always visible. Normalized choropleths. Map and list selection stay in sync. Keyboard and non-drag map controls. Text summary or table for the map. Bottom sheet on mobile.",
+      "colorFocus": "Muted basemap + one UI accent + colorblind-safe data ramps",
+      "typographyMood": "Clear + Functional typography",
+      "avoid": "Glass panels over the map + rainbow ramps + hidden attribution + raw-count choropleths + color-only status",
+      "palette": {
+        "primary": "#0F766E",
+        "onPrimary": "#FFFFFF",
+        "accent": "#EA580C",
+        "onAccent": "#000000",
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "muted": "#475569",
+        "border": "#CBD5E1",
+        "destructive": "#DC2626"
+      }
+    },
+    {
+      "type": "Earth Observation / Satellite Imagery Viewer",
+      "keywords": "earth-observation, satellite, satellite-imagery, remote-sensing, sentinel, landsat, raster, ndvi, sar, change-detection, before-after, imagery-viewer, stac",
+      "considerations": "Imagery fills the screen with neutral chrome so image colors read true. Date timeline with cloud-cover filter. Before/after swipe or side by side with both dates labeled. Band composites named by purpose. Fixed index value ranges with a legend. Scene date, sensor and source attribution visible.",
+      "colorFocus": "Neutral dark-grey chrome + perceptual index ramps (no rainbow)",
+      "typographyMood": "Technical + Functional typography",
+      "avoid": "Saturated or tinted chrome around imagery + rainbow index ramps + unlabeled compare dates + unnamed band composites",
+      "palette": {
+        "primary": "#38BDF8",
+        "onPrimary": "#0F172A",
+        "accent": "#FBBF24",
+        "onAccent": "#000000",
+        "background": "#111318",
+        "foreground": "#E5E7EB",
+        "card": "#1A1D24",
+        "muted": "#A1A1AA",
+        "border": "#2E333D",
+        "destructive": "#F87171"
+      }
+    }
+  ],
+  "typography": [
+    {
+      "name": "Classic Elegant",
+      "heading": "Playfair Display",
+      "body": "Inter",
+      "mood": "elegant, luxury, sophisticated, timeless, premium, editorial",
+      "bestFor": "Luxury brands, fashion, spa, beauty, editorial, magazines, high-end e-commerce"
+    },
+    {
+      "name": "Modern Professional",
+      "heading": "Poppins",
+      "body": "Open Sans",
+      "mood": "modern, professional, clean, corporate, friendly, approachable",
+      "bestFor": "SaaS, corporate sites, business apps, startups, professional services"
+    },
+    {
+      "name": "Tech Startup",
+      "heading": "Space Grotesk",
+      "body": "DM Sans",
+      "mood": "tech, startup, modern, innovative, bold, futuristic",
+      "bestFor": "Tech companies, startups, SaaS, developer tools, AI products"
+    },
+    {
+      "name": "Editorial Classic",
+      "heading": "Cormorant Garamond",
+      "body": "Libre Baskerville",
+      "mood": "editorial, classic, literary, traditional, refined, bookish",
+      "bestFor": "Publishing, blogs, news sites, literary magazines, book covers"
+    },
+    {
+      "name": "Minimal Swiss",
+      "heading": "Inter",
+      "body": "Inter",
+      "mood": "minimal, clean, swiss, functional, neutral, professional",
+      "bestFor": "Dashboards, admin panels, documentation, enterprise apps, design systems"
+    },
+    {
+      "name": "Playful Creative",
+      "heading": "Fredoka",
+      "body": "Nunito",
+      "mood": "playful, friendly, fun, creative, warm, approachable",
+      "bestFor": "Children's apps, educational, gaming, creative tools, entertainment"
+    },
+    {
+      "name": "Bold Statement",
+      "heading": "Bebas Neue",
+      "body": "Source Sans 3",
+      "mood": "bold, impactful, strong, dramatic, modern, headlines",
+      "bestFor": "Marketing sites, portfolios, agencies, event pages, sports"
+    },
+    {
+      "name": "Wellness Calm",
+      "heading": "Lora",
+      "body": "Raleway",
+      "mood": "calm, wellness, health, relaxing, natural, organic",
+      "bestFor": "Health apps, wellness, spa, meditation, yoga, organic brands"
+    },
+    {
+      "name": "Developer Mono",
+      "heading": "JetBrains Mono",
+      "body": "IBM Plex Sans",
+      "mood": "code, developer, technical, precise, functional, hacker",
+      "bestFor": "Developer tools, documentation, code editors, tech blogs, CLI apps"
+    },
+    {
+      "name": "Retro Vintage",
+      "heading": "Abril Fatface",
+      "body": "Merriweather",
+      "mood": "retro, vintage, nostalgic, dramatic, decorative, bold",
+      "bestFor": "Vintage brands, breweries, restaurants, creative portfolios, posters"
+    },
+    {
+      "name": "Geometric Modern",
+      "heading": "Outfit",
+      "body": "Work Sans",
+      "mood": "geometric, modern, clean, balanced, contemporary, versatile",
+      "bestFor": "General purpose, portfolios, agencies, modern brands, landing pages"
+    },
+    {
+      "name": "Luxury Serif",
+      "heading": "Cormorant",
+      "body": "Montserrat",
+      "mood": "luxury, high-end, fashion, elegant, refined, premium",
+      "bestFor": "Fashion brands, luxury e-commerce, jewelry, high-end services"
+    },
+    {
+      "name": "Friendly SaaS",
+      "heading": "Plus Jakarta Sans",
+      "body": "Plus Jakarta Sans",
+      "mood": "friendly, modern, saas, clean, approachable, professional",
+      "bestFor": "SaaS products, web apps, dashboards, B2B, productivity tools"
+    },
+    {
+      "name": "News Editorial",
+      "heading": "Newsreader",
+      "body": "Roboto",
+      "mood": "news, editorial, journalism, trustworthy, readable, informative",
+      "bestFor": "News sites, blogs, magazines, journalism, content-heavy sites"
+    },
+    {
+      "name": "Handwritten Charm",
+      "heading": "Caveat",
+      "body": "Quicksand",
+      "mood": "handwritten, personal, friendly, casual, warm, charming",
+      "bestFor": "Personal blogs, invitations, creative portfolios, lifestyle brands"
+    },
+    {
+      "name": "Corporate Trust",
+      "heading": "Lexend",
+      "body": "Source Sans 3",
+      "mood": "corporate, trustworthy, accessible, readable, professional, clean",
+      "bestFor": "Enterprise, government, healthcare, finance, accessibility-focused"
+    },
+    {
+      "name": "Brutalist Raw",
+      "heading": "Space Mono",
+      "body": "Space Mono",
+      "mood": "brutalist, raw, technical, monospace, minimal, stark",
+      "bestFor": "Brutalist designs, developer portfolios, experimental, tech art"
+    },
+    {
+      "name": "Fashion Forward",
+      "heading": "Syne",
+      "body": "Manrope",
+      "mood": "fashion, avant-garde, creative, bold, artistic, edgy",
+      "bestFor": "Fashion brands, creative agencies, art galleries, design studios"
+    },
+    {
+      "name": "Soft Rounded",
+      "heading": "Varela Round",
+      "body": "Nunito Sans",
+      "mood": "soft, rounded, friendly, approachable, warm, gentle",
+      "bestFor": "Children's products, pet apps, friendly brands, wellness, soft UI"
+    },
+    {
+      "name": "Premium Sans (DM Sans)",
+      "heading": "DM Sans",
+      "body": "DM Sans",
+      "mood": "premium, modern, clean, sophisticated, versatile, balanced",
+      "bestFor": "Premium brands, modern agencies, SaaS, portfolios, startups"
+    },
+    {
+      "name": "Vietnamese Friendly",
+      "heading": "Be Vietnam Pro",
+      "body": "Noto Sans",
+      "mood": "vietnamese, international, readable, clean, multilingual, accessible",
+      "bestFor": "Vietnamese sites, multilingual apps, international products"
+    },
+    {
+      "name": "Japanese Elegant",
+      "heading": "Noto Serif JP",
+      "body": "Noto Sans JP",
+      "mood": "japanese, elegant, traditional, modern, multilingual, readable",
+      "bestFor": "Japanese sites, Japanese restaurants, cultural sites, anime/manga"
+    },
+    {
+      "name": "Korean Modern",
+      "heading": "Noto Sans KR",
+      "body": "Noto Sans KR",
+      "mood": "korean, modern, clean, professional, multilingual, readable",
+      "bestFor": "Korean sites, K-beauty, K-pop, Korean businesses, multilingual"
+    },
+    {
+      "name": "Chinese Traditional",
+      "heading": "Noto Serif TC",
+      "body": "Noto Sans TC",
+      "mood": "chinese, traditional, elegant, cultural, multilingual, readable",
+      "bestFor": "Traditional Chinese sites, cultural content, Taiwan/Hong Kong markets"
+    },
+    {
+      "name": "Chinese Simplified",
+      "heading": "Noto Sans SC",
+      "body": "Noto Sans SC",
+      "mood": "chinese, simplified, modern, professional, multilingual, readable",
+      "bestFor": "Simplified Chinese sites, mainland China market, business apps"
+    },
+    {
+      "name": "Arabic Elegant",
+      "heading": "Noto Naskh Arabic",
+      "body": "Noto Sans Arabic",
+      "mood": "arabic, elegant, traditional, cultural, RTL, readable",
+      "bestFor": "Arabic sites, Middle East market, Islamic content, bilingual sites"
+    },
+    {
+      "name": "Thai Modern",
+      "heading": "Noto Sans Thai",
+      "body": "Noto Sans Thai",
+      "mood": "thai, modern, readable, clean, multilingual, accessible",
+      "bestFor": "Thai sites, Southeast Asia, tourism, Thai restaurants"
+    },
+    {
+      "name": "Hebrew Modern",
+      "heading": "Noto Sans Hebrew",
+      "body": "Noto Sans Hebrew",
+      "mood": "hebrew, modern, RTL, clean, professional, readable",
+      "bestFor": "Hebrew sites, Israeli market, Jewish content, bilingual sites"
+    },
+    {
+      "name": "Legal Professional",
+      "heading": "EB Garamond",
+      "body": "Lato",
+      "mood": "legal, professional, traditional, trustworthy, formal, authoritative",
+      "bestFor": "Law firms, legal services, contracts, formal documents, government"
+    },
+    {
+      "name": "Medical Clean",
+      "heading": "Figtree",
+      "body": "Noto Sans",
+      "mood": "medical, clean, accessible, professional, healthcare, trustworthy",
+      "bestFor": "Healthcare, medical clinics, pharma, health apps, accessibility"
+    },
+    {
+      "name": "Financial Trust",
+      "heading": "IBM Plex Sans",
+      "body": "IBM Plex Sans",
+      "mood": "financial, trustworthy, professional, corporate, banking, serious",
+      "bestFor": "Banks, finance, insurance, investment, fintech, enterprise"
+    },
+    {
+      "name": "Real Estate Luxury",
+      "heading": "Cinzel",
+      "body": "Josefin Sans",
+      "mood": "real estate, luxury, elegant, sophisticated, property, premium",
+      "bestFor": "Real estate, luxury properties, architecture, interior design"
+    },
+    {
+      "name": "Restaurant Menu",
+      "heading": "Playfair Display SC",
+      "body": "Karla",
+      "mood": "restaurant, menu, culinary, elegant, foodie, hospitality",
+      "bestFor": "Restaurants, cafes, food blogs, culinary, hospitality"
+    },
+    {
+      "name": "Art Deco",
+      "heading": "Poiret One",
+      "body": "Didact Gothic",
+      "mood": "art deco, vintage, 1920s, elegant, decorative, gatsby",
+      "bestFor": "Vintage events, art deco themes, luxury hotels, classic cocktails"
+    },
+    {
+      "name": "Magazine Style",
+      "heading": "Libre Bodoni",
+      "body": "Public Sans",
+      "mood": "magazine, editorial, publishing, refined, journalism, print",
+      "bestFor": "Magazines, online publications, editorial content, journalism"
+    },
+    {
+      "name": "Crypto/Web3",
+      "heading": "Orbitron",
+      "body": "Exo 2",
+      "mood": "crypto, web3, futuristic, tech, blockchain, digital",
+      "bestFor": "Crypto platforms, NFT, blockchain, web3, futuristic tech"
+    },
+    {
+      "name": "Gaming Bold",
+      "heading": "Russo One",
+      "body": "Chakra Petch",
+      "mood": "gaming, bold, action, esports, competitive, energetic",
+      "bestFor": "Gaming, esports, action games, competitive sports, entertainment"
+    },
+    {
+      "name": "Indie/Craft",
+      "heading": "Amatic SC",
+      "body": "Cabin",
+      "mood": "indie, craft, handmade, artisan, organic, creative",
+      "bestFor": "Craft brands, indie products, artisan, handmade, organic products"
+    },
+    {
+      "name": "Startup Bold (Outfit + Rubik)",
+      "heading": "Outfit",
+      "body": "Rubik",
+      "mood": "startup, bold, modern, innovative, confident, dynamic",
+      "bestFor": "Startups, pitch decks, product launches, bold brands"
+    },
+    {
+      "name": "E-commerce Clean",
+      "heading": "Rubik",
+      "body": "Nunito Sans",
+      "mood": "ecommerce, clean, shopping, product, retail, conversion",
+      "bestFor": "E-commerce, online stores, product pages, retail, shopping"
+    },
+    {
+      "name": "Academic/Research",
+      "heading": "Crimson Pro",
+      "body": "Atkinson Hyperlegible",
+      "mood": "academic, research, scholarly, accessible, readable, educational",
+      "bestFor": "Universities, research papers, academic journals, educational"
+    },
+    {
+      "name": "Dashboard Data",
+      "heading": "Fira Code",
+      "body": "Fira Sans",
+      "mood": "dashboard, data, analytics, code, technical, precise",
+      "bestFor": "Dashboards, analytics, data visualization, admin panels"
+    },
+    {
+      "name": "Music/Entertainment",
+      "heading": "Righteous",
+      "body": "Poppins",
+      "mood": "music, entertainment, fun, energetic, bold, performance",
+      "bestFor": "Music platforms, entertainment, events, festivals, performers"
+    },
+    {
+      "name": "Minimalist Portfolio",
+      "heading": "Archivo",
+      "body": "Space Grotesk",
+      "mood": "minimal, portfolio, designer, creative, clean, artistic",
+      "bestFor": "Design portfolios, creative professionals, minimalist brands"
+    },
+    {
+      "name": "Kids/Education",
+      "heading": "Baloo 2",
+      "body": "Comic Neue",
+      "mood": "kids, education, playful, friendly, colorful, learning",
+      "bestFor": "Children's apps, educational games, kid-friendly content"
+    },
+    {
+      "name": "Wedding/Romance",
+      "heading": "Great Vibes",
+      "body": "Cormorant Infant",
+      "mood": "wedding, romance, elegant, script, invitation, feminine",
+      "bestFor": "Wedding sites, invitations, romantic brands, bridal"
+    },
+    {
+      "name": "Science/Tech",
+      "heading": "Exo",
+      "body": "Roboto Mono",
+      "mood": "science, technology, research, data, futuristic, precise",
+      "bestFor": "Science, research, tech documentation, data-heavy sites"
+    },
+    {
+      "name": "Accessibility First",
+      "heading": "Atkinson Hyperlegible",
+      "body": "Atkinson Hyperlegible",
+      "mood": "accessible, readable, inclusive, WCAG, dyslexia-friendly, clear",
+      "bestFor": "Accessibility-critical sites, government, healthcare, inclusive design"
+    },
+    {
+      "name": "Sports/Fitness",
+      "heading": "Barlow Condensed",
+      "body": "Barlow",
+      "mood": "sports, fitness, athletic, energetic, condensed, action",
+      "bestFor": "Sports, fitness, gyms, athletic brands, competition"
+    },
+    {
+      "name": "Luxury Minimalist",
+      "heading": "Bodoni Moda",
+      "body": "Jost",
+      "mood": "luxury, minimalist, high-end, sophisticated, refined, premium",
+      "bestFor": "Luxury minimalist brands, high-end fashion, premium products"
+    },
+    {
+      "name": "Tech/HUD Mono",
+      "heading": "Share Tech Mono",
+      "body": "Fira Code",
+      "mood": "tech, futuristic, hud, sci-fi, data, monospaced, precise",
+      "bestFor": "Sci-fi interfaces, developer tools, cybersecurity, dashboards"
+    },
+    {
+      "name": "Pixel Retro",
+      "heading": "Press Start 2P",
+      "body": "VT323",
+      "mood": "pixel, retro, gaming, 8-bit, nostalgic, arcade",
+      "bestFor": "Pixel art games, retro websites, creative portfolios"
+    },
+    {
+      "name": "Neubrutalist Bold",
+      "heading": "Lexend Mega",
+      "body": "Public Sans",
+      "mood": "bold, neubrutalist, loud, strong, geometric, quirky",
+      "bestFor": "Neubrutalist designs, Gen Z brands, bold marketing"
+    },
+    {
+      "name": "Academic/Archival",
+      "heading": "EB Garamond",
+      "body": "Crimson Text",
+      "mood": "academic, old-school, university, research, serious, traditional",
+      "bestFor": "University sites, archives, research papers, history"
+    },
+    {
+      "name": "Spatial Clear",
+      "heading": "Inter",
+      "body": "Inter",
+      "mood": "spatial, legible, glass, system, clean, neutral",
+      "bestFor": "Spatial computing, AR/VR, glassmorphism interfaces"
+    },
+    {
+      "name": "Kinetic Motion",
+      "heading": "Syncopate",
+      "body": "Space Mono",
+      "mood": "kinetic, motion, futuristic, speed, wide, tech",
+      "bestFor": "Music festivals, automotive, high-energy brands"
+    },
+    {
+      "name": "Gen Z Brutal",
+      "heading": "Anton",
+      "body": "Epilogue",
+      "mood": "brutal, loud, shouty, meme, internet, bold",
+      "bestFor": "Gen Z marketing, streetwear, viral campaigns"
+    },
+    {
+      "name": "Bauhaus Geometric",
+      "heading": "Outfit",
+      "body": "Outfit",
+      "mood": "bauhaus, geometric, constructivist, bold, uppercase, architectural, mechanical, poster, tactile",
+      "bestFor": "Bauhaus mobile apps, bold editorial mobile, design-forward branding apps, art/culture platforms"
+    },
+    {
+      "name": "Minimalist Monochrome Editorial",
+      "heading": "Playfair Display",
+      "body": "Source Serif 4",
+      "mood": "monochrome, editorial, austere, typographic, pocket manifesto, luxury, high contrast, brutalist mobile",
+      "bestFor": "Luxury fashion mobile apps, editorial publications, digital exhibitions, portfolio apps, high-contrast e-reader aesthetics"
+    },
+    {
+      "name": "Modern Dark Cinema (Inter System)",
+      "heading": "Inter",
+      "body": "Inter",
+      "mood": "dark, cinematic, technical, precision, clean, premium, developer, professional, high-end utility",
+      "bestFor": "Developer tools, fintech/trading, AI dashboards, streaming platforms, high-end productivity apps"
+    },
+    {
+      "name": "SaaS Mobile Boutique (Calistoga + Inter)",
+      "heading": "Calistoga",
+      "body": "Inter",
+      "mood": "saas, boutique, electric, warm, editorial, bold, premium, fintech, business, dual font, human warmth",
+      "bestFor": "B2B SaaS mobile, fintech apps, analytics dashboards, marketing tools, operations platforms"
+    },
+    {
+      "name": "Terminal CLI Monospace",
+      "heading": "JetBrains Mono",
+      "body": "JetBrains Mono",
+      "mood": "terminal, cli, hacker, monospace, matrix, developer, retro-future, command line, precision, OLED",
+      "bestFor": "Developer tools, Web3/blockchain apps, hacker aesthetic, sci-fi games, ARG, security tools, geek-culture portfolios"
+    },
+    {
+      "name": "Kinetic Brutalism (Space Grotesk)",
+      "heading": "Space Grotesk",
+      "body": "Space Grotesk",
+      "mood": "kinetic, brutalist, aggressive, uppercase, oversized, display, motion, street, bold, high-energy, zine",
+      "bestFor": "Music/culture apps, sports platforms, brand flagship mobile, performance dashboards, underground product drops"
+    },
+    {
+      "name": "Flat Design Mobile (System Bold)",
+      "heading": "Inter",
+      "body": "Inter",
+      "mood": "flat, clean, system, bold, geometric, cross-platform, icon, poster, minimal, functional, responsive",
+      "bestFor": "Cross-platform apps, dashboards, system UI, onboarding, marketing pages, informational apps, icon-heavy interfaces"
+    },
+    {
+      "name": "Material You MD3 (Roboto System)",
+      "heading": "Roboto",
+      "body": "Roboto",
+      "mood": "material design 3, md3, android, google, tonal, friendly, rounded, accessible, adaptive",
+      "bestFor": "Android apps, cross-platform tools, productivity software, data-heavy B2B dashboards, enterprise mobile"
+    },
+    {
+      "name": "Neo Brutalism Mobile (Space Grotesk Bold)",
+      "heading": "Space Grotesk",
+      "body": "Space Grotesk",
+      "mood": "neo brutalism, pop art, loud, bold, heavy, stickers, mechanical, high contrast, cream, gen-z",
+      "bestFor": "Creative tools, Gen-Z marketing, e-commerce for youth culture, content portfolios, collage-style apps"
+    },
+    {
+      "name": "Bold Typography Mobile (Inter Poster)",
+      "heading": "Inter",
+      "body": "Playfair Display",
+      "mood": "bold typography, editorial, poster, near-black, vermillion, luxury, type-as-hero, manifesto, high-contrast",
+      "bestFor": "Creative brand flagships, reading platforms, event apps, flash pages, luxury mobile experiences"
+    },
+    {
+      "name": "Academia Mobile (Cormorant + Crimson + Cinzel)",
+      "heading": "Cormorant Garamond",
+      "body": "Crimson Pro",
+      "mood": "academia, library, mahogany, parchment, brass, scholarly, prestige, antique, victorian, leather",
+      "bestFor": "Knowledge management apps, scholarly reading tools, personal brand portfolios, RPG games, cultural community platforms"
+    },
+    {
+      "name": "Cyberpunk Mobile (Orbitron + JetBrains Mono)",
+      "heading": "Orbitron",
+      "body": "JetBrains Mono",
+      "mood": "cyberpunk, neon, glitch, hud, sci-fi, dark, matrix green, magenta, chamfered, tactical",
+      "bestFor": "Gaming companion apps, fintech/crypto, data visualization, dark brand apps, cyberpunk narrative games"
+    },
+    {
+      "name": "Web3 Bitcoin DeFi (Space Grotesk + Inter + Mono)",
+      "heading": "Space Grotesk",
+      "body": "Inter",
+      "mood": "web3, bitcoin, defi, digital gold, fintech, crypto, trustless, luminescent, precision, dark",
+      "bestFor": "DeFi protocols and wallets, NFT platforms, metaverse social apps, high-tech brand landing pages"
+    },
+    {
+      "name": "Claymorphism Mobile (Nunito + DM Sans)",
+      "heading": "Nunito",
+      "body": "DM Sans",
+      "mood": "claymorphism, clay, rounded, playful, candy, bubbly, soft, 3d, children, education, tactile, spring, nunito, dm sans",
+      "bestFor": "Children education apps, teen social, brand mascot apps, creative tools, fintech gamification"
+    },
+    {
+      "name": "Enterprise SaaS Mobile (Plus Jakarta Sans)",
+      "heading": "Plus Jakarta Sans",
+      "body": "Plus Jakarta Sans",
+      "mood": "enterprise, saas, b2b, professional, indigo, modern, approachable, legible, ios dynamic type, android scaling",
+      "bestFor": "B2B SaaS apps, productivity tools, government and finance mobile apps, admin dashboards, enterprise onboarding"
+    },
+    {
+      "name": "Sketch Hand-Drawn Mobile (Kalam + Patrick Hand)",
+      "heading": "Kalam",
+      "body": "Patrick Hand",
+      "mood": "sketch, hand-drawn, handwriting, human, imperfect, organic, paper, kalam, patrick hand, education, journal, creative",
+      "bestFor": "Journaling apps, prototype tools, children's picturebook apps, creative platforms, gamified puzzle apps"
+    },
+    {
+      "name": "Neumorphism Mobile (Plus Jakarta Sans + System)",
+      "heading": "Plus Jakarta Sans",
+      "body": "Plus Jakarta Sans",
+      "mood": "neumorphism, soft ui, monochromatic, cool grey, minimal, physical, depth, ceramic, system font, utility",
+      "bestFor": "Smart home controls, minimal tools, aesthetic dashboards, health monitors, brand showcase pages"
+    }
+  ],
+  "guidelines": [
+    {
+      "topic": "Navigation",
+      "issue": "Smooth Scroll",
+      "do": "Use scroll-behavior: smooth on html element",
+      "avoid": "Jump directly without transition"
+    },
+    {
+      "topic": "Navigation",
+      "issue": "Back Button",
+      "do": "Preserve navigation history properly",
+      "avoid": "Break browser/app back button behavior"
+    },
+    {
+      "topic": "Animation",
+      "issue": "Excessive Motion",
+      "do": "Animate 1-2 key elements per view maximum",
+      "avoid": "Animate everything that moves"
+    },
+    {
+      "topic": "Animation",
+      "issue": "Reduced Motion",
+      "do": "Check prefers-reduced-motion media query",
+      "avoid": "Ignore accessibility motion settings"
+    },
+    {
+      "topic": "Animation",
+      "issue": "Loading States",
+      "do": "Use skeleton screens or spinners",
+      "avoid": "Leave UI frozen with no feedback"
+    },
+    {
+      "topic": "Animation",
+      "issue": "Hover vs Tap",
+      "do": "Use click/tap for primary interactions",
+      "avoid": "Rely only on hover for important actions"
+    },
+    {
+      "topic": "Layout",
+      "issue": "Z-Index Management",
+      "do": "Define z-index scale system (10 20 30 50)",
+      "avoid": "Use arbitrary large z-index values"
+    },
+    {
+      "topic": "Layout",
+      "issue": "Content Jumping",
+      "do": "Reserve appropriate space or keep async states in a stable content-driven container",
+      "avoid": "Insert compact text or media without a layout strategy"
+    },
+    {
+      "topic": "Touch",
+      "issue": "Touch Target Size",
+      "do": "Use 44pt on iOS and 48dp on Android; for web use the separate WCAG Target Size rule",
+      "avoid": "Treat one unit or minimum as universal across platforms"
+    },
+    {
+      "topic": "Interaction",
+      "issue": "Focus States",
+      "do": "Use a visible focus ring on every interactive control, including modal controls",
+      "avoid": "Remove focus outline without replacement"
+    },
+    {
+      "topic": "Interaction",
+      "issue": "Loading Buttons",
+      "do": "Disable button and show loading state",
+      "avoid": "Allow multiple clicks during processing"
+    },
+    {
+      "topic": "Interaction",
+      "issue": "Error Feedback",
+      "do": "Show clear error messages near problem",
+      "avoid": "Silent failures with no feedback"
+    },
+    {
+      "topic": "Interaction",
+      "issue": "Confirmation Dialogs",
+      "do": "Confirm before delete/irreversible actions",
+      "avoid": "Delete without confirmation"
+    },
+    {
+      "topic": "Accessibility",
+      "issue": "Color Contrast",
+      "do": "Minimum 4.5:1 ratio for normal text",
+      "avoid": "Low contrast text"
+    },
+    {
+      "topic": "Accessibility",
+      "issue": "Color Only",
+      "do": "Use icons/text in addition to color",
+      "avoid": "Red/green only for error/success"
+    },
+    {
+      "topic": "Accessibility",
+      "issue": "Alt Text",
+      "do": "Descriptive alt text for meaningful images",
+      "avoid": "Empty or missing alt attributes"
+    },
+    {
+      "topic": "Accessibility",
+      "issue": "ARIA Labels",
+      "do": "Add aria-label for icon-only buttons",
+      "avoid": "Icon buttons without labels"
+    },
+    {
+      "topic": "Accessibility",
+      "issue": "Keyboard Navigation",
+      "do": "Keep tab order aligned with visual order and test every action without a pointer",
+      "avoid": "Keyboard traps or illogical tab order"
+    },
+    {
+      "topic": "Accessibility",
+      "issue": "Form Labels",
+      "do": "Use label with for attribute or wrap input",
+      "avoid": "Placeholder-only inputs"
+    },
+    {
+      "topic": "Accessibility",
+      "issue": "Error Messages",
+      "do": "Use aria-live or role=alert for errors",
+      "avoid": "Visual-only error indication"
+    },
+    {
+      "topic": "Performance",
+      "issue": "Image Optimization",
+      "do": "Use appropriate size and format (WebP)",
+      "avoid": "Unoptimized full-size images"
+    },
+    {
+      "topic": "Forms",
+      "issue": "Input Labels",
+      "do": "Always show label above or beside input",
+      "avoid": "Placeholder as only label"
+    },
+    {
+      "topic": "Forms",
+      "issue": "Error Placement",
+      "do": "Show a specific error below the input and reference it with aria-describedby",
+      "avoid": "Show only a top-level error without identifying each invalid field"
+    },
+    {
+      "topic": "Forms",
+      "issue": "Submit Feedback",
+      "do": "Show loading then success/error state",
+      "avoid": "No feedback after submit"
+    },
+    {
+      "topic": "Responsive",
+      "issue": "Touch Friendly",
+      "do": "Increase touch targets on mobile",
+      "avoid": "Same tiny buttons on mobile"
+    },
+    {
+      "topic": "Responsive",
+      "issue": "Readable Font Size",
+      "do": "Minimum 16px body text on mobile",
+      "avoid": "Tiny text on mobile"
+    },
+    {
+      "topic": "Responsive",
+      "issue": "Viewport Meta",
+      "do": "Use width=device-width initial-scale=1",
+      "avoid": "Missing or incorrect viewport"
+    },
+    {
+      "topic": "Responsive",
+      "issue": "Horizontal Scroll",
+      "do": "Ensure content fits viewport width",
+      "avoid": "Content wider than viewport"
+    },
+    {
+      "topic": "Typography",
+      "issue": "Contrast Readability",
+      "do": "Use darker text on light backgrounds",
+      "avoid": "Gray text on gray background"
+    },
+    {
+      "topic": "Feedback",
+      "issue": "Loading Indicators",
+      "do": "Follow platform and component guidance; preserve layout focus and accessible busy status",
+      "avoid": "Apply one timing threshold to every operation or leave long waits unexplained"
+    },
+    {
+      "topic": "AI Interaction",
+      "issue": "Disclaimer",
+      "do": "Clearly label AI generated content",
+      "avoid": "Present AI as human"
+    },
+    {
+      "topic": "Accessibility",
+      "issue": "Motion Sensitivity",
+      "do": "Honor prefers-reduced-motion and present the final readable state without parallax or scroll-jacking",
+      "avoid": "Force scroll effects"
+    },
+    {
+      "topic": "Accessibility",
+      "issue": "Focus Not Obscured (Minimum)",
+      "do": "Offset sticky UI with scroll-padding and dismiss or move persistent overlays",
+      "avoid": "Let headers footers banners or chat widgets fully cover focus"
+    },
+    {
+      "topic": "Accessibility",
+      "issue": "Dragging Movements",
+      "do": "Add buttons menus or tap-to-move controls and retain keyboard operation",
+      "avoid": "Make dragging the only way to reorder resize or select"
+    },
+    {
+      "topic": "Accessibility",
+      "issue": "Target Size (Minimum)",
+      "do": "Use at least 24 by 24 CSS px or verify spacing equivalent inline user-agent or essential exceptions",
+      "avoid": "Assume native 44pt or 48dp guidance defines web conformance"
+    },
+    {
+      "topic": "Security / Accessibility",
+      "issue": "Accessible Authentication (Minimum)",
+      "do": "Allow password managers and paste; offer passkeys OAuth or another non-cognitive method",
+      "avoid": "Block paste or require manual OTP transcription with no alternative"
+    },
+    {
+      "topic": "Animation",
+      "issue": "Auto-Rotating Content Controls",
+      "do": "Provide previous next and play/pause; stop on focus or hover and when reduced motion is requested",
+      "avoid": "Auto-advance slides without a stop control"
+    },
+    {
+      "topic": "Forms / Accessibility",
+      "issue": "Focusable Error Summary",
+      "do": "Place it at the top of the form; move focus to its heading or container after failed submit; link each item to its invalid field; retain inline errors",
+      "avoid": "Replace inline errors with a visual-only summary or move focus on every blur"
+    },
+    {
+      "topic": "Layout",
+      "issue": "Long Token Wrapping",
+      "do": "Use overflow-wrap anywhere and let flex or grid text children shrink",
+      "avoid": "Apply word-break break-all to all prose"
+    },
+    {
+      "topic": "Accessibility",
+      "issue": "Text Reflow and Spacing",
+      "do": "Use fluid sizes content-driven height and unitless line height",
+      "avoid": "Clip text in fixed-width or fixed-height boxes"
+    },
+    {
+      "topic": "Content",
+      "issue": "Essential Text Truncation",
+      "do": "Wrap stack resize or provide a visible full-detail path",
+      "avoid": "Clamp essential meaning only to make cards uniform"
+    },
+    {
+      "topic": "Content",
+      "issue": "Compact Label Semantics",
+      "do": "Choose static or interactive markup from the label's meaning and ownership",
+      "avoid": "Make every pill clickable or encode status with color alone"
+    },
+    {
+      "topic": "Layout",
+      "issue": "Chip Collection Reflow",
+      "do": "Wrap the collection or use an operable +n disclosure for hidden overflow values",
+      "avoid": "Force all chips into one clipped row or hide overflow values"
+    },
+    {
+      "topic": "Content",
+      "issue": "Compact Label Overflow",
+      "do": "Bound only unpredictable values; use nowrap with a shrinkable label; expose full text to keyboard pointer and touch users",
+      "avoid": "Let one compact label wrap to a second line or use a hover-only tooltip"
+    },
+    {
+      "topic": "Accessibility",
+      "issue": "Compact Control Semantics",
+      "do": "Prefer a button and expose pressed or selected state that matches the visible label",
+      "avoid": "Use a clickable div or reveal the only action on hover"
+    },
+    {
+      "topic": "Accessibility",
+      "issue": "Contextual Live Badge Updates",
+      "do": "Use one appropriate atomic status message such as 3 items in cart",
+      "avoid": "Announce a bare number or make every badge a competing live region"
+    },
+    {
+      "topic": "Animation",
+      "issue": "Cancellable State Transitions",
+      "do": "Cancel or replace prior motion; set the final semantic state directly and handle cancellation cleanup",
+      "avoid": "Depend on animationend or transitionend for required state correctness"
+    },
+    {
+      "topic": "Forms",
+      "issue": "IME Composition Enter",
+      "do": "Cancel the default action of handled Enter before guarding isComposing or legacy keyCode 229; preserve Shift+Enter and modifier policy; ignore repeats; retain a submit button for virtual keyboards",
+      "avoid": "Send or clear text on every Enter keydown or submit from compositionend"
+    },
+    {
+      "topic": "Maps",
+      "issue": "Map Attribution Visible",
+      "do": "Keep the map library attribution control visible on load; it may collapse after interaction to an (i) button that stays findable; keep the Mapbox logo with Mapbox tiles; add third-party tile attribution yourself in Leaflet or OpenLayers",
+      "avoid": "Disable the attribution control, hide it behind a click on load, or hide the logo or credits with CSS"
+    },
+    {
+      "topic": "Maps",
+      "issue": "Map Text Alternative",
+      "do": "Label the map container as a region, add a short text summary of the map's key insight, and offer a feature list or table that follows the active filters",
+      "avoid": "Leave the map as an unlabeled canvas or a div with no text equivalent"
+    },
+    {
+      "topic": "Maps",
+      "issue": "Map Keyboard and Non-Drag Navigation",
+      "do": "Keep the map keyboard handler on (arrow keys pan, +/- zoom), make markers focusable with Enter opening details, show zoom buttons, and offer search or coordinate input to reach a place without dragging",
+      "avoid": "Disable map keyboard handling or make dragging the only way to pan, swipe a compare view or scrub a map time slider"
+    },
+    {
+      "topic": "Maps",
+      "issue": "Map Symbology Not Color Alone",
+      "do": "Pair color with an icon, shape, pattern or label per category; use colorblind-safe map schemes such as ColorBrewer YlGnBu, Blues or RdBu, or Viridis; check the map legend in a deuteranopia simulation",
+      "avoid": "Encode alert versus normal or map categories only with red and green fills or circle colors"
+    },
+    {
+      "topic": "Maps",
+      "issue": "Normalized Choropleth Map",
+      "do": "Fill regions by rates, densities or percentages (per capita, per km2, share of total); show raw totals as proportional symbols scaled by the square root of the value",
+      "avoid": "Fill choropleth regions by raw totals such as case counts or population"
+    },
+    {
+      "topic": "Maps",
+      "issue": "Perceptual Map Color Ramps",
+      "do": "Use single-hue sequential or perceptually uniform ramps (Viridis, ColorBrewer sequential) and diverging ramps only around a meaningful midpoint; darker means more on a light basemap and brighter means more on a dark basemap; mute basemap saturation so the data layer stays strongest",
+      "avoid": "Use rainbow or jet ramps, which add false boundaries and uneven lightness, or saturated data colors on a busy saturated basemap"
+    },
+    {
+      "topic": "Maps",
+      "issue": "Safe Map Popup Content",
+      "do": "Render feature attribute values as text through DOM text nodes with setDOMContent or setText; use setHTML only for trusted templates or sanitized output",
+      "avoid": "Interpolate feature properties into strings passed to setHTML, Leaflet bindPopup or innerHTML"
+    },
+    {
+      "topic": "Forms",
+      "issue": "Clear Errors After Correction",
+      "do": "Once a field shows an error re-check it on input (at the latest on blur) and remove the message, error styling and aria-invalid the moment it passes; re-check dependent fields such as a password confirmation; on resubmit revalidate every field and drop stale error summary items",
+      "avoid": "Leave a corrected error on screen until the next submit or until focus leaves the field"
+    },
+    {
+      "topic": "Forms",
+      "issue": "Preserve Input After Failed Submit",
+      "do": "Show the form again with every value as the user entered it, both passing and failing (secret fields such as passwords may be left empty); mark only the fields that need changes",
+      "avoid": "Call form.reset(), clear the failing fields, or reload an empty form after a validation or server error"
+    },
+    {
+      "topic": "Forms",
+      "issue": "Unsaved Changes Warning",
+      "do": "Track a dirty state; while it is set ask before leaving through a router guard, beforeunload for tab close, or the dialog close handler, with clear choices such as Discard changes and Keep editing; skip the prompt when nothing changed or after a successful save",
+      "avoid": "Drop edits without warning, or prompt on every navigation even when nothing changed"
+    },
+    {
+      "topic": "Feedback",
+      "issue": "Persistent Error Messages",
+      "do": "Keep each error visible until its cause is resolved or the user dismisses it; show form and action errors inline or in a dismissible alert; auto-dismiss only non-critical confirmations that can also be found elsewhere",
+      "avoid": "Report a failed save, payment or validation only in a toast that closes after a few seconds"
+    },
+    {
+      "topic": "Accessibility",
+      "issue": "Modal Dialog Focus",
+      "do": "Move focus into the dialog when it opens; keep Tab and Shift+Tab inside while it is open; close it with Escape; on close return focus to the control that opened it, or to the next logical element if that control is gone",
+      "avoid": "Leave focus on the page behind the dialog, let Tab reach background content, or reset focus to the top of the page after closing"
+    }
+  ]
+}
