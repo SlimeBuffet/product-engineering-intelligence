@@ -9,7 +9,7 @@ export const AiMessageSchema = Type.Object(
       Type.Literal("user"),
       Type.Literal("assistant"),
     ]),
-    content: Type.String({ minLength: 1, maxLength: 100_000 }),
+    content: Type.String({ minLength: 1, maxLength: 1_000_000 }),
   },
   { additionalProperties: false },
 );

@@ -429,7 +429,30 @@ export interface IssueDraft {
   title: string;
   labels: string[];
   dependsOn: string[];
+  /** Changes whenever the delivered contract changes. */
+  contract: string;
   body: string;
+}
+
+/** Issue-ready briefs for every task in the approved plan. */
+export function draftIssues(state: ProductState): IssueDraft[] {
+  const prd = approvedRevision(state, "prd");
+  const ux = approvedRevision(state, "ux");
+  const architecture = approvedRevision(state, "architecture");
+  const tasks = approvedRevision(state, "tasks");
+  if (!prd || !ux || !architecture || !tasks) return [];
+  const design = [
+    ...stageItems("ux", ux.content),
+    ...stageItems("architecture", architecture.content),
+  ];
+  return tasks.content.tasks.map((task) => ({
+    key: task.id,
+    title: `${task.id}: ${task.title.replace(/\s+/g, " ").trim()}`,
+    labels: [`type:${task.type}`, `priority:${task.priority}`],
+    dependsOn: task.dependsOn,
+    contract: taskContractHash(task, prd.content),
+    body: renderTask(task, prd.content, design),
+  }));
 }
 
 /** Compiles approved revisions into files keyed by relative path. */
@@ -439,8 +462,9 @@ export function compileDocuments(state: ProductState): Map<string, string> {
   const prd = approvedRevision(state, "prd");
   const ux = approvedRevision(state, "ux");
   const architecture = approvedRevision(state, "architecture");
-  const tasks = approvedRevision(state, "tasks");
-  const name = discovery?.content.productName ?? "Product";
+  const name =
+    (discovery ?? latestRevision(state, "discovery"))?.content.productName ??
+    "Product";
 
   const page = (
     stage: ProductStage,
@@ -488,25 +512,14 @@ export function compileDocuments(state: ProductState): Map<string, string> {
       ),
     );
   }
-  if (tasks && prd && ux && architecture) {
-    const design = [
-      ...stageItems("ux", ux.content),
-      ...stageItems("architecture", architecture.content),
-    ];
-    const issues = tasks.content.tasks.map((task): IssueDraft => {
-      const body = renderTask(task, prd.content, design);
+  const issues = draftIssues(state);
+  if (issues.length > 0) {
+    for (const issue of issues) {
       files.set(
-        `tasks/${task.id}.md`,
-        page("tasks", `${task.id} ${task.title}`, body),
+        `tasks/${issue.key}.md`,
+        page("tasks", issue.title, issue.body),
       );
-      return {
-        key: task.id,
-        title: `${task.id}: ${inline(task.title)}`,
-        labels: [`type:${task.type}`, `priority:${task.priority}`],
-        dependsOn: task.dependsOn,
-        body,
-      };
-    });
+    }
     files.set("github-issues.json", `${JSON.stringify(issues, null, 2)}\n`);
   }
 

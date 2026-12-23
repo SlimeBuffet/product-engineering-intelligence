@@ -31,16 +31,31 @@ export async function readProduct(directory: string): Promise<ProductState> {
   return loadProduct(JSON.parse(source));
 }
 
+/**
+ * Accepts a reply pasted from an AI chat: the JSON alone, or inside one
+ * Markdown fence. Anything else is rejected rather than guessed at.
+ */
+export function parseStageReply(reply: string): unknown {
+  const fenced = /^\s*```(?:json)?\s*\n([\s\S]*?)\n\s*```\s*$/.exec(reply);
+  try {
+    return JSON.parse(fenced?.[1] ?? reply);
+  } catch (error) {
+    throw new Error("The reply is not one complete JSON object.", {
+      cause: error,
+    });
+  }
+}
+
 /** Writes the state atomically, then refreshes the documents derived from it. */
 export async function writeProduct(
   directory: string,
   state: ProductState,
-  options: { create?: boolean } = {},
+  previous: ProductState | null,
 ): Promise<void> {
   await mkdir(directory, { recursive: true });
   const target = path.join(directory, STATE_FILE);
   const source = `${JSON.stringify(state, null, 2)}\n`;
-  if (options.create) {
+  if (previous === null) {
     try {
       await writeFile(target, source, { flag: "wx" });
     } catch (error) {
@@ -48,6 +63,12 @@ export async function writeProduct(
       throw new Error(`${directory} already contains a product.`);
     }
   } else {
+    const stored: unknown = JSON.parse(await readFile(target, "utf8"));
+    if (JSON.stringify(stored) !== JSON.stringify(previous)) {
+      throw new Error(
+        "The product was changed by another command. Run this one again.",
+      );
+    }
     const temporary = `${target}.${process.pid}.tmp`;
     await writeFile(temporary, source);
     await rename(temporary, target);

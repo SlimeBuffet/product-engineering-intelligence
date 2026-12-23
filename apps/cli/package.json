@@ -14,6 +14,7 @@
     "@pei/domain": "0.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@types/node": "26.6.12"
   }
 }

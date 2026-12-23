@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -7,13 +8,18 @@ import {
   analyzeImpact,
   approvedRevision,
   approveStage,
+  buildStagePrompt,
+  connectRepository,
   createProduct,
+  draftIssues,
   generateStage,
   nextActions,
   PRODUCT_STAGES,
   ProductLifecycleError,
   proposeRevision,
   rebaseStage,
+  recordEvidenceCheck,
+  recordIssues,
   reviewTask,
   stageStatus,
   submitEvidence,
@@ -23,18 +29,28 @@ import {
 } from "@pei/domain";
 
 import { createGeneratorFromEnvironment } from "./generator.js";
-import { readProduct, writeProduct } from "./store.js";
+import {
+  createGitHubClientFromEnvironment,
+  type GitHubClient,
+} from "./github.js";
+import { startWorkspace } from "./server.js";
+import { parseStageReply, readProduct, writeProduct } from "./store.js";
 
 const USAGE = `Usage: npm run pei -- <command> <directory> [options]
 
+  serve [products-directory] [--port 4170]     Open the local workspace
   init <directory> --idea "<product idea>"
   generate <directory> [stage] [--feedback "<changes>"]
-  import <directory> <stage> <file.json>
+  prompt <directory> <stage> [--feedback "<changes>"]
+  import <directory> <stage> <file>
   approve <directory> <stage> --by <name>
   rebase <directory> <stage>
   impact <directory>
   evidence <directory> <file.json>
   review <directory> <task> --by <name> --decision accepted|rejected --note "<why>"
+  connect <directory> <owner/repository>
+  issues <directory> [--confirm]
+  check <directory> <task>
   status <directory>
 
 Stages: ${PRODUCT_STAGES.join(", ")}`;
@@ -43,6 +59,7 @@ export interface CliOptions {
   print?: (line: string) => void;
   /** Injected in tests; otherwise configured from the environment. */
   generator?: StageGenerator;
+  github?: GitHubClient;
 }
 
 function required(value: string | undefined, name: string): string {
@@ -97,6 +114,8 @@ export async function runCli(
       by: { type: "string" },
       decision: { type: "string" },
       note: { type: "string" },
+      port: { type: "string" },
+      confirm: { type: "boolean" },
       help: { type: "boolean", short: "h" },
     },
   });
@@ -105,16 +124,30 @@ export async function runCli(
     print(USAGE);
     return;
   }
+  if (command === "serve") {
+    const port = Number(values.port ?? "4170");
+    if (!Number.isInteger(port) || port < 1 || port > 65_535) {
+      throw new Error("--port must be between 1 and 65535.");
+    }
+    const workspace = await startWorkspace({
+      directory: directoryArgument ?? "products",
+      port,
+    });
+    print(`Workspace: ${workspace.url}  (stop with Ctrl+C)`);
+    return;
+  }
   const directory = required(directoryArgument, "directory");
 
   if (command === "init") {
     const state = createProduct(required(values.idea, "--idea"));
-    await writeProduct(directory, state, { create: true });
+    await writeProduct(directory, state, null);
     printStatus(state, print);
     return;
   }
 
   const state = await readProduct(directory);
+  const github = () =>
+    options.github ?? createGitHubClientFromEnvironment(process.env);
   let updated: ProductState;
   switch (command) {
     case "status":
@@ -129,6 +162,52 @@ export async function runCli(
         );
       }
       return;
+    }
+    case "prompt": {
+      const prompt = buildStagePrompt(
+        state,
+        toStage(subject),
+        values.feedback ? { feedback: values.feedback } : {},
+      );
+      print(`${prompt.system}\n\n${prompt.user}`);
+      return;
+    }
+    case "connect": {
+      updated = connectRepository(state, required(subject, "repository"));
+      await github().checkRepository(updated.repository!);
+      break;
+    }
+    case "issues": {
+      if (!values.confirm) {
+        for (const issue of draftIssues(state)) print(issue.title);
+        print(
+          `Nothing was sent. Add --confirm to publish these to ${state.repository ?? "a connected repository"}.`,
+        );
+        return;
+      }
+      const result = await github().syncIssues(state);
+      print(
+        `Created ${result.created}, updated ${result.updated}, closed ${result.closed}.`,
+      );
+      updated = recordIssues(state, result.issues);
+      break;
+    }
+    case "check": {
+      const taskId = required(subject, "task");
+      const evidence = taskProgress(state).find(
+        (entry) => entry.task.id === taskId,
+      )?.evidence;
+      if (!evidence) throw new Error(`${taskId} has no current evidence.`);
+      if (!state.repository) {
+        throw new Error("Connect a GitHub repository first.");
+      }
+      const check = await github().checkEvidence(
+        state.repository,
+        evidence.input,
+      );
+      print(JSON.stringify(check));
+      updated = recordEvidenceCheck(state, evidence.id, check);
+      break;
     }
     case "generate": {
       const stage = subject
@@ -151,7 +230,7 @@ export async function runCli(
       updated = proposeRevision(
         state,
         stage,
-        JSON.parse(await readFile(source, "utf8")),
+        parseStageReply(await readFile(source, "utf8")),
         { kind: "import", name: "file import" },
       );
       break;
@@ -187,7 +266,7 @@ export async function runCli(
     default:
       throw new Error(`Unknown command "${command}".\n\n${USAGE}`);
   }
-  await writeProduct(directory, updated);
+  await writeProduct(directory, updated, state);
   printStatus(updated, print);
 }
 
@@ -196,6 +275,7 @@ if (
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
   try {
+    if (existsSync(".env")) process.loadEnvFile(".env");
     await runCli(process.argv.slice(2));
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));

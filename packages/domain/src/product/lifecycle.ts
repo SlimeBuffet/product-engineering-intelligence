@@ -1,17 +1,23 @@
+import { randomUUID } from "node:crypto";
+
 import {
   ContractValidationError,
+  EvidenceCheckSchema,
+  GitHubRepositorySchema,
   PRODUCT_LIFECYCLE_VERSION,
   PRODUCT_STAGE_SCHEMAS,
   ProductStateSchema,
   TaskEvidenceInputSchema,
   parseContract,
   type ArtifactRevision,
+  type EvidenceCheck,
   type Prd,
   type ProductStage,
   type ProductStageContent,
   type ProductState,
   type ProductTask,
   type TaskEvidenceInput,
+  type TaskIssue,
 } from "@pei/contracts";
 
 import {
@@ -63,8 +69,10 @@ export function createProduct(idea: string, now = new Date()): ProductState {
     () =>
       parseContract(ProductStateSchema, {
         schemaVersion: PRODUCT_LIFECYCLE_VERSION,
+        productId: randomUUID(),
         idea: idea.trim(),
         createdAt: now.toISOString(),
+        issues: [],
         revisions: [],
         evidence: [],
         reviews: [],
@@ -331,6 +339,18 @@ export function submitEvidence(
       `${task.id} still depends on tasks that are not accepted.`,
     );
   }
+  if (
+    state.repository &&
+    evidence.pullRequestUrl &&
+    !evidence.pullRequestUrl
+      .toLowerCase()
+      .startsWith(`https://github.com/${state.repository.toLowerCase()}/pull/`)
+  ) {
+    throw new ProductLifecycleError(
+      "INVALID_INPUT",
+      `The pull request is not in ${state.repository}.`,
+    );
+  }
   const prd = approvedRevision(state, "prd")!.content;
   const criteria = new Map(
     prd.requirements
@@ -385,6 +405,70 @@ export function submitEvidence(
   };
 }
 
+/** Links the GitHub repository that receives issues and proves evidence. */
+export function connectRepository(
+  state: ProductState,
+  repository: string,
+): ProductState {
+  const value = parse(
+    () => parseContract(GitHubRepositorySchema, repository.trim()),
+    "Write the repository as owner/name.",
+  );
+  if (state.repository?.toLowerCase() === value.toLowerCase()) return state;
+  if (state.issues.length > 0) {
+    throw new ProductLifecycleError(
+      "CONFLICT",
+      `Issues were already published to ${state.repository}.`,
+    );
+  }
+  return { ...state, repository: value };
+}
+
+export function recordIssues(
+  state: ProductState,
+  issues: readonly TaskIssue[],
+): ProductState {
+  const updated = new Map(state.issues.map((issue) => [issue.taskId, issue]));
+  for (const issue of issues) updated.set(issue.taskId, issue);
+  return { ...state, issues: [...updated.values()] };
+}
+
+export function recordEvidenceCheck(
+  state: ProductState,
+  evidenceId: string,
+  input: EvidenceCheck,
+): ProductState {
+  const check = parse(
+    () => parseContract(EvidenceCheckSchema, input),
+    "The GitHub check result is invalid.",
+  );
+  return {
+    ...state,
+    evidence: state.evidence.map((entry) =>
+      entry.id === evidenceId ? { ...entry, check } : entry,
+    ),
+  };
+}
+
+/** Why connected GitHub data does not support this evidence, if it does not. */
+export function checkProblem(
+  state: ProductState,
+  evidence: ProductState["evidence"][number],
+): string | undefined {
+  if (!state.repository) return undefined;
+  const { check } = evidence;
+  if (!check || check.repository !== state.repository) {
+    return "Check the commit on GitHub before accepting this task.";
+  }
+  if (!check.commitFound) return `The commit is not in ${state.repository}.`;
+  if (check.pullRequestContainsCommit === false) {
+    return "The pull request does not contain the commit.";
+  }
+  if (check.ci === "failure") return "CI failed for this commit.";
+  if (check.ci === "pending") return "CI is still running for this commit.";
+  return undefined;
+}
+
 export function reviewTask(
   state: ProductState,
   taskId: string,
@@ -415,6 +499,8 @@ export function reviewTask(
     throw new ProductLifecycleError("INVALID_INPUT", "A note is required.");
   }
   if (review.decision === "accepted") {
+    const problem = checkProblem(state, evidence);
+    if (problem) throw new ProductLifecycleError("CONFLICT", problem);
     const missing = task.acceptanceCriterionIds.filter(
       (criterionId) =>
         !evidence.input.results.some(

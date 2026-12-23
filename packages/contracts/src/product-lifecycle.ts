@@ -395,6 +395,33 @@ export const TaskEvidenceInputSchema = Type.Object(
   strict,
 );
 
+export const GitHubRepositorySchema = Type.String({
+  pattern: "^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,99}$",
+});
+
+/** What GitHub itself reports about submitted evidence. */
+export const EvidenceCheckSchema = Type.Object(
+  {
+    repository: GitHubRepositorySchema,
+    commitFound: Type.Boolean(),
+    // Absent when the evidence names no pull request.
+    pullRequestContainsCommit: Type.Optional(Type.Boolean()),
+    // "none" means the commit has no CI results at all.
+    ci: literals(["success", "failure", "pending", "none"]),
+    checkedAt: Type.String({ minLength: 20, maxLength: 40 }),
+  },
+  strict,
+);
+
+export const TaskIssueSchema = Type.Object(
+  {
+    taskId: TaskId,
+    number: Type.Integer({ minimum: 1 }),
+    url: Type.String({ pattern: "^https://", maxLength: 500 }),
+  },
+  strict,
+);
+
 const Sha256 = Type.String({ pattern: "^[0-9a-f]{64}$" });
 const Timestamp = Type.String({ minLength: 20, maxLength: 40 });
 
@@ -435,8 +462,11 @@ export const ArtifactRevisionSchema = Type.Object(
 export const ProductStateSchema = Type.Object(
   {
     schemaVersion: Type.Literal(PRODUCT_LIFECYCLE_VERSION),
+    productId: Type.String({ pattern: "^[0-9a-f-]{36}$" }),
     idea: text(10_000),
     createdAt: Timestamp,
+    repository: Type.Optional(GitHubRepositorySchema),
+    issues: Type.Array(TaskIssueSchema, { maxItems: 1_000 }),
     revisions: Type.Array(ArtifactRevisionSchema, { maxItems: 2_000 }),
     evidence: Type.Array(
       Type.Object(
@@ -445,6 +475,7 @@ export const ProductStateSchema = Type.Object(
           input: TaskEvidenceInputSchema,
           contractHash: Sha256,
           submittedAt: Timestamp,
+          check: Type.Optional(EvidenceCheckSchema),
         },
         strict,
       ),
@@ -477,6 +508,8 @@ export type ProductTask = Type.Static<typeof ProductTaskSchema>;
 export type TaskPlan = Type.Static<typeof TaskPlanSchema>;
 export type TaskEvidenceInput = Type.Static<typeof TaskEvidenceInputSchema>;
 export type ArtifactRevision = Type.Static<typeof ArtifactRevisionSchema>;
+export type EvidenceCheck = Type.Static<typeof EvidenceCheckSchema>;
+export type TaskIssue = Type.Static<typeof TaskIssueSchema>;
 export type ProductState = Type.Static<typeof ProductStateSchema>;
 
 export interface ProductStageContent {

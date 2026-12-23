@@ -115,3 +115,22 @@ test("generates a stage through a provider and repairs invalid replies", async (
     assert.match(requests[1].messages.at(-1).content, /INVALID_JSON/);
   });
 });
+
+test("a cut-off reply is reported instead of retried", async () => {
+  let calls = 0;
+  const generator = createStageGenerator(
+    {
+      descriptor: { providerId: "fake" },
+      generate: async () => {
+        calls += 1;
+        return { text: '{"productName":', finishReason: "length" };
+      },
+    },
+    "model-1",
+  );
+  await assert.rejects(
+    generator.generate({ stage: "discovery", system: "s", user: "u" }),
+    /PEI_MAX_OUTPUT_TOKENS/,
+  );
+  assert.equal(calls, 1);
+});

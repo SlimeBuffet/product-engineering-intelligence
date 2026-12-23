@@ -2,6 +2,32 @@
 
 `npm run pei` takes one product idea from discovery to reviewed implementation tasks. The design is recorded in [ADR-0011](adr/ADR-0011-product-lifecycle.md).
 
+## Start
+
+Install Node.js 26.15.1 or a later 26 release, then:
+
+```bash
+npm ci
+npm run pei -- serve
+```
+
+Open the printed address. The workspace listens only on this computer, has no login, and stores products in `products/`, which Git ignores. Use `serve <directory> --port <port>` to change either. Back up the directory yourself.
+
+The interface is in Indonesian. Documents follow the language of the idea, with English headings.
+
+### Settings
+
+Copy `.env.example` to `.env`, set what you need, and restart. Everything is optional.
+
+| Setting | Enables |
+|---|---|
+| `AI_OPENAI_COMPATIBLE_BASE_URL`, `AI_OPENAI_COMPATIBLE_API_KEY`, `PEI_MODEL` | Generating stages directly |
+| `AI_OPENAI_COMPATIBLE_TIMEOUT_MS=300000` | Enough time for whole documents |
+| `PEI_MAX_OUTPUT_TOKENS` | A larger output limit, if the model stops early |
+| `GITHUB_TOKEN` | Publishing issues and checking evidence |
+
+Without an AI key, copy the prompt into any AI chat and paste the JSON reply back. It passes the same checks.
+
 ## Stages
 
 | Stage | Built from | Contains |
@@ -14,7 +40,7 @@
 
 Each stage must be approved before the next one starts. A stage is rejected if it refers to something that does not exist, leaves a required criterion without a task, or contains a dependency loop.
 
-## Try the example
+## Try the example from the command line
 
 This needs no AI provider. The content in `examples/family-finance` was written by hand to exercise the workflow; it is not model output.
 
@@ -31,8 +57,6 @@ npm run pei -- review products/kas TASK-001 --by "Your name" --decision accepted
 The commit and pull request in the example evidence are placeholders.
 
 ## Generate with a model
-
-Set `AI_OPENAI_COMPATIBLE_BASE_URL`, `AI_OPENAI_COMPATIBLE_API_KEY` and `PEI_MODEL` in `.env`. Set `AI_OPENAI_COMPATIBLE_TIMEOUT_MS=300000`, because whole documents take longer than chat replies.
 
 ```bash
 npm run pei -- generate products/kas
@@ -62,6 +86,22 @@ A builder submits a JSON report like `examples/family-finance/evidence-TASK-001.
 - Someone other than the submitter must review it.
 - A task is accepted only when every criterion has passed. A requirement is verified only when every task delivering its criteria is accepted.
 
+## GitHub
+
+Connect a repository in the workspace under Pengerjaan, or run:
+
+```bash
+npm run pei -- connect products/kas owner/repository
+npm run pei -- issues products/kas            # preview
+npm run pei -- issues products/kas --confirm  # publish
+npm run pei -- check products/kas TASK-001
+```
+
+Use a fine-grained token limited to that repository: Issues read and write; Contents, Pull requests, Checks and Commit statuses read-only.
+
+- Each task gets one issue. Syncing again updates changed tasks and closes accepted ones. Issues in a public repository are visible to everyone.
+- Once connected, a task is accepted only if the commit exists there, the named pull request contains it, and CI has neither failed nor is still running. A commit without CI is allowed but shown to the reviewer.
+
 ## Change a requirement
 
 1. Propose a new PRD revision with `generate --feedback` or `import`.
@@ -73,8 +113,8 @@ Evidence stays valid for tasks whose contract did not change. Other tasks need n
 
 ## Current limits
 
-- One operator, stored in a local file. There is no database, API or web interface for this yet.
+- One person on one computer. There is no login, database or shared access.
 - Names are self-declared, so separation between builder and reviewer relies on honest use.
-- Commits, pull requests and test results are recorded as reported. They are not checked against GitHub, and issues are not created automatically.
-- Agents are not started by the tool. Hand them the task brief.
+- CI is checked per commit. Reported commands for individual criteria are not rerun.
+- Agents are not started by the tool. Copy the task brief to them.
 - Competitors come from the model without web research and are marked as unverified.

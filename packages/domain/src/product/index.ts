@@ -10,12 +10,17 @@ export {
 } from "./trace.js";
 export {
   approveStage,
+  checkProblem,
+  connectRepository,
   createProduct,
   loadProduct,
   proposeRevision,
   rebaseStage,
+  recordEvidenceCheck,
+  recordIssues,
   reviewTask,
   submitEvidence,
+  taskContractHash,
   taskProgress,
   type TaskProgress,
   type TaskStatus,
@@ -34,4 +39,4 @@ export {
   type ProductIssue,
   type ProductLifecycleErrorCode,
 } from "./model.js";
-export { compileDocuments, type IssueDraft } from "./render.js";
+export { compileDocuments, draftIssues, type IssueDraft } from "./render.js";
