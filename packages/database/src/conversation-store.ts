@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 
 import type {
   ConversationInsert,
@@ -168,22 +168,67 @@ function createTransactionAdapter(
         "conversation message",
       ),
 
-    listMessages: async (workspaceId, projectId, conversationId, limit) =>
-      transaction
-        .select()
+    findMessageCursor: async (
+      workspaceId,
+      projectId,
+      conversationId,
+      messageId,
+    ) => {
+      const rows = await transaction
+        .select({ id: conversationMessages.id })
         .from(conversationMessages)
         .where(
           and(
             eq(conversationMessages.workspaceId, workspaceId),
             eq(conversationMessages.projectId, projectId),
             eq(conversationMessages.conversationId, conversationId),
+            eq(conversationMessages.id, messageId),
           ),
         )
+        .limit(1);
+      return rows[0] ?? null;
+    },
+
+    listMessages: async (
+      workspaceId,
+      projectId,
+      conversationId,
+      limit,
+      beforeMessageId,
+    ) => {
+      const scope = and(
+        eq(conversationMessages.workspaceId, workspaceId),
+        eq(conversationMessages.projectId, projectId),
+        eq(conversationMessages.conversationId, conversationId),
+      );
+      const beforeCursor = beforeMessageId
+        ? sql<boolean>`(
+            ${conversationMessages.createdAt},
+            ${conversationMessages.id}
+          ) < (
+            SELECT anchor."created_at", anchor."id"
+              FROM "pei"."conversation_messages" AS anchor
+             WHERE anchor."workspace_id" = ${workspaceId}
+               AND anchor."project_id" = ${projectId}
+               AND anchor."conversation_id" = ${conversationId}
+               AND anchor."id" = ${beforeMessageId}
+          )`
+        : undefined;
+      const rows = await transaction
+        .select()
+        .from(conversationMessages)
+        .where(beforeCursor ? and(scope, beforeCursor) : scope)
         .orderBy(
-          asc(conversationMessages.createdAt),
-          asc(conversationMessages.id),
+          desc(conversationMessages.createdAt),
+          desc(conversationMessages.id),
         )
-        .limit(limit),
+        .limit(limit + 1);
+      const hasMore = rows.length > limit;
+      return {
+        messages: rows.slice(0, limit).reverse(),
+        hasMore,
+      };
+    },
   };
 }
 

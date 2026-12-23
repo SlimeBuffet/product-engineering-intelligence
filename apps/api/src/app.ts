@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
 
 import swagger from "@fastify/swagger";
+import type { AuthAdapter } from "@pei/auth";
 import Fastify, {
   type FastifyError,
   type FastifyInstance,
@@ -11,11 +12,12 @@ import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import Type from "typebox";
 
 import type { RuntimeEnvironment } from "./config.js";
+import { registerConversationRoutes } from "./conversation-routes.js";
 import {
   registerWorkspaceProjectRoutes,
   type ResolveActor,
 } from "./workspace-routes.js";
-import type { WorkspaceProjectService } from "@pei/domain";
+import type { ConversationService, WorkspaceProjectService } from "@pei/domain";
 import {
   createHttpMetrics,
   createServerRequestTrace,
@@ -38,7 +40,9 @@ export interface BuildAppOptions {
   logLevel?: string;
   readinessChecks?: readonly ReadinessCheck[];
   workspaceProjectService?: WorkspaceProjectService;
+  conversationService?: ConversationService;
   resolveActor?: ResolveActor;
+  authAdapter?: AuthAdapter;
   metricsEnabled?: boolean;
   metrics?: HttpMetrics;
 }
@@ -132,6 +136,29 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       throw new Error(`Duplicate readiness check name: ${name}`);
     }
     readinessNames.add(name);
+  }
+
+  const hasProtectedRoutes = Boolean(
+    options.workspaceProjectService || options.conversationService,
+  );
+  if (
+    environment === "production" &&
+    hasProtectedRoutes &&
+    !options.authAdapter
+  ) {
+    throw new Error(
+      "An OIDC authentication adapter is required before registering protected routes in production.",
+    );
+  }
+
+  if (
+    environment === "production" &&
+    hasProtectedRoutes &&
+    options.resolveActor
+  ) {
+    throw new Error(
+      "A custom actor resolver cannot override the configured OIDC authentication adapter in production.",
+    );
   }
 
   const logger =
@@ -358,12 +385,36 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     );
   });
 
-  if (options.workspaceProjectService) {
+  if (options.workspaceProjectService || options.conversationService) {
+    const authAdapter = options.authAdapter;
+    const resolveActor: ResolveActor =
+      options.resolveActor ??
+      (authAdapter
+        ? async (request) => {
+            const authorizationHeader = request.headers.authorization;
+            const identity = await authAdapter.authenticate({
+              ...(typeof authorizationHeader === "string"
+                ? { authorizationHeader }
+                : {}),
+            });
+            return identity ? { actorId: identity.actorId } : null;
+          }
+        : async () => null);
+
     app.register(async (instance) => {
-      registerWorkspaceProjectRoutes(instance, {
-        service: options.workspaceProjectService!,
-        resolveActor: options.resolveActor ?? (async () => null),
-      });
+      if (options.workspaceProjectService) {
+        registerWorkspaceProjectRoutes(instance, {
+          service: options.workspaceProjectService,
+          resolveActor,
+        });
+      }
+
+      if (options.conversationService) {
+        registerConversationRoutes(instance, {
+          service: options.conversationService,
+          resolveActor,
+        });
+      }
     });
   }
 

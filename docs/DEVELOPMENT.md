@@ -36,17 +36,15 @@ The unit checks require no external service. PostgreSQL integration tests requir
 | npm run format:check | Verify formatting without changing files |
 | npm run lint | Enforce workspace dependency boundaries |
 | npm run typecheck | Run strict TypeScript checks |
-| npm test | Build workspaces and run contracts, API, and AI provider unit tests |
-| npm run build | Compile reusable packages, API, and web workspaces |
+| npm test | Build workspaces and run contract plus API tests |
+| npm run build | Compile contracts, database and API workspaces |
 | npm run db:generate | Generate versioned SQL migrations from the Drizzle schema |
 | npm run db:check | Check migration journal consistency |
 | npm run db:migrate | Apply pending migrations to DATABASE_URL |
 | npm run db:status | Print applied, pending and drifted migrations |
 | npm run test:integration | Run PostgreSQL tests using disposable databases |
 | npm run dev:api | Build and run the API in watch mode |
-| npm run dev:web | Start the Next.js workspace shell |
-| npm run test:e2e | Run Playwright browser smoke tests for the web workspace |
-| npm run check | Run the complete quality sequence, including browser smoke tests |
+| npm run check | Run the complete local quality sequence |
 
 ## Workspace layout
 
@@ -55,7 +53,6 @@ The unit checks require no external service. PostgreSQL integration tests requir
 - packages/contracts is the shared versioned runtime-contract package.
 - packages/database is the PostgreSQL/Drizzle persistence boundary.
 - apps/api is the Fastify transport boundary; it must depend on domain packages only through public workspace entry points.
-- apps/web is the Next.js App Router presentation boundary; it must not duplicate authentication, authorization, or domain rules.
 - Workspace/project identity rules live in packages/domain; PostgreSQL adapters live in packages/database.
 
 A workspace package must expose only its intended public entry point. Do not import another package's private source through relative paths. The architecture guard is executed by npm run lint.
@@ -73,6 +70,10 @@ A workspace package must expose only its intended public entry point. Do not imp
 ## API baseline
 
 - The API binds to HOST and PORT (defaults: 127.0.0.1 and 3001).
+- The API constructs the shared `@pei/auth` OIDC JWT adapter from `AUTH_ISSUER`, `AUTH_AUDIENCE`, and `AUTH_JWKS_URL`; these three settings must be supplied together.
+- Production startup requires a configured OIDC adapter whenever workspace or conversation routes are enabled. Development/test can start without an IdP, but protected routes reject requests with 401.
+- Only RS256/ES256 access tokens using the RFC 9068 `at+jwt` profile are accepted. Actor IDs are derived from the exact issuer and subject; client-supplied actor headers are ignored.
+- JWKS lookup failures return a sanitized 503. Authorization and credential-bearing headers are redacted from logs.
 - NODE_ENV accepts development, test, or production.
 - The server generates request IDs; caller-supplied request IDs are not trusted.
 - Every response includes the x-request-id header.
@@ -108,7 +109,28 @@ The migration chain creates the pei schema and platform metadata, then the works
 - Members may read/create projects. Only owner/admin roles may update projects or link repository metadata.
 - Repository links store credential-free HTTPS GitHub URL metadata only; OAuth tokens and installation secrets belong in the auth/integration secret store, not this table.
 - Composite database constraints prevent a repository link from pairing a project ID with a different workspace ID.
-- API identity routes are registered behind an injected actor resolver. Until BASE-009 integrates authentication, the default resolver denies all identity API requests with 401.
+- Workspace and conversation routes use the same trusted actor resolver. The API server constructs it from the BASE-009 OIDC adapter; tests may inject a resolver directly.
+
+## Conversation API
+
+The conversation API is registered under the workspace/project namespace:
+
+| Method | Path | Behavior |
+|---|---|---|
+| POST | `/v1/workspaces/:workspaceId/projects/:projectId/conversations` | Create a conversation |
+| GET | `/v1/workspaces/:workspaceId/projects/:projectId/conversations` | List conversations |
+| GET | `/v1/workspaces/:workspaceId/projects/:projectId/conversations/:conversationId` | Read a conversation |
+| PATCH | `/v1/workspaces/:workspaceId/projects/:projectId/conversations/:conversationId` | Rename an active conversation |
+| GET | `/v1/workspaces/:workspaceId/projects/:projectId/conversations/:conversationId/messages` | List newest messages; `limit` is 1–100 (default 50), `before` loads the preceding older page |
+| POST | `/v1/workspaces/:workspaceId/projects/:projectId/conversations/:conversationId/messages` | Append a user message |
+
+All routes require a trusted actor from the server-side authentication resolver. A missing resolver or unauthenticated request returns 401; caller-supplied actor IDs, workspace/project/conversation scope, and message roles are rejected as unknown input fields. Domain operations re-check workspace membership and resource scope in the persistence transaction.
+
+In production, enabling workspace or conversation services without a configured OIDC adapter makes application startup fail. The API server builds the adapter from the `AUTH_*` environment variables and injects one resolver into both route groups. In development/test, the adapter may be omitted; all protected routes then fail closed with 401. The exact issuer, audience, JWKS URL, key-rotation policy, and outage behavior must still be smoke-tested against the selected real identity provider before production deployment.
+
+Message history uses keyset pagination over the stable `(created_at, id)` ordering. The first request returns the latest page in chronological order. The response includes `pagination.hasMore` and `pagination.nextCursor`; pass that cursor as `before` to load the immediately preceding older page. Cursors are versioned, opaque, and bound to the exact workspace/project/conversation; malformed, stale, or cross-conversation cursors return the normal safe validation envelope. Page sizes are bounded to 1–100 and default to 50. Messages are returned oldest-to-newest within each page. The existing composite chronology index supports this query; no schema migration is required. The web client should treat the cursor as state belonging to one exact conversation: clear it when workspace/project/conversation changes; load the latest page on entry; when the reader scrolls upward, request the next older page using `before=nextCursor`; prepend that page while preserving the visible scroll anchor; and deduplicate retries by message ID. New incoming messages are appended independently and must not reset or advance an in-flight older-history cursor. Never derive offset numbers from the number of messages already loaded.
+
+User message submissions may include `clientMessageId` to make retries safe. Reusing the same ID with the same content returns the original message; reusing it with different content returns 409. The API does not invoke a model and does not stream assistant responses yet.
 
 ## AI provider adapter
 
@@ -148,3 +170,16 @@ The `@pei/ai-providers` package exposes `generateStructuredOutput` for validatin
 - Successful results and validation errors do not retain raw model text. Do not log or persist the transient `previousOutput` passed to a repair callback. Any separate retention must be explicit, access-controlled and governed by the project's data-retention policy.
 - This helper validates shape, not business meaning. Only domain services may apply validated data to the canonical product model, after authorization and domain-invariant checks.
 - The deterministic mock provider can be used to test valid, invalid, repair and cancellation paths without a paid provider API.
+
+
+## Server-side conversation API client foundation
+
+The web workspace includes a server-only conversation API client at `apps/web/src/server/conversation-api.server.ts`. It exposes only the six versioned CONV-003 operations: list/create/read/rename conversations and list/append messages. It builds fixed upstream paths and methods; callers cannot provide arbitrary upstream URLs, request methods, or headers.
+
+- Configure `PEI_API_BASE_URL` as an origin only. Production requires HTTPS. HTTP is accepted only for loopback development.
+- The client obtains a Bearer token through an injected server-side `getAccessToken` callback. Do not pass access tokens from browser request bodies, query strings, cookies, or React state.
+- Requests use `cache: no-store`, disable redirect following, and forward no browser Cookie or Authorization header.
+- IDs, titles, message content, pagination cursors, and unknown input properties are validated before an upstream request.
+- Upstream error envelopes are reduced to the safe v1 shape; malformed payloads, redirects, network errors, and oversized responses fail closed.
+
+This is a server-side API client foundation only. It does not create a login flow, session cookie, session store, token encryption, CSRF/Origin middleware, BFF route handlers, or a production access-token resolver. The web shell remains disconnected and its composer stays disabled. Add these controls as explicit CONV-007 slices; do not wire the client to a demo token or a browser-supplied Bearer token.

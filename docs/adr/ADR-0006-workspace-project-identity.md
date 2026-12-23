@@ -19,7 +19,7 @@ PEI needs a tenant boundary for teams that may own multiple projects and reposit
 - Workspace roles are `owner`, `admin`, and `member`. Members can read and create projects; owner/admin can update projects and link repositories.
 - Project queries always include workspace ID and project ID. Composite database constraints bind repository links to a matching project/workspace pair.
 - Repository links store only credential-free HTTPS GitHub repository metadata. No access tokens, installation tokens, private keys, or webhook secrets are persisted in these rows.
-- API routes accept actor identity only from an injected trusted resolver. Until authentication is implemented in BASE-009, the default resolver fails closed with 401.
+- API routes accept actor identity only from a trusted authentication adapter/resolver. [PR #54](https://github.com/SlimeBuffet/product-engineering-intelligence/pull/54) contains the BASE-009 OIDC JWT access-token adapter and conversation-route integration. If it is not configured in development/test, the default resolver still fails closed with 401. Production startup requires complete OIDC issuer, audience, and JWKS configuration.
 
 ## Alternatives considered
 
@@ -38,8 +38,8 @@ PEI needs a tenant boundary for teams that may own multiple projects and reposit
 ## Evidence and validation
 
 - The initial identity design is expressed through workspace-owned projects, actor/workspace membership, constrained workspace roles, and composite workspace/project repository references described above.
-- BASE-009 (#25) is the authentication and authorization verification gate. It must demonstrate fail-closed unauthenticated access and tests that prevent cross-workspace reads and writes before authenticated project operations are considered complete.
-- Until that gate is complete, the API's default actor resolver must continue to reject requests with 401; an opaque workspace or actor identifier must never be treated as a credential.
+- BASE-009 (#25) remains the authentication and authorization verification gate. PR #54 implements the OIDC resource-server adapter and route integration, but the independent security review and live identity-provider smoke test remain outstanding.
+- Until those gates are completed and the change is merged, deployment must not rely on this implementation as a production authentication approval; protected routes remain fail-closed when the adapter is not configured.
 
 ## Consequences
 
