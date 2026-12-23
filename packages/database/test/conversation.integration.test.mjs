@@ -137,11 +137,11 @@ test("persists a conversation, renames it, and stores idempotent user messages",
   );
 
   assert.deepEqual(
-    messages.map((message) => message.id),
+    messages.messages.map((message) => message.id),
     [first.id, second.id],
   );
   assert.deepEqual(
-    messages.map((message) => message.content),
+    messages.messages.map((message) => message.content),
     [
       "We need a conversational product workspace.",
       "It should preserve the project's decisions.",
@@ -388,7 +388,7 @@ test("archived projects are read-only", async (t) => {
     conversation.id,
   );
   assert.deepEqual(
-    existingMessages.map((message) => message.id),
+    existingMessages.messages.map((message) => message.id),
     [original.id],
   );
 
@@ -429,7 +429,7 @@ test("archived projects are read-only", async (t) => {
     conversation.id,
   );
   assert.deepEqual(
-    afterRejectedWrites.map((message) => message.id),
+    afterRejectedWrites.messages.map((message) => message.id),
     [original.id],
   );
 });
@@ -475,7 +475,7 @@ test("concurrent retries with the same client message ID persist exactly one mes
     conversation.id,
   );
   assert.deepEqual(
-    messages.map((message) => message.id),
+    messages.messages.map((message) => message.id),
     [first.id],
   );
 });
@@ -531,5 +531,109 @@ test("concurrent reuse of one client message ID with different content conflicts
     project.id,
     conversation.id,
   );
-  assert.equal(messages.length, 1);
+  assert.equal(messages.messages.length, 1);
+});
+
+test("cursor pagination traverses identical-timestamp messages without gaps, duplicates, or cross-conversation reuse", async (t) => {
+  const { connection, workspace, project } = await createHarness(t);
+  let sequence = 0;
+  const fixedTime = new Date("2026-12-21T00:00:00.000Z");
+  const service = new ConversationService(
+    createConversationStore(connection.db),
+    {
+      now: () => fixedTime,
+      createId: (prefix) => `${prefix}_${String(++sequence).padStart(4, "0")}`,
+    },
+  );
+  const conversation = await service.createConversation(
+    "owner_one",
+    workspace.id,
+    project.id,
+  );
+
+  for (let index = 0; index < 125; index += 1) {
+    await service.createUserMessage(
+      "owner_one",
+      workspace.id,
+      project.id,
+      conversation.id,
+      { content: `Message ${String(index).padStart(3, "0")}` },
+    );
+  }
+
+  let page = await service.listMessages(
+    "owner_one",
+    workspace.id,
+    project.id,
+    conversation.id,
+    50,
+  );
+  assert.equal(page.messages.length, 50);
+  assert.equal(page.hasMore, true);
+  assert.ok(page.nextCursor);
+
+  await service.createUserMessage(
+    "owner_one",
+    workspace.id,
+    project.id,
+    conversation.id,
+    { content: "Message 125" },
+  );
+  await service.createUserMessage(
+    "owner_one",
+    workspace.id,
+    project.id,
+    conversation.id,
+    { content: "Message 126" },
+  );
+
+  const pages = [page.messages];
+  while (page.nextCursor) {
+    page = await service.listMessages(
+      "owner_one",
+      workspace.id,
+      project.id,
+      conversation.id,
+      50,
+      page.nextCursor,
+    );
+    pages.unshift(page.messages);
+  }
+  const allMessages = pages.flat();
+
+  assert.equal(allMessages.length, 125);
+  assert.equal(new Set(allMessages.map((message) => message.id)).size, 125);
+  assert.deepEqual(
+    allMessages.map((message) => message.content),
+    Array.from(
+      { length: 125 },
+      (_, index) => `Message ${String(index).padStart(3, "0")}`,
+    ),
+  );
+  assert.equal(page.hasMore, false);
+  assert.equal(page.nextCursor, null);
+
+  const otherConversation = await service.createConversation(
+    "owner_one",
+    workspace.id,
+    project.id,
+  );
+  const firstPage = await service.listMessages(
+    "owner_one",
+    workspace.id,
+    project.id,
+    conversation.id,
+    10,
+  );
+  await assert.rejects(
+    service.listMessages(
+      "owner_one",
+      workspace.id,
+      project.id,
+      otherConversation.id,
+      10,
+      firstPage.nextCursor,
+    ),
+    (error) => error instanceof ConversationError && error.statusCode === 400,
+  );
 });

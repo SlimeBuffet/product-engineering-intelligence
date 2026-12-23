@@ -92,6 +92,10 @@ A CPM mutation emits a domain event. The impact analyzer traverses typed relatio
 
 Avoid blind regeneration. A change should invalidate only derived outputs that depend on the changed entity.
 
+### Implemented baseline
+
+The first executable subset of this model is described in [Product lifecycle](PRODUCT-LIFECYCLE.md). It covers immutable stage revisions, approvals, requirement traceability, task evidence and reviews. It is stored in a local file; the PostgreSQL tables below are not implemented yet.
+
 ## 7. Suggested PostgreSQL domains
 
 Initial logical tables:
@@ -188,4 +192,9 @@ Message roles are constrained to user, assistant, and tool. Text content is non-
 
 The domain service requires workspace membership and an existing active workspace/project before creating a conversation. It derives message role and all scope IDs server-side. Reusing a client message ID with the same content returns the existing message; reusing it with different content is a conflict. Archived conversations remain readable but cannot be renamed or receive new messages.
 
-The persistence/domain layer is proposed in [CONV-002 / Issue #51](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/51). Public API endpoints, OIDC wiring, streaming, attachments, and retention/deletion policies remain out of scope.
+The persistence/domain layer is implemented in [PR #52](https://github.com/SlimeBuffet/product-engineering-intelligence/pull/52), now merged into main. The authenticated v1 HTTP routes for listing, creating, reading, and renaming conversations and for listing/adding user messages are proposed in [CONV-003 / Issue #53](https://github.com/SlimeBuffet/product-engineering-intelligence/issues/53). Routes receive their actor from the server authentication resolver and use the same domain membership checks; caller-supplied actor IDs and message roles are not accepted. Model invocation, streaming, cancellation, attachments, archive/restore endpoints, and retention/deletion policies remain out of scope.
+
+
+## Conversation history pagination
+
+Conversation history uses a versioned, workspace/project/conversation-scoped cursor over the stable `(created_at, id)` chronology. The initial page contains the newest messages in chronological order; `before` loads the immediately preceding older page. The existing composite chronology index covers workspace, project, conversation, creation time and message ID, so no migration is required. Offset pagination and unbounded message reads are not used.

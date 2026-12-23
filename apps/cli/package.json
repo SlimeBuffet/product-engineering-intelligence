@@ -1,0 +1,20 @@
+{
+  "name": "@pei/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@pei/ai-providers": "0.1.0",
+    "@pei/contracts": "0.1.0",
+    "@pei/domain": "0.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12"
+  }
+}

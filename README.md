@@ -73,9 +73,20 @@ The repository pins Node.js 26.15.1 and npm 11.21.3. The shared contract package
 
 The Fastify API runs with `npm run dev:api` and exposes `GET /health/live`, `GET /health/ready`, and `GET /openapi.json`. PostgreSQL persistence is implemented behind `packages/database`; start local PostgreSQL with `docker compose up -d db`, then run `npm run db:migrate` and `npm run db:status`.
 
+## Take an idea to execution
+
+The `pei` command takes one product idea through discovery, PRD, UX, architecture and tasks, with an approval after each stage, then tracks test evidence and commits back to each requirement:
+
+    npm ci
+    npm run pei -- serve
+
+Open the printed address, describe the idea and follow the stages. It works with an AI provider key or by pasting replies from any AI chat, and can publish tasks as GitHub issues and check commits, pull requests and CI.
+
+See [Product lifecycle](docs/PRODUCT-LIFECYCLE.md) for every command, a worked example, and the current limits.
+
 ## Status
 
-Repository standards, architectural decisions, dependency-boundary checks, the TypeScript workspace, versioned runtime contracts, Fastify API skeleton, and PostgreSQL/Drizzle persistence foundation are implemented. CI runs clean installs, formatting, architecture, TypeScript, unit and PostgreSQL integration tests, migration checks, and builds. Product endpoints, authentication, conversational UI, CPM domain tables, agent integrations, and orchestration remain future work.
+Repository standards, architectural decisions, dependency-boundary checks, the TypeScript workspace, versioned runtime contracts, Fastify API skeleton, and PostgreSQL/Drizzle persistence foundation are implemented. CI runs clean installs, formatting, architecture, TypeScript, unit and PostgreSQL integration tests, migration checks, and builds. A local workspace and command line cover the lifecycle from idea to reviewed task. Product endpoints, authentication, conversational UI, CPM domain tables, agent integrations, and orchestration remain future work.
 
 ## Documentation
 

@@ -16,6 +16,7 @@
 | `agent-gateway` | Agent registry/protocols and builder adapters | `contracts`, `observability` |
 | `web` | User-facing Next.js application | `contracts` |
 | `api` | HTTP composition, authentication, authorization, transport mapping | `contracts`, `domain`, `database`, `observability`, `ai-providers`, `agent-gateway` |
+| `cli` | Local composition root for the idea-to-execution lifecycle | `contracts`, `domain`, `ai-providers` |
 | `worker` | Background consumers and workflow process composition | `contracts`, `domain`, `database`, `observability`, `ai-providers`, `agent-gateway` |
 
 ## Dependency direction
@@ -25,7 +26,7 @@
 - `domain` may use shared contract primitives, but cannot import database, web, API, model SDKs, agent SDKs, or transport frameworks.
 - `database`, `ai-providers`, and `agent-gateway` are adapters. They may depend on the stable contracts/domain interfaces they implement, but not on each other's private implementation.
 - `web` calls the API over HTTP and shares only versioned contracts with it. It must not import database drivers or server-side provider/agent adapters.
-- `api` and `worker` are composition roots. They may depend on the internal modules listed above; app-to-app imports are not allowed.
+- `api`, `cli`, and `worker` are composition roots. They may depend on the internal modules listed above; app-to-app imports are not allowed.
 - Cross-package imports must use the public workspace entry point (`@pei/<package>`), not relative paths into another package's source tree.
 - Workspace dependency graphs must be acyclic.
 

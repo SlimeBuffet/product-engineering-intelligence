@@ -1,0 +1,21 @@
+{
+  "taskId": "TASK-001",
+  "submittedBy": "example-builder",
+  "commitSha": "0123456789abcdef0123456789abcdef01234567",
+  "pullRequestUrl": "https://github.com/example/kas-keluarga/pull/1",
+  "summary": "Contoh bentuk laporan. Commit dan pull request ini tidak nyata.",
+  "results": [
+    {
+      "criterionId": "AC-001-1",
+      "outcome": "passed",
+      "command": "npm test -- membership",
+      "exitCode": 0
+    },
+    {
+      "criterionId": "AC-005-2",
+      "outcome": "passed",
+      "command": "npm test -- membership",
+      "exitCode": 0
+    }
+  ]
+}

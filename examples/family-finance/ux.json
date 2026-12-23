@@ -1,0 +1,298 @@
+{
+  "designSystem": {
+    "principles": [
+      "Angka terpenting tampil lebih dulu: sisa anggaran, lalu rinciannya",
+      "Mencatat pengeluaran selalu satu ketukan dari layar mana pun",
+      "Status tidak pernah disampaikan hanya lewat warna"
+    ],
+    "colors": [
+      {
+        "token": "background",
+        "value": "#F7F8F5",
+        "usage": "Latar halaman"
+      },
+      {
+        "token": "surface",
+        "value": "#FFFFFF",
+        "usage": "Kartu dan formulir"
+      },
+      {
+        "token": "text",
+        "value": "#1C2B26",
+        "usage": "Teks utama"
+      },
+      {
+        "token": "primary",
+        "value": "#0F6B4F",
+        "usage": "Tombol utama dan tautan, dengan teks putih"
+      },
+      {
+        "token": "warning",
+        "value": "#8A4B00",
+        "usage": "Teks dan ikon peringatan anggaran 80%"
+      },
+      {
+        "token": "danger",
+        "value": "#B3261E",
+        "usage": "Teks dan ikon anggaran terlampaui serta galat"
+      }
+    ],
+    "typography": [
+      {
+        "role": "Nominal besar",
+        "specification": "Inter 32/40, tebal 600, angka tabular"
+      },
+      {
+        "role": "Judul",
+        "specification": "Inter 20/28, tebal 600"
+      },
+      {
+        "role": "Isi",
+        "specification": "Inter 16/24, tebal 400"
+      },
+      {
+        "role": "Label",
+        "specification": "Inter 14/20, tebal 500"
+      }
+    ],
+    "spacing": "Kelipatan 4 px, jarak antar kartu 16 px, target sentuh minimal 44 px, lebar isi maksimal 960 px",
+    "components": [
+      {
+        "name": "Kolom nominal",
+        "behavior": "Papan angka di ponsel, format ribuan otomatis, menyimpan bilangan bulat Rupiah"
+      },
+      {
+        "name": "Batang anggaran",
+        "behavior": "Menampilkan persentase, sisa nominal, serta label Aman, Hampir habis, atau Terlampaui"
+      },
+      {
+        "name": "Tombol catat",
+        "behavior": "Tombol mengambang di kanan bawah pada ponsel dan tombol utama di kepala halaman pada desktop"
+      }
+    ]
+  },
+  "screens": [
+    {
+      "id": "SCR-001",
+      "name": "Ringkasan",
+      "route": "/",
+      "purpose": "Menjawab berapa sisa uang keluarga bulan ini.",
+      "requirementIds": ["REQ-004", "REQ-006"],
+      "regions": [
+        {
+          "name": "Kepala halaman",
+          "contents": ["Pemilih bulan", "Tombol catat"]
+        },
+        {
+          "name": "Total",
+          "contents": ["Pemasukan", "Pengeluaran", "Selisih"]
+        },
+        {
+          "name": "Anggaran",
+          "contents": [
+            "Batang anggaran per kategori, diurutkan dari pemakaian tertinggi"
+          ]
+        },
+        {
+          "name": "Transaksi terbaru",
+          "contents": ["Lima transaksi terakhir", "Tautan ke semua transaksi"]
+        }
+      ],
+      "states": [
+        {
+          "name": "Kosong",
+          "behavior": "Ajakan mencatat transaksi pertama dan menetapkan anggaran"
+        },
+        {
+          "name": "Memuat",
+          "behavior": "Kerangka kartu dengan ukuran akhir"
+        },
+        {
+          "name": "Gagal",
+          "behavior": "Pesan singkat dan tombol coba lagi"
+        }
+      ]
+    },
+    {
+      "id": "SCR-002",
+      "name": "Transaksi",
+      "route": "/transaksi",
+      "parentScreenId": "SCR-001",
+      "purpose": "Mencari, memeriksa, dan memperbaiki catatan.",
+      "requirementIds": ["REQ-002", "REQ-007"],
+      "regions": [
+        {
+          "name": "Penyaring",
+          "contents": ["Bulan", "Kategori", "Anggota"]
+        },
+        {
+          "name": "Daftar",
+          "contents": [
+            "Transaksi dikelompokkan per tanggal dengan nominal, kategori, dan pencatat"
+          ]
+        },
+        {
+          "name": "Tindakan",
+          "contents": [
+            "Ubah",
+            "Hapus dengan konfirmasi",
+            "Unduh CSV khusus pengelola"
+          ]
+        }
+      ],
+      "states": [
+        {
+          "name": "Kosong",
+          "behavior": "Menjelaskan bahwa tidak ada transaksi yang cocok dengan penyaring"
+        },
+        {
+          "name": "Gagal",
+          "behavior": "Penyaring tetap tersimpan dan tersedia tombol coba lagi"
+        }
+      ]
+    },
+    {
+      "id": "SCR-003",
+      "name": "Catat transaksi",
+      "route": "/transaksi/baru",
+      "parentScreenId": "SCR-002",
+      "purpose": "Mencatat satu transaksi secepat mungkin.",
+      "requirementIds": ["REQ-002"],
+      "regions": [
+        {
+          "name": "Formulir",
+          "contents": [
+            "Pemasukan atau pengeluaran",
+            "Nominal dengan fokus otomatis",
+            "Kategori yang sering dipakai",
+            "Tanggal, bawaan hari ini",
+            "Catatan opsional"
+          ]
+        },
+        {
+          "name": "Tindakan",
+          "contents": ["Simpan", "Batal"]
+        }
+      ],
+      "states": [
+        {
+          "name": "Tidak valid",
+          "behavior": "Pesan tampil di bawah kolom terkait dan isian tidak hilang"
+        },
+        {
+          "name": "Tersimpan",
+          "behavior": "Kembali ke layar asal dengan konfirmasi singkat"
+        }
+      ]
+    },
+    {
+      "id": "SCR-004",
+      "name": "Anggaran",
+      "route": "/anggaran",
+      "parentScreenId": "SCR-001",
+      "purpose": "Menetapkan batas belanja per kategori.",
+      "requirementIds": ["REQ-003"],
+      "regions": [
+        {
+          "name": "Kepala halaman",
+          "contents": ["Pemilih bulan", "Total anggaran"]
+        },
+        {
+          "name": "Daftar kategori",
+          "contents": ["Batas yang dapat disunting", "Pemakaian bulan ini"]
+        }
+      ],
+      "states": [
+        {
+          "name": "Hanya lihat",
+          "behavior": "Anggota biasa melihat nilai tanpa kontrol sunting"
+        },
+        {
+          "name": "Kosong",
+          "behavior": "Ajakan menetapkan batas kategori pertama"
+        }
+      ]
+    },
+    {
+      "id": "SCR-005",
+      "name": "Keluarga",
+      "route": "/keluarga",
+      "parentScreenId": "SCR-001",
+      "purpose": "Mengatur anggota dan undangan.",
+      "requirementIds": ["REQ-001", "REQ-005"],
+      "regions": [
+        {
+          "name": "Anggota",
+          "contents": ["Nama dan peran", "Keluarkan anggota, khusus pengelola"]
+        },
+        {
+          "name": "Undangan",
+          "contents": ["Buat tautan", "Salin tautan dan tanggal kedaluwarsa"]
+        }
+      ],
+      "states": [
+        {
+          "name": "Hanya lihat",
+          "behavior": "Anggota biasa melihat daftar tanpa kontrol"
+        },
+        {
+          "name": "Undangan kedaluwarsa",
+          "behavior": "Ditandai dan dapat dibuat ulang"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "FLW-001",
+      "name": "Mulai bersama keluarga",
+      "requirementIds": ["REQ-001"],
+      "steps": [
+        {
+          "screenId": "SCR-005",
+          "action": "Pengelola membuat ruang keluarga",
+          "outcome": "Ia menjadi pengelola"
+        },
+        {
+          "screenId": "SCR-005",
+          "action": "Pengelola menyalin tautan undangan",
+          "outcome": "Anggota bergabung lewat tautan"
+        }
+      ]
+    },
+    {
+      "id": "FLW-002",
+      "name": "Mencatat belanja",
+      "requirementIds": ["REQ-002", "REQ-004"],
+      "steps": [
+        {
+          "screenId": "SCR-001",
+          "action": "Ketuk tombol catat",
+          "outcome": "Formulir terbuka dengan fokus di nominal"
+        },
+        {
+          "screenId": "SCR-003",
+          "action": "Isi nominal dan kategori lalu simpan",
+          "outcome": "Transaksi tersimpan"
+        },
+        {
+          "screenId": "SCR-001",
+          "action": "Lihat batang anggaran",
+          "outcome": "Sisa anggaran sudah diperbarui"
+        }
+      ]
+    },
+    {
+      "id": "FLW-003",
+      "name": "Menetapkan anggaran",
+      "requirementIds": ["REQ-003"],
+      "steps": [
+        {
+          "screenId": "SCR-004",
+          "action": "Pengelola mengisi batas kategori",
+          "outcome": "Batas berlaku untuk bulan terpilih"
+        }
+      ]
+    }
+  ]
+}

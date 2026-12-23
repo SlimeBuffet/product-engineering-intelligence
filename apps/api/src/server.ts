@@ -1,13 +1,15 @@
 import type { FastifyInstance } from "fastify";
+import { createAuthAdapterFromEnvironment } from "@pei/auth";
 import { pathToFileURL } from "node:url";
 
 import {
   checkDatabaseConnection,
   closeDatabase,
   createDatabase,
+  createConversationStore,
   createWorkspaceProjectStore,
 } from "@pei/database";
-import { WorkspaceProjectService } from "@pei/domain";
+import { ConversationService, WorkspaceProjectService } from "@pei/domain";
 import { loadConfig } from "./config.js";
 import {
   loadObservabilityConfig,
@@ -51,6 +53,10 @@ export function registerShutdownHandlers(
 
 export async function startServer(): Promise<void> {
   const config = loadConfig();
+  const authAdapter = createAuthAdapterFromEnvironment({
+    ...process.env,
+    NODE_ENV: config.environment,
+  });
   const observability = await startObservability(loadObservabilityConfig());
 
   let database: ReturnType<typeof createDatabase> | undefined;
@@ -65,10 +71,15 @@ export async function startServer(): Promise<void> {
     const workspaceProjectService = new WorkspaceProjectService(
       createWorkspaceProjectStore(database.db),
     );
+    const conversationService = new ConversationService(
+      createConversationStore(database.db),
+    );
     app = buildApp({
       environment: config.environment,
       metricsEnabled: config.metricsEnabled,
       workspaceProjectService,
+      conversationService,
+      ...(authAdapter ? { authAdapter } : {}),
       readinessChecks: [
         {
           name: "database",

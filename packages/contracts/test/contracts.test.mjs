@@ -235,6 +235,7 @@ test("repository-link input accepts metadata only and rejects extra fields", () 
 });
 
 import {
+  ConversationMessagePaginationSchema,
   ConversationMessageSchema,
   ConversationRefSchema,
   ConversationSchema,
@@ -446,5 +447,31 @@ test("enforces message content bounds and non-empty conversation updates", () =>
       title: "Renamed conversation",
     }),
     { title: "Renamed conversation" },
+  );
+});
+
+test("accepts bounded message pagination metadata", () => {
+  assert.deepEqual(
+    parseConversationContract(ConversationMessagePaginationSchema, {
+      hasMore: true,
+      nextCursor: "opaque_cursor",
+    }),
+    { hasMore: true, nextCursor: "opaque_cursor" },
+  );
+  assert.deepEqual(
+    parseConversationContract(ConversationMessagePaginationSchema, {
+      hasMore: false,
+      nextCursor: null,
+    }),
+    { hasMore: false, nextCursor: null },
+  );
+  assert.throws(
+    () =>
+      parseConversationContract(ConversationMessagePaginationSchema, {
+        hasMore: true,
+        nextCursor: "cursor",
+        totalCount: 500,
+      }),
+    ContractValidationError,
   );
 });

@@ -373,8 +373,7 @@ export function parseContract<T extends Type.TSchema>(
 ): Type.Static<T> {
   if (!Value.Check(schema, input)) {
     const issues = Array.from(Value.Errors(schema, input), (error) => {
-      const location =
-        "path" in error && typeof error.path === "string" ? error.path : "/";
+      const location = error.instancePath || "/";
       return location + ": " + error.message;
     });
     throw new ContractValidationError(issues);
@@ -434,6 +433,17 @@ export const ConversationMessageSchema = Type.Object(
   { additionalProperties: false },
 );
 
+export const ConversationMessagePaginationSchema = Type.Object(
+  {
+    hasMore: Type.Boolean(),
+    nextCursor: Type.Union([
+      Type.String({ minLength: 1, maxLength: 2048 }),
+      Type.Null(),
+    ]),
+  },
+  { additionalProperties: false },
+);
+
 export const CreateConversationInputSchema = Type.Object(
   {
     title: Type.Optional(Type.String({ minLength: 1, maxLength: 200 })),
@@ -459,3 +469,9 @@ export const UpdateConversationInputSchema = Type.Object(
 
 export type Conversation = Type.Static<typeof ConversationSchema>;
 export type ConversationMessage = Type.Static<typeof ConversationMessageSchema>;
+
+export type ConversationMessagePagination = Type.Static<
+  typeof ConversationMessagePaginationSchema
+>;
+
+export * from "./product-lifecycle.js";
