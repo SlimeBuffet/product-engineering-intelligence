@@ -15,6 +15,7 @@ export const MODULES = Object.freeze([
     name: 'api', directory: 'apps/api',
     allowed: ['contracts', 'domain', 'database', 'observability', 'auth', 'ai-providers', 'agent-gateway'],
   },
+  { name: 'cli', directory: 'apps/cli', allowed: ['contracts', 'domain', 'ai-providers'] },
   {
     name: 'worker', directory: 'apps/worker',
     allowed: ['contracts', 'domain', 'database', 'observability', 'ai-providers', 'agent-gateway'],

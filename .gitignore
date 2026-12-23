@@ -27,6 +27,7 @@ pnpm-debug.log*
 yarn-debug.log*
 
 # Local databases and generated runtime data
+/products/
 *.sqlite
 *.sqlite3
 *.db

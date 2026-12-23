@@ -373,8 +373,7 @@ export function parseContract<T extends Type.TSchema>(
 ): Type.Static<T> {
   if (!Value.Check(schema, input)) {
     const issues = Array.from(Value.Errors(schema, input), (error) => {
-      const location =
-        "path" in error && typeof error.path === "string" ? error.path : "/";
+      const location = error.instancePath || "/";
       return location + ": " + error.message;
     });
     throw new ContractValidationError(issues);
@@ -474,3 +473,5 @@ export type ConversationMessage = Type.Static<typeof ConversationMessageSchema>;
 export type ConversationMessagePagination = Type.Static<
   typeof ConversationMessagePaginationSchema
 >;
+
+export * from "./product-lifecycle.js";

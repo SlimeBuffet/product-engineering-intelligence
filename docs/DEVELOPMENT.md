@@ -184,3 +184,7 @@ The web workspace includes a server-only conversation API client at `apps/web/sr
 - Upstream error envelopes are reduced to the safe v1 shape; malformed payloads, redirects, network errors, and oversized responses fail closed.
 
 This is a server-side API client foundation only. It does not create a login flow, session cookie, session store, token encryption, CSRF/Origin middleware, BFF route handlers, or a production access-token resolver. The web shell remains disconnected and its composer stays disabled. Add these controls as explicit CONV-007 slices; do not wire the client to a demo token or a browser-supplied Bearer token.
+
+## Product lifecycle workspace
+
+`apps/cli` contains the `pei` command and the local workspace. See [Product lifecycle](PRODUCT-LIFECYCLE.md) for use. `npm run test:e2e:cli` drives the workspace in Chromium; set `PLAYWRIGHT_CHROMIUM_PATH` to use an installed browser.
