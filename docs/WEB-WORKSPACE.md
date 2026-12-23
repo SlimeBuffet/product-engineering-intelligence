@@ -1,5 +1,9 @@
 # Web Workspace
 
+## Readability and themes
+
+Text is at least 12 px and controls are at least 44 px high. Colors come from the variables at the top of `globals.css`, which also defines the dark theme. The browser tests run axe-core in both themes at phone and desktop width, so use the variables instead of fixed colors.
+
 ## Purpose
 
 `apps/web` is the user-facing Next.js App Router application. It owns presentation, navigation, responsive layout, and browser interactions. API authentication, authorization, workspace membership, and product rules remain server-owned responsibilities.

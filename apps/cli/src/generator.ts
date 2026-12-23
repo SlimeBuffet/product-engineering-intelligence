@@ -12,6 +12,7 @@ import {
 import {
   PRODUCT_LIFECYCLE_VERSION,
   PRODUCT_STAGE_SCHEMAS,
+  StageReviewSchema,
 } from "@pei/contracts";
 import type { StageGenerator } from "@pei/domain";
 
@@ -62,7 +63,10 @@ export function createStageGenerator(
     async generate(prompt) {
       try {
         const result = await generateStructuredOutput({
-          schema: PRODUCT_STAGE_SCHEMAS[prompt.stage],
+          schema:
+            prompt.output === "review"
+              ? StageReviewSchema
+              : PRODUCT_STAGE_SCHEMAS[prompt.stage],
           schemaVersion: PRODUCT_LIFECYCLE_VERSION,
           generate: async ({ previousOutput, previousIssues }) => {
             const messages: AiMessage[] = [

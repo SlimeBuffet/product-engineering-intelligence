@@ -15,6 +15,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
-    "@types/node": "26.6.12"
+    "@types/node": "26.6.12",
+    "axe-core": "4.14.1"
   }
 }

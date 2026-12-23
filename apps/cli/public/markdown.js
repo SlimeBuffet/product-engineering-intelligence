@@ -54,7 +54,7 @@ function list(lines) {
   return root;
 }
 
-function table(lines) {
+function table(lines, title) {
   const cells = (line) =>
     line
       .slice(1, -1)
@@ -63,7 +63,12 @@ function table(lines) {
   const [head, , ...rows] = lines;
   return element(
     "div",
-    { class: "scroll", tabindex: "0", role: "region", "aria-label": "Tabel" },
+    {
+      class: "scroll",
+      tabindex: "0",
+      role: "region",
+      "aria-label": `${title}: ${lines[0].split("|")[1].trim()}`,
+    },
     element(
       "table",
       {},
@@ -95,6 +100,7 @@ export function renderMarkdown(source) {
   const article = element("article", { class: "document" });
   const lines = source.split("\n");
   let index = 0;
+  let title = "Tabel";
   const take = (matches) => {
     const block = [];
     while (index < lines.length && matches(lines[index])) {
@@ -107,6 +113,7 @@ export function renderMarkdown(source) {
     const heading = /^(#{1,6}) (.*)$/.exec(line);
     if (!line.trim()) index += 1;
     else if (heading) {
+      title = plain(heading[2]);
       article.append(
         element(
           `h${Math.min(heading[1].length + 1, 6)}`,
@@ -123,7 +130,12 @@ export function renderMarkdown(source) {
         element("pre", { tabindex: "0" }, element("code", {}, code.join("\n"))),
       );
     } else if (line.startsWith("|")) {
-      article.append(table(take((entry) => entry.startsWith("|"))));
+      article.append(
+        table(
+          take((entry) => entry.startsWith("|")),
+          title,
+        ),
+      );
     } else if (line.startsWith(">")) {
       article.append(
         element(

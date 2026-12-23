@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -8,7 +9,8 @@ import { chromium } from "@playwright/test";
 
 import { createGitHubClient } from "../dist/github.js";
 import { startWorkspace } from "../dist/server.js";
-import { example, fakeGitHub } from "../test/helpers.mjs";
+import { writeProduct } from "../dist/store.js";
+import { example, fakeGitHub, plannedProduct } from "../test/helpers.mjs";
 
 const STAGES = [
   ["prd", "PRD"],
@@ -108,6 +110,63 @@ test("a person can take an idea to an accepted task in the browser", async () =>
     const row = page.getByRole("row", { name: /REQ-001/ });
     assert.match(await row.innerText(), /TASK-001 \(Diterima\)/);
     assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await workspace.close();
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("every view is accessible in light and dark mode", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "pei-a11y-"));
+  await writeProduct(path.join(directory, "kas"), await plannedProduct(), null);
+  const axe = await readFile(
+    createRequire(import.meta.url).resolve("axe-core/axe.min.js"),
+    "utf8",
+  );
+  const workspace = await startWorkspace({
+    directory,
+    port: 0,
+    environment: {},
+  });
+  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH;
+  const browser = await chromium.launch(
+    executablePath ? { executablePath } : {},
+  );
+  try {
+    for (const colorScheme of ["light", "dark"]) {
+      for (const width of [390, 1280]) {
+        const page = await browser.newPage({
+          bypassCSP: true, // Only so that axe itself can be injected.
+          colorScheme,
+          viewport: { width, height: 860 },
+        });
+        await page.goto(`${workspace.url}/#kas`);
+        await page.addScriptTag({ content: axe });
+        const tabs = page.getByRole("navigation", { name: "Tahap" });
+        for (const name of [
+          "Discovery",
+          "UI/UX",
+          "Pengerjaan",
+          "Keterlacakan",
+        ]) {
+          await tabs.getByRole("button", { name }).click();
+          const result = await page.evaluate(async () => ({
+            overflow: document.documentElement.scrollWidth - innerWidth,
+            violations: (await globalThis.axe.run()).violations.map(
+              ({ id, nodes }) =>
+                `${id}: ${nodes.map((node) => node.target.join(" ")).join(", ")}`,
+            ),
+          }));
+          assert.deepEqual(
+            result,
+            { overflow: 0, violations: [] },
+            `${name}, ${colorScheme}, ${width}px`,
+          );
+        }
+        await page.close();
+      }
+    }
   } finally {
     await browser.close();
     await workspace.close();

@@ -16,6 +16,8 @@ export {
   loadProduct,
   proposeRevision,
   rebaseStage,
+  recordReview,
+  recordScreenImage,
   recordEvidenceCheck,
   recordIssues,
   reviewTask,
@@ -26,6 +28,7 @@ export {
   type TaskStatus,
 } from "./lifecycle.js";
 export {
+  buildReviewPrompt,
   buildStagePrompt,
   generateStage,
   type StageGenerator,
@@ -39,4 +42,19 @@ export {
   type ProductIssue,
   type ProductLifecycleErrorCode,
 } from "./model.js";
-export { compileDocuments, draftIssues, type IssueDraft } from "./render.js";
+export {
+  checkContrast,
+  contrastRatio,
+  type ContrastResult,
+} from "./contrast.js";
+export {
+  reviewQuality,
+  type QualityCode,
+  type QualityFinding,
+} from "./quality.js";
+export {
+  compileDocuments,
+  designScreens,
+  draftIssues,
+  type IssueDraft,
+} from "./render.js";

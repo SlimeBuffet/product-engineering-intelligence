@@ -69,6 +69,48 @@
         "name": "Tombol catat",
         "behavior": "Tombol mengambang di kanan bawah pada ponsel dan tombol utama di kepala halaman pada desktop"
       }
+    ],
+    "direction": "Buku kas rumah: tenang dan jujur, dengan angka sisa anggaran sebagai satu-satunya elemen besar di layar.",
+    "shape": "Sudut 12 px pada kartu dan 8 px pada tombol serta kolom isian.",
+    "elevation": "Kartu dibedakan dengan warna latar dan garis tipis. Bayangan hanya dipakai pada tombol catat yang mengambang.",
+    "motion": "Batang anggaran bergerak 200 ms saat nilainya berubah. Tidak ada gerakan bila pengguna meminta gerakan dikurangi.",
+    "responsive": "Satu kolom di ponsel. Mulai 768 px, ringkasan dan transaksi berdampingan.",
+    "avoid": [
+      "Gradasi hiasan dan kartu di dalam kartu",
+      "Status anggaran yang hanya dibedakan dengan warna",
+      "Grafik yang tidak membantu keputusan belanja"
+    ],
+    "contrastPairs": [
+      {
+        "foreground": "text",
+        "background": "background",
+        "use": "text"
+      },
+      {
+        "foreground": "text",
+        "background": "surface",
+        "use": "text"
+      },
+      {
+        "foreground": "surface",
+        "background": "primary",
+        "use": "text"
+      },
+      {
+        "foreground": "primary",
+        "background": "surface",
+        "use": "text"
+      },
+      {
+        "foreground": "warning",
+        "background": "surface",
+        "use": "text"
+      },
+      {
+        "foreground": "danger",
+        "background": "surface",
+        "use": "text"
+      }
     ]
   },
   "screens": [

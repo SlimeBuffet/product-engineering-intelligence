@@ -8,16 +8,20 @@ import {
   analyzeImpact,
   approvedRevision,
   approveStage,
+  buildReviewPrompt,
   buildStagePrompt,
   connectRepository,
   createProduct,
   draftIssues,
   generateStage,
+  latestRevision,
   nextActions,
   PRODUCT_STAGES,
   ProductLifecycleError,
   proposeRevision,
   rebaseStage,
+  recordReview,
+  reviewQuality,
   recordEvidenceCheck,
   recordIssues,
   reviewTask,
@@ -28,6 +32,7 @@ import {
   type StageGenerator,
 } from "@pei/domain";
 
+import { findDesignReferences } from "./design-catalog.js";
 import { createGeneratorFromEnvironment } from "./generator.js";
 import {
   createGitHubClientFromEnvironment,
@@ -43,6 +48,8 @@ const USAGE = `Usage: npm run pei -- <command> <directory> [options]
   generate <directory> [stage] [--feedback "<changes>"]
   prompt <directory> <stage> [--feedback "<changes>"]
   import <directory> <stage> <file>
+  quality <directory> <stage>
+  critique <directory> <stage>
   approve <directory> <stage> --by <name>
   rebase <directory> <stage>
   impact <directory>
@@ -164,13 +171,37 @@ export async function runCli(
       return;
     }
     case "prompt": {
-      const prompt = buildStagePrompt(
-        state,
-        toStage(subject),
-        values.feedback ? { feedback: values.feedback } : {},
-      );
+      const prompt = buildStagePrompt(state, toStage(subject), {
+        ...(values.feedback ? { feedback: values.feedback } : {}),
+        designReferences: findDesignReferences(state),
+      });
       print(`${prompt.system}\n\n${prompt.user}`);
       return;
+    }
+    case "quality": {
+      const findings = reviewQuality(state, toStage(subject));
+      if (findings.length === 0) print("No findings.");
+      for (const { severity, code, subject: item, detail } of findings) {
+        print(`${severity}  ${code}  ${item}${detail ? ` (${detail})` : ""}`);
+      }
+      return;
+    }
+    case "critique": {
+      const stage = toStage(subject);
+      const review = await (
+        options.generator ?? createGeneratorFromEnvironment(process.env)
+      ).generate(buildReviewPrompt(state, stage));
+      updated = recordReview(
+        state,
+        stage,
+        review.content,
+        review.producedBy.name,
+      );
+      const { dimensions } = latestRevision(updated, stage)!.review!.result;
+      for (const entry of dimensions) {
+        print(`${entry.score}/5  ${entry.dimension}: ${entry.suggestion}`);
+      }
+      break;
     }
     case "connect": {
       updated = connectRepository(state, required(subject, "repository"));
@@ -220,7 +251,10 @@ export async function runCli(
         state,
         stage,
         options.generator ?? createGeneratorFromEnvironment(process.env),
-        values.feedback ? { feedback: values.feedback } : {},
+        {
+          ...(values.feedback ? { feedback: values.feedback } : {}),
+          designReferences: findDesignReferences(state),
+        },
       );
       break;
     }

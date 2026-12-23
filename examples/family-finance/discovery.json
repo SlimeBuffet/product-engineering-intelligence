@@ -1,6 +1,12 @@
 {
   "productName": "Kas Keluarga",
   "summary": "Aplikasi web untuk mencatat pemasukan dan pengeluaran rumah tangga bersama, mengatur anggaran bulanan, dan melihat sisa uang keluarga dari satu tempat.",
+  "designKeywords": [
+    "personal finance",
+    "family budget",
+    "expense tracker",
+    "household"
+  ],
   "problem": "Pengeluaran keluarga tersebar di dompet, rekening, dan e-wallet milik anggota yang berbeda. Tidak ada satu catatan bersama, sehingga keluarga baru sadar anggaran habis ketika bulan belum selesai.",
   "targetUsers": [
     {

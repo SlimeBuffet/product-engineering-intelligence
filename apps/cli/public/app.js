@@ -1,4 +1,5 @@
 import { element as h, renderMarkdown } from "./markdown.js";
+import { renderDesign } from "./preview.js";
 
 const STAGES = {
   discovery: { label: "Discovery", file: "1-discovery.md" },
@@ -27,6 +28,66 @@ const CI = {
   failure: "CI gagal",
   pending: "CI masih berjalan",
   none: "Commit ini tidak punya hasil CI",
+};
+const FINDINGS = {
+  assumptions_missing: () => "Belum ada asumsi yang dicatat.",
+  questions_missing: () => "Belum ada pertanyaan terbuka untuk Anda.",
+  keywords_missing: () =>
+    "Belum ada kata kunci desain, jadi referensi desain kurang tepat.",
+  criterion_vague: ({ subject, detail }) =>
+    `${subject} memakai kata "${detail}" tanpa ukuran, jadi tidak bisa diuji.`,
+  criterion_single: ({ subject }) =>
+    `${subject} wajib, tetapi hanya punya satu kriteria.`,
+  metric_unmeasurable: ({ subject }) =>
+    `Target untuk "${subject}" tidak berupa angka.`,
+  priorities_flat: () =>
+    "Semua requirement dianggap wajib, jadi tidak ada prioritas.",
+  security_missing: () => "Belum ada requirement keamanan.",
+  contrast_undeclared: () => "Pasangan warna belum dicek keterbacaannya.",
+  text_too_small: ({ subject, detail }) =>
+    `Teks "${subject}" terlalu kecil (${detail}).`,
+  design_incomplete: ({ subject }) =>
+    `Sistem desain belum mengatur: ${PARTS[subject]}.`,
+  states_missing: ({ subject }) =>
+    `${subject} belum menjelaskan keadaan kosong, memuat, atau gagal.`,
+  screen_crowded: ({ subject, detail }) =>
+    `${subject} terlalu padat (${detail} bagian).`,
+  security_uncovered: ({ subject }) =>
+    `${subject} belum punya kontrol keamanan.`,
+  write_access_unclear: ({ subject, detail }) =>
+    `${subject} (${detail}) bisa mengubah data tanpa batasan akses.`,
+  task_too_large: ({ subject }) =>
+    `${subject} terlalu besar, sebaiknya dipecah.`,
+  tests_thin: ({ subject }) =>
+    `${subject} berisiko tinggi, tetapi rencana tesnya tipis.`,
+  plan_sequential: () =>
+    "Semua task harus antre, tidak ada yang bisa dikerjakan bersamaan.",
+};
+const PARTS = {
+  direction: "arah visual",
+  shape: "bentuk",
+  elevation: "kedalaman",
+  motion: "gerakan",
+  responsive: "tampilan di berbagai ukuran layar",
+  avoid: "hal yang harus dihindari",
+};
+const DIMENSIONS = {
+  problem_clarity: "Kejelasan masalah",
+  user_evidence: "Pemahaman pengguna",
+  assumption_visibility: "Asumsi terbuka",
+  testability: "Bisa diuji",
+  scope_control: "Batas ruang lingkup",
+  completeness: "Kelengkapan",
+  task_focus: "Fokus tugas pengguna",
+  visual_direction: "Arah visual",
+  states_and_errors: "Keadaan dan galat",
+  accessibility: "Aksesibilitas",
+  simplicity: "Kesederhanaan",
+  security: "Keamanan",
+  requirement_fit: "Sesuai requirement",
+  independence: "Task mandiri",
+  clarity: "Kejelasan",
+  test_strength: "Kekuatan tes",
 };
 const PRIORITY = { must: "Wajib", should: "Penting", could: "Opsional" };
 
@@ -246,20 +307,148 @@ function renderNew() {
   );
 }
 
+function pasteReply(label, onsubmit) {
+  const reply = h("textarea", {
+    rows: "5",
+    "aria-label": label,
+    placeholder: "Tempel balasan JSON di sini",
+  });
+  return [
+    reply,
+    action(
+      "Periksa dan simpan",
+      (button) => onsubmit(button, reply.value),
+      "secondary",
+    ),
+  ];
+}
+
+function renderQuality(stage, info) {
+  if (!info.revision) return null;
+  const messages = info.findings.map((finding) =>
+    FINDINGS[finding.code](finding),
+  );
+  const major = info.findings.filter(
+    (item) => item.severity === "major",
+  ).length;
+  const review = info.review;
+  const requestFixes = [
+    ...messages,
+    ...(review?.result.dimensions ?? [])
+      .filter((entry) => entry.score < 4)
+      .map((entry) => entry.suggestion),
+  ];
+  return h(
+    "section",
+    { class: "panel quality" },
+    h("h2", {}, "Pemeriksaan mutu"),
+    messages.length === 0
+      ? h(
+          "p",
+          { class: "good" },
+          "Pemeriksaan otomatis tidak menemukan masalah.",
+        )
+      : [
+          h(
+            "p",
+            {},
+            `${messages.length} catatan, ${major} di antaranya penting. Catatan ini tidak menghalangi persetujuan.`,
+          ),
+          h(
+            "ul",
+            {},
+            info.findings.map((finding, index) =>
+              h(
+                "li",
+                {},
+                finding.severity === "major" && h("strong", {}, "Penting: "),
+                messages[index],
+              ),
+            ),
+          ),
+        ],
+    review && [
+      h("h3", {}, "Penilaian AI"),
+      h(
+        "p",
+        { class: "muted" },
+        `Oleh ${review.reviewedBy}. Pendapat kedua, bukan keputusan.`,
+      ),
+      h(
+        "dl",
+        { class: "scores" },
+        review.result.dimensions.map((entry) =>
+          h(
+            "div",
+            {},
+            h(
+              "dt",
+              {},
+              `${DIMENSIONS[entry.dimension]}: ${entry.score} dari 5`,
+            ),
+            h("dd", {}, entry.evidence),
+            h("dd", {}, h("strong", {}, "Saran: "), entry.suggestion),
+          ),
+        ),
+      ),
+    ],
+    requestFixes.length > 0 &&
+      action(
+        "Masukkan ke permintaan perubahan",
+        () => {
+          const field = main.querySelector("#feedback");
+          if (!field) return;
+          field.value = requestFixes.map((entry) => `- ${entry}`).join("\n");
+          field.focus();
+        },
+        "secondary",
+      ),
+    product.canGenerate &&
+      action(
+        review ? "Nilai ulang dengan AI" : "Minta penilaian AI",
+        (button) => act(button, "critique", { stage }),
+        "secondary",
+      ),
+    h(
+      "details",
+      {},
+      h("summary", {}, "Minta penilaian dari AI lain"),
+      action(
+        "Salin prompt penilaian",
+        (button) =>
+          busy(button, async () => {
+            const { result } = await request(
+              `/${product.slug}/critique-prompt`,
+              {
+                stage,
+              },
+            );
+            await copy(null, result.prompt, "Prompt penilaian disalin.");
+          }),
+        "secondary",
+      ),
+      pasteReply("Balasan penilaian", (button, reply) =>
+        act(
+          button,
+          "critique-import",
+          { stage, reply },
+          "Penilaian tersimpan.",
+        ),
+      ),
+    ),
+  );
+}
+
 function renderGenerate(stage, info) {
   const pending = info.status !== "missing";
   if (product.job && !product.job.error) return null;
   const feedback = h("textarea", {
-    rows: "3",
+    id: "feedback",
+    rows: "4",
     "aria-label": "Perubahan yang diminta",
     placeholder: "Contoh: tambahkan tabungan bersama",
   });
   const body = () => ({ stage, feedback: feedback.value });
-  const reply = h("textarea", {
-    rows: "5",
-    "aria-label": "Balasan AI",
-    placeholder: "Tempel balasan JSON di sini",
-  });
   return h(
     "section",
     { class: "panel" },
@@ -319,17 +508,13 @@ function renderGenerate(stage, info) {
           "li",
           {},
           "Tempel balasannya. Isinya diperiksa dulu sebelum disimpan.",
-          reply,
-          action(
-            "Periksa dan simpan",
-            (button) =>
-              act(
-                button,
-                "import",
-                { stage, reply: reply.value },
-                "Tersimpan. Baca lalu setujui.",
-              ),
-            "secondary",
+          pasteReply("Balasan AI", (button, reply) =>
+            act(
+              button,
+              "import",
+              { stage, reply },
+              "Tersimpan. Baca lalu setujui.",
+            ),
           ),
         ),
       ),
@@ -362,6 +547,7 @@ function renderStage(stage) {
       h("h1", {}, STAGES[stage].label),
       badge(info.status),
     ),
+    renderQuality(stage, info),
     impact &&
       h(
         "p",
@@ -388,6 +574,22 @@ function renderStage(stage) {
           );
         }),
       ),
+    stage === "ux" &&
+      product.design &&
+      renderDesign(product.design, {
+        canDesign: product.canDesign,
+        imageUrl: (screenId, version) =>
+          `/api/products/${product.slug}/screens/${screenId}?v=${encodeURIComponent(version)}`,
+        onGenerate: (button, screen) => {
+          if (
+            confirm(
+              `Kirim spesifikasi layar ${screen.name} ke Google Stitch? Ini memakai kuota akun Stitch Anda.`,
+            )
+          ) {
+            void act(button, "screen", { screenId: screen.id });
+          }
+        },
+      }),
     source && renderMarkdown(source),
     stage === "ux" &&
       info.hasApproved &&
@@ -804,17 +1006,25 @@ function renderJob() {
   const { job } = product;
   if (!job) return null;
   const { label } = STAGES[job.stage];
+  const text = {
+    stage: [`AI sedang menyusun ${label}.`, `${label} gagal dibuat`],
+    review: [`AI sedang menilai ${label}.`, `Penilaian ${label} gagal`],
+    screen: [
+      `Google Stitch sedang menggambar ${job.screenId}.`,
+      `Gambar ${job.screenId} gagal dibuat`,
+    ],
+  }[job.kind];
   if (!job.error) {
     return h(
       "p",
       { class: "callout working", role: "status" },
-      `AI sedang menyusun ${label}. Biasanya butuh beberapa menit, dan halaman ini akan diperbarui sendiri.`,
+      `${text[0]} Biasanya butuh beberapa menit, dan halaman ini akan diperbarui sendiri.`,
     );
   }
   return h(
     "section",
     { class: "callout failure", role: "alert" },
-    h("strong", {}, `${label} gagal dibuat`),
+    h("strong", {}, text[1]),
     h("pre", {}, job.error),
     action("Tutup", (button) => act(button, "dismiss", {}), "secondary"),
   );

@@ -104,7 +104,7 @@ Responsibilities:
 References:
 - https://github.com/google-labs-code/stitch-skills
 - https://github.com/google-labs-code/stitch-sdk
-- https://github.com/luffy666code/ui-ux-pro-max-skill
+- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
 - https://github.com/anthropics/skills
 - https://github.com/pbakaus/impeccable
 - https://github.com/shadcn-ui/ui

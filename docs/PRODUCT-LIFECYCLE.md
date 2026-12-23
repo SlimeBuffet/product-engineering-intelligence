@@ -25,6 +25,7 @@ Copy `.env.example` to `.env`, set what you need, and restart. Everything is opt
 | `AI_OPENAI_COMPATIBLE_TIMEOUT_MS=300000` | Enough time for whole documents |
 | `PEI_MAX_OUTPUT_TOKENS` | A larger output limit, if the model stops early |
 | `GITHUB_TOKEN` | Publishing issues and checking evidence |
+| `STITCH_API_KEY` | Drawing approved screens with Google Stitch |
 
 Without an AI key, copy the prompt into any AI chat and paste the JSON reply back. It passes the same checks.
 
@@ -65,6 +66,20 @@ npm run pei -- generate products/kas prd --feedback "Tambahkan dukungan tabungan
 
 `generate` without a stage picks the next one. The proposal appears in `output/proposals/`; read it, then approve it or generate again with feedback. The idea, the approved sources and your feedback are sent to the configured provider.
 
+## Quality and design
+
+Every proposal is checked before you approve it.
+
+- **Automatic review** lists vague criteria, targets without numbers, missing states, oversized tasks and similar problems. It never blocks approval. One rule does reject a proposal: a declared color pair that people cannot read (WCAG AA).
+- **AI review** scores the document on a few dimensions. It is a second opinion about one revision, and it also works by pasting a prompt into another AI chat.
+- **Design references** for similar products are added to the UX prompt. They come from the catalog in `apps/cli/catalog`, matched on the English `designKeywords` of the discovery.
+- **Screen sketches** under UI/UX show each screen in the chosen palette. With `STITCH_API_KEY`, an approved screen can be drawn by Google Stitch. That sends its specification to Google and uses your Stitch quota. The picture and HTML are saved in `screens/`.
+
+```bash
+npm run pei -- quality products/kas prd
+npm run pei -- critique products/kas prd
+```
+
 ## Output
 
 `product.json` is the source of truth. Files in `output/` are rebuilt after every command, so edits to them are lost.
@@ -73,6 +88,8 @@ npm run pei -- generate products/kas prd --feedback "Tambahkan dukungan tabungan
 |---|---|
 | `1-discovery.md` to `4-architecture.md` | Approved documents |
 | `3-ui-builder-prompt.md` | Prompt for a UI builder such as Google Stitch |
+| `DESIGN.md` | Design system for UI builders and coding agents |
+| `AGENTS.md` | Working rules for coding agents; copy it with `DESIGN.md` and `tasks/` into the target repository |
 | `tasks/TASK-###.md` | Bounded brief for one coding agent or engineer |
 | `github-issues.json` | Issue titles, bodies, labels and dependencies |
 | `traceability.md` | Requirement to design, task, commit and pull request |
