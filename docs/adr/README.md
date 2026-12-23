@@ -23,6 +23,7 @@ ADRs record decisions that affect system structure, technology, contracts, or op
 | [0008](ADR-0008-authentication-and-authorization.md)       | Replaceable OIDC JWT resource-server adapter                | Proposed pending independent security review and live IdP smoke test                 |
 | [0009](ADR-0009-ai-provider-adapter.md)              | Provider-neutral AI adapter and OpenAI-compatible transport | Proposed pending CI and maintainer review       |
 | [0010](ADR-0010-structured-output-validation.md)     | Provider-neutral structured model output validation         | Proposed pending CI and maintainer review       |
+| [0012](ADR-0012-browser-authentication-session-and-bff.md) | Browser authentication, session, and BFF boundary | Proposed pending BASE-009 security gates |
 
 ## Required ADR sections
 

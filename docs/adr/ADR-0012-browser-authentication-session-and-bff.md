@@ -1,4 +1,4 @@
-# ADR-0010: Browser Authentication, Session, and BFF Boundary
+# ADR-0012: Browser Authentication, Session, and BFF Boundary
 
 - Status: Proposed pending production BFF implementation, independent security review, and live identity-provider validation
 - Date: 2026-12-22
@@ -147,7 +147,7 @@ The repository now has isolated mock-provider feasibility work, but none of it i
 - [CONV-010 / PR #62](https://github.com/SlimeBuffet/product-engineering-intelligence/pull/62) compares Better Auth OIDC/session behavior against the same security requirements.
 - [CONV-011 / PR #64](https://github.com/SlimeBuffet/product-engineering-intelligence/pull/64) and [PR #65](https://github.com/SlimeBuffet/product-engineering-intelligence/pull/65) test digest-only sessions, encrypted token envelopes, refresh serialization, and fail-closed recovery using PostgreSQL and mock providers.
 
-The current leading feasibility path is an application-owned `openid-client` integration, but its session/key material and secret resolver remain test-only. Production still requires a real KMS/Vault integration, BFF implementation, selected IdP, live provider tests, multi-instance operation checks, and independent security review. ADR-0010 therefore remains Proposed.
+The current leading feasibility path is an application-owned `openid-client` integration, but its session/key material and secret resolver remain test-only. Production still requires a real KMS/Vault integration, BFF implementation, selected IdP, live provider tests, multi-instance operation checks, and independent security review. ADR-0012 therefore remains Proposed.
 
 ## References
 
