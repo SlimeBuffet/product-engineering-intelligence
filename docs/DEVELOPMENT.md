@@ -148,3 +148,7 @@ The `@pei/ai-providers` package exposes `generateStructuredOutput` for validatin
 - Successful results and validation errors do not retain raw model text. Do not log or persist the transient `previousOutput` passed to a repair callback. Any separate retention must be explicit, access-controlled and governed by the project's data-retention policy.
 - This helper validates shape, not business meaning. Only domain services may apply validated data to the canonical product model, after authorization and domain-invariant checks.
 - The deterministic mock provider can be used to test valid, invalid, repair and cancellation paths without a paid provider API.
+
+## Product lifecycle workspace
+
+`apps/cli` contains the `pei` command and the local workspace. See [Product lifecycle](PRODUCT-LIFECYCLE.md) for use. `npm run test:e2e:cli` drives the workspace in Chromium; set `PLAYWRIGHT_CHROMIUM_PATH` to use an installed browser.

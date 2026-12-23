@@ -22,6 +22,7 @@ ADRs record decisions that affect system structure, technology, contracts, or op
 | [0007](ADR-0007-observability-baseline.md)           | API logs, metrics, request correlation, and tracing         | Accepted for the initial API baseline           |
 | [0009](ADR-0009-ai-provider-adapter.md)              | Provider-neutral AI adapter and OpenAI-compatible transport | Proposed pending CI and maintainer review       |
 | [0010](ADR-0010-structured-output-validation.md)     | Provider-neutral structured model output validation         | Proposed pending CI and maintainer review       |
+| [0011](ADR-0011-product-lifecycle.md)                | Stage-gated product lifecycle with derived status           | Proposed pending maintainer review              |
 
 ## Required ADR sections
 
