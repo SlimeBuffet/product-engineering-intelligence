@@ -1,0 +1,328 @@
+{
+  "overview": "Satu aplikasi web modular dengan satu basis data PostgreSQL. Aturan bisnis berada di server, setiap kueri dibatasi oleh ruang keluarga, dan ringkasan dihitung langsung dari transaksi sehingga tidak ada saldo tersimpan yang bisa menyimpang.",
+  "components": [
+    {
+      "id": "CMP-001",
+      "name": "Aplikasi web",
+      "layer": "frontend",
+      "responsibility": "Menampilkan layar, validasi awal formulir, dan memanggil API.",
+      "technology": "Next.js dan TypeScript",
+      "requirementIds": ["REQ-001", "REQ-002", "REQ-003", "REQ-004"]
+    },
+    {
+      "id": "CMP-002",
+      "name": "API keluarga",
+      "layer": "backend",
+      "responsibility": "Autentikasi sesi, otorisasi keanggotaan, validasi, dan aturan bisnis.",
+      "technology": "Fastify dan TypeScript",
+      "requirementIds": ["REQ-001", "REQ-002", "REQ-003", "REQ-004", "REQ-005"]
+    },
+    {
+      "id": "CMP-003",
+      "name": "Basis data",
+      "layer": "data",
+      "responsibility": "Menyimpan data relasional dan menegakkan batasan unik serta relasi.",
+      "technology": "PostgreSQL",
+      "requirementIds": ["REQ-002", "REQ-003", "REQ-005", "REQ-006"]
+    }
+  ],
+  "entities": [
+    {
+      "id": "ENT-001",
+      "name": "households",
+      "requirementIds": ["REQ-001", "REQ-005"],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "ENT-002",
+      "name": "members",
+      "requirementIds": ["REQ-001", "REQ-005"],
+      "fields": [
+        {
+          "name": "household_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "required": true,
+          "notes": "Unik bersama household_id"
+        },
+        {
+          "name": "role",
+          "type": "enum(manager, member)",
+          "required": true
+        },
+        {
+          "name": "removed_at",
+          "type": "timestamptz",
+          "required": false,
+          "notes": "Terisi berarti akses dicabut"
+        }
+      ]
+    },
+    {
+      "id": "ENT-003",
+      "name": "invitations",
+      "requirementIds": ["REQ-001"],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "household_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "token_hash",
+          "type": "text",
+          "required": true,
+          "notes": "Token asli tidak disimpan"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "required": true
+        },
+        {
+          "name": "used_at",
+          "type": "timestamptz",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "ENT-004",
+      "name": "transactions",
+      "requirementIds": ["REQ-002", "REQ-004", "REQ-006", "REQ-007"],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "household_id",
+          "type": "uuid",
+          "required": true,
+          "notes": "Indeks bersama occurred_on"
+        },
+        {
+          "name": "recorded_by",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "kind",
+          "type": "enum(income, expense)",
+          "required": true
+        },
+        {
+          "name": "amount",
+          "type": "bigint",
+          "required": true,
+          "notes": "Rupiah utuh, lebih dari 0"
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "occurred_on",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "ENT-005",
+      "name": "budgets",
+      "requirementIds": ["REQ-003", "REQ-004"],
+      "fields": [
+        {
+          "name": "household_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "month",
+          "type": "date",
+          "required": true,
+          "notes": "Unik bersama household_id dan category"
+        },
+        {
+          "name": "limit_amount",
+          "type": "bigint",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "endpoints": [
+    {
+      "id": "API-001",
+      "method": "POST",
+      "path": "/households",
+      "summary": "Membuat ruang keluarga",
+      "access": "Pengguna yang sudah masuk",
+      "requirementIds": ["REQ-001"]
+    },
+    {
+      "id": "API-002",
+      "method": "POST",
+      "path": "/households/{id}/invitations",
+      "summary": "Membuat tautan undangan",
+      "access": "Pengelola",
+      "requirementIds": ["REQ-001"]
+    },
+    {
+      "id": "API-003",
+      "method": "POST",
+      "path": "/invitations/accept",
+      "summary": "Menerima undangan",
+      "access": "Pengguna yang memegang token valid",
+      "requirementIds": ["REQ-001"]
+    },
+    {
+      "id": "API-004",
+      "method": "DELETE",
+      "path": "/households/{id}/members/{userId}",
+      "summary": "Mengeluarkan anggota",
+      "access": "Pengelola",
+      "requirementIds": ["REQ-005"]
+    },
+    {
+      "id": "API-005",
+      "method": "GET",
+      "path": "/households/{id}/transactions",
+      "summary": "Daftar transaksi dengan penyaring",
+      "access": "Anggota aktif",
+      "requirementIds": ["REQ-002"]
+    },
+    {
+      "id": "API-006",
+      "method": "POST",
+      "path": "/households/{id}/transactions",
+      "summary": "Mencatat transaksi",
+      "access": "Anggota aktif",
+      "requirementIds": ["REQ-002"]
+    },
+    {
+      "id": "API-007",
+      "method": "PATCH",
+      "path": "/households/{id}/transactions/{transactionId}",
+      "summary": "Mengubah transaksi",
+      "access": "Pencatat atau pengelola",
+      "requirementIds": ["REQ-002"]
+    },
+    {
+      "id": "API-008",
+      "method": "DELETE",
+      "path": "/households/{id}/transactions/{transactionId}",
+      "summary": "Menghapus transaksi",
+      "access": "Pencatat atau pengelola",
+      "requirementIds": ["REQ-002"]
+    },
+    {
+      "id": "API-009",
+      "method": "PUT",
+      "path": "/households/{id}/budgets/{month}/{category}",
+      "summary": "Menetapkan anggaran",
+      "access": "Pengelola",
+      "requirementIds": ["REQ-003"]
+    },
+    {
+      "id": "API-010",
+      "method": "GET",
+      "path": "/households/{id}/summary",
+      "summary": "Ringkasan satu bulan",
+      "access": "Anggota aktif",
+      "requirementIds": ["REQ-004", "REQ-006"]
+    },
+    {
+      "id": "API-011",
+      "method": "GET",
+      "path": "/households/{id}/transactions.csv",
+      "summary": "Mengunduh transaksi satu bulan",
+      "access": "Pengelola",
+      "requirementIds": ["REQ-007"]
+    }
+  ],
+  "security": [
+    {
+      "id": "SEC-001",
+      "threat": "Pengguna menebak ID keluarga lain",
+      "control": "Keanggotaan aktif diperiksa di setiap permintaan dan bukan anggota menerima 404.",
+      "requirementIds": ["REQ-005"]
+    },
+    {
+      "id": "SEC-002",
+      "threat": "Tautan undangan bocor atau dipakai ulang",
+      "control": "Token acak 256 bit, hanya hash yang disimpan, sekali pakai, dan berlaku 7 hari.",
+      "requirementIds": ["REQ-001"]
+    },
+    {
+      "id": "SEC-003",
+      "threat": "Catatan transaksi berisi rumus spreadsheet",
+      "control": "Sel CSV yang diawali karakter rumus diberi awalan tanda kutip tunggal.",
+      "requirementIds": ["REQ-007"]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DEC-001",
+      "title": "Ringkasan dihitung dari transaksi",
+      "choice": "Jumlahkan transaksi saat diminta dengan indeks keluarga dan tanggal.",
+      "alternatives": ["Menyimpan saldo berjalan"],
+      "consequences": "Angka selalu cocok dengan transaksi. Perlu uji beban sebelum menambah cache."
+    },
+    {
+      "id": "DEC-002",
+      "title": "Nominal sebagai bilangan bulat",
+      "choice": "Simpan Rupiah sebagai bigint.",
+      "alternatives": ["Bilangan pecahan", "Tipe numeric dengan mata uang"],
+      "consequences": "Tidak ada galat pembulatan. Dukungan mata uang lain butuh migrasi."
+    }
+  ],
+  "infrastructure": [
+    {
+      "name": "Satu layanan aplikasi",
+      "purpose": "Menjalankan web dan API"
+    },
+    {
+      "name": "PostgreSQL terkelola",
+      "purpose": "Penyimpanan utama dengan cadangan harian"
+    }
+  ]
+}

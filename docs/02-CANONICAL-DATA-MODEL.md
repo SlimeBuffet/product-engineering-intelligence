@@ -92,6 +92,10 @@ A CPM mutation emits a domain event. The impact analyzer traverses typed relatio
 
 Avoid blind regeneration. A change should invalidate only derived outputs that depend on the changed entity.
 
+### Implemented baseline
+
+The first executable subset of this model is described in [Product lifecycle](PRODUCT-LIFECYCLE.md). It covers immutable stage revisions, approvals, requirement traceability, task evidence and reviews. It is stored in a local file; the PostgreSQL tables below are not implemented yet.
+
 ## 7. Suggested PostgreSQL domains
 
 Initial logical tables:

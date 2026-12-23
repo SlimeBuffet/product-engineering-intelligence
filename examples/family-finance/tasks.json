@@ -1,0 +1,202 @@
+{
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "Skema data keluarga dan keanggotaan",
+      "objective": "Tabel dan aturan akses keluarga tersedia dan pemeriksaan keanggotaan siap dipakai endpoint lain.",
+      "type": "implementation",
+      "priority": "critical",
+      "risk": "high",
+      "dependsOn": [],
+      "scopeIn": [
+        "Migrasi households dan members",
+        "Pemeriksaan keanggotaan yang dipakai semua endpoint",
+        "Endpoint membuat keluarga dan mengeluarkan anggota"
+      ],
+      "scopeOut": ["Undangan", "Layar antarmuka"],
+      "requirementIds": ["REQ-001", "REQ-005"],
+      "acceptanceCriterionIds": ["AC-001-1", "AC-005-2"],
+      "designRefs": [
+        "ENT-001",
+        "ENT-002",
+        "API-001",
+        "API-004",
+        "SEC-001",
+        "CMP-002"
+      ],
+      "deliverables": [
+        "Migrasi basis data",
+        "Modul otorisasi",
+        "Tes integrasi"
+      ],
+      "implementationPlan": [
+        "Buat migrasi households dan members",
+        "Tulis pemeriksaan keanggotaan aktif",
+        "Pasang pada endpoint keluarga"
+      ],
+      "testPlan": [
+        "Bukan anggota menerima 404 pada endpoint keluarga",
+        "Anggota yang dikeluarkan ditolak pada permintaan berikutnya"
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "Undangan anggota",
+      "objective": "Pengelola dapat mengundang anggota dengan tautan sekali pakai.",
+      "type": "implementation",
+      "priority": "high",
+      "risk": "medium",
+      "dependsOn": ["TASK-001"],
+      "scopeIn": ["Membuat dan menerima undangan", "Layar Keluarga"],
+      "scopeOut": ["Pengiriman email"],
+      "requirementIds": ["REQ-001"],
+      "acceptanceCriterionIds": ["AC-001-2"],
+      "designRefs": [
+        "ENT-003",
+        "API-002",
+        "API-003",
+        "SEC-002",
+        "SCR-005",
+        "FLW-001"
+      ],
+      "deliverables": ["Endpoint undangan", "Layar Keluarga", "Tes"],
+      "implementationPlan": [
+        "Buat token acak dan simpan hash",
+        "Terima token dalam satu transaksi basis data",
+        "Bangun layar Keluarga"
+      ],
+      "testPlan": [
+        "Token terpakai ditolak",
+        "Token berumur lebih dari 7 hari ditolak"
+      ]
+    },
+    {
+      "id": "TASK-003",
+      "title": "API transaksi",
+      "objective": "Anggota dapat membuat, membaca, mengubah, dan menghapus transaksi lewat API.",
+      "type": "implementation",
+      "priority": "critical",
+      "risk": "medium",
+      "dependsOn": ["TASK-001"],
+      "scopeIn": ["Migrasi transactions", "Empat endpoint transaksi"],
+      "scopeOut": ["Layar antarmuka", "Ekspor CSV"],
+      "requirementIds": ["REQ-002"],
+      "acceptanceCriterionIds": ["AC-002-1", "AC-002-2"],
+      "designRefs": [
+        "ENT-004",
+        "API-005",
+        "API-006",
+        "API-007",
+        "API-008",
+        "DEC-002"
+      ],
+      "deliverables": ["Migrasi", "Endpoint", "Tes integrasi"],
+      "implementationPlan": [
+        "Buat tabel dan indeks",
+        "Validasi nominal bilangan bulat positif",
+        "Tambahkan endpoint dengan pemeriksaan keanggotaan"
+      ],
+      "testPlan": [
+        "Nominal nol, negatif, dan pecahan ditolak",
+        "Anggota lain membaca transaksi yang baru dibuat"
+      ]
+    },
+    {
+      "id": "TASK-004",
+      "title": "Layar transaksi",
+      "objective": "Anggota dapat mencatat pengeluaran dari ponsel dengan cepat.",
+      "type": "implementation",
+      "priority": "high",
+      "risk": "medium",
+      "dependsOn": ["TASK-003"],
+      "scopeIn": ["Layar Transaksi", "Layar Catat transaksi"],
+      "scopeOut": ["Tombol unduh CSV"],
+      "requirementIds": ["REQ-002"],
+      "acceptanceCriterionIds": ["AC-002-3"],
+      "designRefs": ["SCR-002", "SCR-003", "FLW-002", "CMP-001"],
+      "deliverables": ["Dua layar responsif", "Catatan uji pengguna"],
+      "implementationPlan": [
+        "Bangun formulir dengan fokus di nominal",
+        "Bangun daftar dan penyaring",
+        "Uji dengan lima orang"
+      ],
+      "testPlan": ["Catat waktu lima penguji di ponsel dan hitung median"]
+    },
+    {
+      "id": "TASK-005",
+      "title": "Anggaran bulanan",
+      "objective": "Pengelola dapat menetapkan batas per kategori setiap bulan.",
+      "type": "implementation",
+      "priority": "high",
+      "risk": "medium",
+      "dependsOn": ["TASK-001"],
+      "scopeIn": ["Migrasi budgets", "Endpoint anggaran", "Layar Anggaran"],
+      "scopeOut": ["Perhitungan pemakaian"],
+      "requirementIds": ["REQ-003"],
+      "acceptanceCriterionIds": ["AC-003-1", "AC-003-2"],
+      "designRefs": ["ENT-005", "API-009", "SCR-004", "FLW-003"],
+      "deliverables": ["Migrasi", "Endpoint", "Layar Anggaran", "Tes"],
+      "implementationPlan": [
+        "Buat tabel dengan batasan unik",
+        "Tambahkan endpoint khusus pengelola",
+        "Bangun layar Anggaran"
+      ],
+      "testPlan": [
+        "Anggota biasa ditolak",
+        "Anggaran kedua untuk kategori dan bulan yang sama memperbarui, bukan menggandakan"
+      ]
+    },
+    {
+      "id": "TASK-006",
+      "title": "Ringkasan bulanan",
+      "objective": "Anggota melihat total dan sisa anggaran yang cocok dengan transaksi.",
+      "type": "implementation",
+      "priority": "high",
+      "risk": "medium",
+      "dependsOn": ["TASK-003", "TASK-005"],
+      "scopeIn": ["Endpoint ringkasan", "Layar Ringkasan", "Uji beban"],
+      "scopeOut": ["Notifikasi", "Cache"],
+      "requirementIds": ["REQ-004", "REQ-006"],
+      "acceptanceCriterionIds": ["AC-004-1", "AC-004-2", "AC-006-1"],
+      "designRefs": ["API-010", "SCR-001", "DEC-001", "ENT-004", "ENT-005"],
+      "deliverables": [
+        "Endpoint ringkasan",
+        "Layar Ringkasan",
+        "Skrip uji beban"
+      ],
+      "implementationPlan": [
+        "Jumlahkan transaksi per kategori",
+        "Hitung status anggaran",
+        "Bangun layar Ringkasan",
+        "Ukur p95 dengan 20.000 transaksi"
+      ],
+      "testPlan": [
+        "Total cocok dengan jumlah transaksi",
+        "Status berubah tepat pada 80% dan di atas 100%",
+        "p95 di bawah 500 ms"
+      ]
+    },
+    {
+      "id": "TASK-007",
+      "title": "Uji akses seluruh endpoint",
+      "objective": "Tes otomatis membuktikan bukan anggota ditolak di setiap endpoint yang sudah jadi.",
+      "type": "test",
+      "priority": "critical",
+      "risk": "high",
+      "dependsOn": ["TASK-002", "TASK-003", "TASK-005", "TASK-006"],
+      "scopeIn": ["Tes akses untuk setiap endpoint keluarga"],
+      "scopeOut": ["Fitur baru"],
+      "requirementIds": ["REQ-005"],
+      "acceptanceCriterionIds": ["AC-005-1"],
+      "designRefs": ["SEC-001"],
+      "deliverables": ["Rangkaian tes akses yang berjalan di CI"],
+      "implementationPlan": [
+        "Ambil daftar endpoint dari router",
+        "Panggil setiap endpoint sebagai bukan anggota"
+      ],
+      "testPlan": [
+        "Tes gagal bila ada endpoint baru tanpa pemeriksaan keanggotaan"
+      ]
+    }
+  ]
+}

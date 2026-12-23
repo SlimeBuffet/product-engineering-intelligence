@@ -1,0 +1,199 @@
+{
+  "overview": "Kas Keluarga memberi satu buku kas bersama untuk sebuah rumah tangga. Versi pertama berfokus pada pencatatan manual, anggaran bulanan per kategori, dan ringkasan yang selalu cocok dengan transaksi.",
+  "goals": [
+    "Seluruh anggota mencatat transaksi di satu buku kas yang sama",
+    "Keluarga mengetahui sisa anggaran sebelum berbelanja",
+    "Data keuangan hanya terlihat oleh anggota keluarga tersebut"
+  ],
+  "nonGoals": [
+    "Koneksi langsung ke rekening bank atau e-wallet",
+    "Investasi, pinjaman, dan pembayaran tagihan",
+    "Mata uang selain Rupiah"
+  ],
+  "successMetrics": [
+    {
+      "metric": "Keluarga yang mencatat transaksi minimal 3 hari per minggu pada minggu keempat",
+      "target": "40% dari keluarga baru"
+    },
+    {
+      "metric": "Waktu median untuk mencatat satu pengeluaran",
+      "target": "Di bawah 15 detik"
+    }
+  ],
+  "userStories": [
+    {
+      "id": "STY-001",
+      "userId": "USR-001",
+      "want": "membuat ruang keluarga dan mengundang anggota",
+      "benefit": "semua orang memakai catatan yang sama"
+    },
+    {
+      "id": "STY-002",
+      "userId": "USR-002",
+      "want": "mencatat pengeluaran segera setelah berbelanja",
+      "benefit": "catatan tidak terlupa"
+    },
+    {
+      "id": "STY-003",
+      "userId": "USR-001",
+      "want": "menetapkan anggaran bulanan per kategori",
+      "benefit": "belanja tetap terkendali"
+    },
+    {
+      "id": "STY-004",
+      "userId": "USR-002",
+      "want": "melihat sisa anggaran bulan ini",
+      "benefit": "bisa memutuskan sebelum membeli"
+    },
+    {
+      "id": "STY-005",
+      "userId": "USR-001",
+      "want": "mengunduh transaksi satu bulan",
+      "benefit": "bisa menyimpan arsip sendiri"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "type": "functional",
+      "title": "Ruang keluarga dan undangan",
+      "statement": "Pengelola dapat membuat satu ruang keluarga dan mengundang anggota lewat tautan sekali pakai.",
+      "rationale": "Semua data lain bergantung pada keanggotaan keluarga.",
+      "priority": "must",
+      "userStoryIds": ["STY-001"],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-001-1",
+          "statement": "Pengguna yang membuat ruang keluarga otomatis menjadi pengelola.",
+          "verification": "automated"
+        },
+        {
+          "id": "AC-001-2",
+          "statement": "Tautan undangan yang sudah dipakai atau berumur lebih dari 7 hari ditolak.",
+          "verification": "automated"
+        }
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "type": "functional",
+      "title": "Pencatatan transaksi",
+      "statement": "Anggota dapat menambah, mengubah, dan menghapus pemasukan atau pengeluaran dengan nominal, kategori, tanggal, dan catatan opsional.",
+      "rationale": "Ini aktivitas harian utama produk.",
+      "priority": "must",
+      "userStoryIds": ["STY-002"],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-002-1",
+          "statement": "Transaksi dengan nominal nol, negatif, atau bukan bilangan bulat Rupiah ditolak.",
+          "verification": "automated"
+        },
+        {
+          "id": "AC-002-2",
+          "statement": "Transaksi baru langsung terlihat oleh anggota keluarga lain setelah halaman dimuat ulang.",
+          "verification": "automated"
+        },
+        {
+          "id": "AC-002-3",
+          "statement": "Lima orang penguji dapat mencatat pengeluaran di ponsel dengan waktu median di bawah 15 detik.",
+          "verification": "manual"
+        }
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "type": "functional",
+      "title": "Anggaran bulanan",
+      "statement": "Pengelola dapat menetapkan satu batas anggaran per kategori untuk setiap bulan.",
+      "rationale": "Batas diperlukan sebelum sisa anggaran bisa dihitung.",
+      "priority": "must",
+      "userStoryIds": ["STY-003"],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-003-1",
+          "statement": "Hanya pengelola yang dapat membuat atau mengubah anggaran.",
+          "verification": "automated"
+        },
+        {
+          "id": "AC-003-2",
+          "statement": "Satu kategori tidak dapat memiliki dua anggaran pada bulan yang sama.",
+          "verification": "automated"
+        }
+      ]
+    },
+    {
+      "id": "REQ-004",
+      "type": "functional",
+      "title": "Ringkasan bulan berjalan",
+      "statement": "Anggota melihat total pemasukan, total pengeluaran, dan sisa anggaran per kategori untuk bulan yang dipilih, dengan peringatan mulai 80% pemakaian.",
+      "rationale": "Pengguna harus tahu kondisi anggaran sebelum berbelanja.",
+      "priority": "must",
+      "userStoryIds": ["STY-004"],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-004-1",
+          "statement": "Total pada ringkasan sama dengan jumlah transaksi pada bulan tersebut.",
+          "verification": "automated"
+        },
+        {
+          "id": "AC-004-2",
+          "statement": "Kategori menampilkan peringatan saat pemakaian mencapai 80% dan status terlampaui saat melebihi 100%.",
+          "verification": "automated"
+        }
+      ]
+    },
+    {
+      "id": "REQ-005",
+      "type": "security",
+      "title": "Isolasi data keluarga",
+      "statement": "Data sebuah keluarga hanya dapat dibaca atau diubah oleh anggota aktif keluarga tersebut.",
+      "rationale": "Kebocoran data keuangan merusak kepercayaan pengguna.",
+      "priority": "must",
+      "userStoryIds": ["STY-001"],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-005-1",
+          "statement": "Permintaan dari bukan anggota ke setiap endpoint keluarga menghasilkan respons 404.",
+          "verification": "automated"
+        },
+        {
+          "id": "AC-005-2",
+          "statement": "Anggota yang dikeluarkan langsung kehilangan akses pada permintaan berikutnya.",
+          "verification": "automated"
+        }
+      ]
+    },
+    {
+      "id": "REQ-006",
+      "type": "non_functional",
+      "title": "Kecepatan ringkasan",
+      "statement": "Ringkasan bulanan tetap cepat untuk keluarga dengan riwayat panjang.",
+      "rationale": "Ringkasan dibuka berkali-kali setiap hari.",
+      "priority": "should",
+      "userStoryIds": ["STY-004"],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-006-1",
+          "statement": "Respons ringkasan p95 di bawah 500 ms dengan 20.000 transaksi pada satu keluarga.",
+          "verification": "automated"
+        }
+      ]
+    },
+    {
+      "id": "REQ-007",
+      "type": "functional",
+      "title": "Ekspor CSV",
+      "statement": "Pengelola dapat mengunduh transaksi satu bulan sebagai file CSV.",
+      "rationale": "Keluarga perlu arsip yang tidak terkunci di aplikasi.",
+      "priority": "could",
+      "userStoryIds": ["STY-005"],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-007-1",
+          "statement": "File CSV memuat semua transaksi bulan terpilih dan aman dibuka di aplikasi spreadsheet.",
+          "verification": "automated"
+        }
+      ]
+    }
+  ]
+}

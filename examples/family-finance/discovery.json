@@ -1,0 +1,55 @@
+{
+  "productName": "Kas Keluarga",
+  "summary": "Aplikasi web untuk mencatat pemasukan dan pengeluaran rumah tangga bersama, mengatur anggaran bulanan, dan melihat sisa uang keluarga dari satu tempat.",
+  "problem": "Pengeluaran keluarga tersebar di dompet, rekening, dan e-wallet milik anggota yang berbeda. Tidak ada satu catatan bersama, sehingga keluarga baru sadar anggaran habis ketika bulan belum selesai.",
+  "targetUsers": [
+    {
+      "id": "USR-001",
+      "name": "Pengelola keuangan",
+      "description": "Anggota keluarga yang mengatur anggaran dan tagihan rumah tangga.",
+      "needs": [
+        "Melihat total pengeluaran seluruh keluarga",
+        "Menetapkan batas belanja per kategori",
+        "Mengatur siapa yang boleh melihat data"
+      ]
+    },
+    {
+      "id": "USR-002",
+      "name": "Anggota keluarga",
+      "description": "Pasangan atau anggota lain yang ikut berbelanja untuk rumah tangga.",
+      "needs": [
+        "Mencatat pengeluaran dengan cepat dari ponsel",
+        "Mengetahui sisa anggaran sebelum berbelanja"
+      ]
+    }
+  ],
+  "competitors": [],
+  "opportunities": [
+    "Pencatatan bersama dengan hak akses per anggota, bukan satu akun yang dipakai ramai-ramai",
+    "Peringatan sebelum anggaran habis, bukan laporan setelah bulan berakhir"
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-001",
+      "statement": "Keluarga bersedia mencatat transaksi secara manual pada versi pertama.",
+      "riskIfWrong": "Data tidak lengkap dan laporan tidak dipercaya, sehingga impor mutasi bank harus didahulukan."
+    },
+    {
+      "id": "ASM-002",
+      "statement": "Semua transaksi memakai Rupiah.",
+      "riskIfWrong": "Model data nominal harus menyimpan mata uang dan kurs."
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "QST-001",
+      "question": "Apakah anak di bawah umur boleh memiliki akun sendiri?",
+      "whyItMatters": "Menentukan aturan persetujuan orang tua dan perlindungan data anak."
+    },
+    {
+      "id": "QST-002",
+      "question": "Apakah produk ini gratis atau berlangganan?",
+      "whyItMatters": "Menentukan apakah pembayaran perlu masuk ruang lingkup versi berikutnya."
+    }
+  ]
+}
